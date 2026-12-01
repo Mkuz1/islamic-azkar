@@ -1,6 +1,6 @@
 # Islamic Azkar: project status
 
-_Source of truth for this app's claude.ai chat. As of 2026-11-27._
+_Source of truth for this app's claude.ai chat. As of 2026-12-01._
 
 Hisn al-Muslim in Arabic, English and French, Liquid Glass design, prayer times and home-screen widgets. صدقة جارية عن محمد الكوسا وديمة غنوم وعائلاتهم.
 
@@ -10,8 +10,8 @@ Hisn al-Muslim in Arabic, English and French, Liquid Glass design, prayer times 
 |---|---|
 | Version | **1.0.25** |
 | Live branch | **`main-d0fcuk`** is where the current app and website live; `main` is far behind. This status file is kept on `main` (the default branch, which claude.ai reads) |
-| Platforms | Android, iPhone/iPad (+ widgets), Mac, **Apple TV**, Windows, web reader |
-| App Store | **Apple TV only is live**: id6835170109. iPhone/iPad and Mac were resubmitted 2026-11-21 and are not live yet |
+| Platforms | Android, **iPhone/iPad** (+ widgets), Mac, **Apple TV**, Windows, web reader |
+| App Store | **iPhone, iPad and Apple TV are live**: id6835170109 (iPhone/iPad live since 2026-12-01). The native Mac App Store build is not live yet (the listing shows only the iPad app on Apple Silicon Macs) |
 | Google Play | Not live; Android is APK only |
 | Downloads | Public repo **Mkuz1/islamic-azkar-releases** (`v1.0.25`, 2026-11-19) |
 | Website | **https://islamicazkar.net** (EN/AR/FR landing + **web reader** at `/app/`), deploys from `main-d0fcuk` via `website.yml` to Pages project `islamic-azkar` |
@@ -23,13 +23,14 @@ Hisn al-Muslim in Arabic, English and French, Liquid Glass design, prayer times 
 
 ## Recent changes
 
+- 2026-12-01: iPhone/iPad app live on the App Store. islamicazkar.net (EN/AR/FR) links the iPhone and iPad row to the App Store (PR into `main-d0fcuk`); koussa.net shows an App Store badge for iPhone and iPad instead of the IPA (MK-APPS PR).
 - 2026-11-26: Website reader available again from the landing page; Apple TV live badge (PR #4); koussa.net invite (PR #3); SEO per language (PR #6); app's dark green / gold redesign; dedication on the landing page; iPhone Duo App Store screenshots; local QA notes added (PR #1, device IDs removed).
 - 2026-11-21: Mac App Store 1.0.25 submitted; support page islamicazkar.net/support; all three Apple platforms resubmitted.
 
 ## Open items
 
 - **PR #2** (deploy from main) and **PR #5** (main-d0fcuk → main) left open on purpose: #2 would deploy main's old site over the live one; #5 would fire App Store/Mac/TV submissions and a release. Recommended: close both.
-- iPhone/iPad and Mac App Store approval; then update the site and `MK-APPS/build.py`.
+- Mac App Store approval; then update the site's Mac row and `MK-APPS/build.py`.
 
 ## Rules for every MK app (decided in the MK APPS project)
 
@@ -42,4 +43,4 @@ Hisn al-Muslim in Arabic, English and French, Liquid Glass design, prayer times 
 - **Mohamad merges pull requests himself** (Claude Code's auto mode on the Mac blocks `gh pr merge`).
 
 ---
-_Last updated 2026-11-27. Update this file with every change to the app._
+_Last updated 2026-12-01. Update this file with every change to the app._
