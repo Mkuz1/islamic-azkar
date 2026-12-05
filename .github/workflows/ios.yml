@@ -9,6 +9,9 @@ on:
     branches: [main]
     paths: ["IslamicAzkar/ios/**", ".github/workflows/ios.yml"]
 
+permissions:
+  contents: read
+
 concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
