@@ -92,7 +92,7 @@ T = {
     steps=[("Open the suggested reading", "After Fajr the morning azkar are marked Now; after Asr, the evening ones."), ("Read and tap to count", "Each dhikr shows how many times to say it and counts with you."), ("Finish with a prayer", "A short dua closes the reading and your record adds the day.")],
     dl_h="Get Islamic Azkar free", dl_p="Every version has the same azkar and keeps your record in sync. Downloads always fetch the newest release.",
     free=["No ads", "No account, no tracking", "Sadaqa jariyah"],
-    p_apple=("iPhone, iPad and Mac", "Coming to the App Store after Apple's review"),
+    p_apple=("iPhone and iPad", "Free on the App Store"),
     p_tv=("Apple TV", "Free on the App Store"),
     more=('More apps by MK', 'More free apps by MK', 'Mushaf, MK Launcher, MK PDF, MK Timetables, MK IPTV and more, for iPhone, iPad, Mac, Windows, Android, TV and the web.', 'Visit www.koussa.net →'),
     p_android=("Android and Google TV", "Direct download · Android 8 or later"),
@@ -134,7 +134,7 @@ T = {
     steps=[("افتح الورد المقترح", "بعد الفجر تظهر أذكار الصباح بعلامة «الآن»، وبعد العصر أذكار المساء."), ("اقرأ واضغط لتعدّ", "يُظهر كل ذكر عدد مرات قوله، ويعدّ معك."), ("اختم بدعاء", "دعاء قصير يختم الورد، ويُضاف اليوم إلى سجلّك.")],
     dl_h="حمّل أذكار إسلامية مجانًا", dl_p="في كل النسخ الأذكار نفسها، ويُزامَن سجلّك بينها. التنزيلات تأتي دائمًا بأحدث إصدار.",
     free=["بلا إعلانات", "بلا حساب ولا تتبّع", "صدقة جارية"],
-    p_apple=("آيفون وآيباد وماك", "قريبًا على App Store بعد مراجعة Apple"),
+    p_apple=("آيفون وآيباد", "مجانًا على App Store"),
     p_tv=("Apple TV", "مجانًا على App Store"),
     more=('تطبيقات أخرى من MK', 'تطبيقات مجانية أخرى من MK', 'المصحف، MK Launcher، MK PDF، MK Timetables، MK IPTV وغيرها، لآيفون وآيباد وماك وويندوز وأندرويد والتلفاز والويب.', 'زوروا www.koussa.net ←'),
     p_android=("أندرويد وGoogle TV", "تنزيل مباشر · أندرويد ٨ أو أحدث"),
@@ -176,7 +176,7 @@ T = {
     steps=[("Ouvrez la lecture proposée", "Après Fajr, les adhkar du matin sont marqués Maintenant ; après Asr, ceux du soir."), ("Lisez et touchez pour compter", "Chaque dhikr indique combien de fois le dire et compte avec vous."), ("Terminez par une invocation", "Une courte douâ conclut la lecture et votre historique ajoute le jour.")],
     dl_h="Téléchargez Islamic Azkar gratuitement", dl_p="Chaque version contient les mêmes adhkar et synchronise votre historique. Les téléchargements donnent toujours la dernière version.",
     free=["Sans publicité", "Sans compte ni suivi", "Sadaqa jariya"],
-    p_apple=("iPhone, iPad et Mac", "Bientôt sur l'App Store, après la validation d'Apple"),
+    p_apple=("iPhone et iPad", "Gratuit sur l'App Store"),
     p_tv=("Apple TV", "Gratuit sur l'App Store"),
     more=('Autres applications de MK', "D'autres applications gratuites de MK", 'Mushaf, MK Launcher, MK PDF, MK Timetables, MK IPTV et bien d’autres, pour iPhone, iPad, Mac, Windows, Android, la TV et le web.', 'Voir www.koussa.net →'),
     p_android=("Android et Google TV", "Téléchargement direct · Android 8 ou plus récent"),
@@ -367,7 +367,7 @@ def page(lang):
       <div class="free caption-1"><span>{icon("check")}{e(t["free"][0])}</span><span>{icon("lock-simple")}{e(t["free"][1])}</span><span>{icon("sparkle")}{e(t["free"][2])}</span></div>
     </div>
     <div class="platforms reveal">
-      <div class="platform">{icon("apple-logo")}<span><span class="title-3">{e(t["p_apple"][0])}</span><br><span class="body-6 soon">{e(t["p_apple"][1])}</span></span><span></span></div>
+      {plat("apple-logo", "p_apple", "https://apps.apple.com/app/id6835170109")}
       {plat("television-simple", "p_tv", "https://apps.apple.com/app/id6835170109")}
       {plat("android-logo", "p_android", "/download/android")}
       {plat("windows-logo", "p_windows", "/download/windows")}
