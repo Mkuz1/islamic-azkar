@@ -1,6 +1,6 @@
 # Islamic Azkar: project status
 
-_Source of truth for this app's claude.ai chat. As of 2026-12-01._
+_Source of truth for this app's claude.ai chat. As of 2026-12-05._
 
 Hisn al-Muslim in Arabic, English and French, Liquid Glass design, prayer times and home-screen widgets. صدقة جارية عن محمد الكوسا وديمة غنوم وعائلاتهم.
 
@@ -23,6 +23,7 @@ Hisn al-Muslim in Arabic, English and French, Liquid Glass design, prayer times 
 
 ## Recent changes
 
+- 2026-12-05: App Store page re-checked in a live browser: iPhone, iPad and Apple TV live (the web page shows no version number; App Store Connect says 1.0.25). French site wording fixed (chapelet → tasbih and 3 more, PR into `main-d0fcuk`). `ios.yml` on `main` gets a `contents: read` permissions block.
 - 2026-12-01: iPhone/iPad app live on the App Store. islamicazkar.net (EN/AR/FR) links the iPhone and iPad row to the App Store (PR into `main-d0fcuk`); koussa.net shows an App Store badge for iPhone and iPad instead of the IPA (MK-APPS PR).
 - 2026-11-26: Website reader available again from the landing page; Apple TV live badge (PR #4); koussa.net invite (PR #3); SEO per language (PR #6); app's dark green / gold redesign; dedication on the landing page; iPhone Duo App Store screenshots; local QA notes added (PR #1, device IDs removed).
 - 2026-11-21: Mac App Store 1.0.25 submitted; support page islamicazkar.net/support; all three Apple platforms resubmitted.
