@@ -1,7 +1,7 @@
 # Google Play: apply for production access
 
 Play Console → Islamic Azkar → **Dashboard** → "Apply for production" (shown once the closed test
-has run 14 days with at least 12 testers). Google asks the questions below; paste each answer.
+has run 14 days with at least 12 testers). Google asks the questions below; paste each answer (each is under 300 characters, Google's limit).
 Google reviews them, so before sending, adjust any sentence that does not match your test (how
 testers were recruited, how feedback was collected).
 
@@ -10,26 +10,26 @@ testers were recruited, how feedback was collected).
 ## Part 1: About your closed test
 
 ### How did you recruit users for your closed test?
-I recruited testers in two ways. The app's website, islamicazkar.net, has a "Join the testers" form; each sign-up was sent to me and I added the address to the closed testing list. I also invited family, friends and members of my local Muslim community who read the daily azkar and wanted to try the app. More than the required 12 testers took part for the full 14 days.
+Through a "Join the testers" form on the app's website, islamicazkar.net, and by inviting family, friends and members of my local Muslim community who read the daily azkar. More than the required 12 testers took part for the full 14 days.
 
 ### How easy was it to recruit testers?
 Easy
 
 ### Describe the engagement you received from testers during your closed test
-Testers used the app every day for the morning and evening azkar, which is its main purpose. They also used the prayer times, the home screen widgets, the tasbih and the reminders, and some tried the Android TV version. During the test I published nine updates (versions 1.0.17 to 1.0.25). Testers installed each update and told me what worked and what did not, so every release was checked by real daily use.
+Testers used the app daily for the morning and evening azkar, plus prayer times, widgets, tasbih and reminders; some tried Android TV. I shipped nine updates (1.0.17 to 1.0.25) and testers installed each one and reported what worked.
 
 ### Provide a summary of the feedback you received from testers and how you collected it
-I collected feedback through the support email shown on the store listing and on islamicazkar.net/support, through WhatsApp messages and in person. The main points were: a prayer widget that did not always refresh on time, and a round widget that did not show the prayer's name; Ayat al-Kursi and the end of Surat al-Baqarah needed transliteration, and some transliterations contained notes that confused readers; the completion message showed a wrong streak, and the "Now" suggestion did not always follow the time of day; and requests for more content, mainly the 99 Names of Allah, ruqyah and more authentic duas, and for a version on the TV.
+Collected by email, WhatsApp and in person. Main points: widgets not refreshing on time, missing transliteration for Ayat al-Kursi, a wrong streak count, and requests for the 99 Names of Allah, ruqyah, more duas and a TV version.
 
 ---
 
 ## Part 2: About your app
 
 ### Who is the intended audience of your app?
-Muslims of all ages who want to read the daily azkar (remembrance of Allah) and supplications from Hisn al-Muslim: Arabic speakers, and English and French speakers who need transliteration and meaning. The app is suitable for everyone. It has no ads, no account and collects no personal data.
+Muslims of all ages who read the daily azkar from Hisn al-Muslim: Arabic speakers, and English and French speakers who need transliteration and meaning. Suitable for everyone: no ads, no account, no personal data collected.
 
 ### Describe how your app provides value to users
-It puts the complete Hisn al-Muslim, 448 azkar and duas in 144 chapters, in one free app, with the source of every dhikr from the Quran and the authentic hadith collections, a counter that keeps your place, and transliteration and meaning in English and French. It adds prayer times with nine calculation methods, home screen widgets in Arabic calligraphy, an electronic tasbih, reminders, a calendar of the days you completed your azkar, the 99 Names of Allah, ruqyah and an Umrah guide. It works offline, has no ads or purchases, and runs on phones, tablets, foldables and Android TV. It is a sadaqa jariyah, free for everyone.
+The complete Hisn al-Muslim (448 azkar) free in one app, each with its source, a counter, transliteration and meaning, plus prayer times, calligraphy widgets, tasbih, reminders, the 99 Names and ruqyah. Works offline, no ads.
 
 ### How many installs do you expect your app to have in its first year?
 0 – 10K
@@ -39,10 +39,10 @@ It puts the complete Hisn al-Muslim, 448 azkar and duas in 144 chapters, in one 
 ## Part 3: Your production readiness
 
 ### What changes did you make to your app based on what you learned during your closed test?
-I made nine updates during the test. 1.0.18: the completion message shows the correct streak, the "Now" suggestion follows the clock, and the opening page fits every screen size. 1.0.19: full Android TV and Google TV support with the remote. 1.0.20: a new app icon. 1.0.21: widgets refresh steadily through the day. 1.0.22 and 1.0.23: Ayat al-Kursi and the end of Surat al-Baqarah with transliteration, and transliterations without confusing notes. 1.0.24: the round prayer widget shows the prayer's name. 1.0.25: the 99 Names of Allah with their meanings, a Ruqyah section, the authentic salawat and more authentic duas, all in Arabic, English and French.
+Nine updates: correct streak and time-of-day suggestions, Android TV support, a new icon, steady widget refresh, prayer names on widgets, transliteration for Ayat al-Kursi, and new content: the 99 Names, ruqyah and more authentic duas.
 
 ### How did you decide that your app is ready for production?
-Testers used the app daily through nine updates, and every issue they reported has been fixed in the current version. The same app is already live on the App Store for iPhone and iPad and on the web at islamicazkar.net, so the content and features have been used by real users on several platforms. The content is complete and every dhikr shows its source. The store listing, privacy policy (islamicazkar.net/privacy), data deletion page (islamicazkar.net/delete) and support page (islamicazkar.net/support) are all in place.
+Testers used it daily through nine updates and every reported issue is fixed. The same app is already live on the App Store and the web, the content is complete with sources, and the privacy, data deletion and support pages are in place.
 
 ---
 
