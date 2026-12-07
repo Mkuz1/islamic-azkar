@@ -24,6 +24,7 @@ Hisn al-Muslim in Arabic, English and French, Liquid Glass design, prayer times 
 ## Recent changes
 
 - 2026-12-07: Google Play granted production access after the closed test. Production release 1.0.25 (same bundle and notes as the closed test), full rollout in all countries, submitted for review in Play Console. Add a Google Play badge only once the store page is live.
+- 2026-12-07: **Follow MK Apps** row on islamicazkar.net (EN/AR/FR, built by tools/build_landing.py on `main-d0fcuk`): icon buttons for the official MK Apps Instagram, Facebook, Threads and TikTok (the accounts connected in MK Publish), plus `sameAs` on the MK Apps author in the JSON-LD.
 - 2026-12-05: App Store page re-checked in a live browser: iPhone, iPad and Apple TV live (the web page shows no version number; App Store Connect says 1.0.25). French site wording fixed (chapelet → tasbih and 3 more, PR into `main-d0fcuk`). `ios.yml` on `main` gets a `contents: read` permissions block.
 - 2026-12-01: iPhone/iPad app live on the App Store. islamicazkar.net (EN/AR/FR) links the iPhone and iPad row to the App Store (PR into `main-d0fcuk`); koussa.net shows an App Store badge for iPhone and iPad instead of the IPA (MK-APPS PR).
 - 2026-11-26: Website reader available again from the landing page; Apple TV live badge (PR #4); koussa.net invite (PR #3); SEO per language (PR #6); app's dark green / gold redesign; dedication on the landing page; iPhone Duo App Store screenshots; local QA notes added (PR #1, device IDs removed).
