@@ -1,6 +1,6 @@
 # Islamic Azkar: project status
 
-_Source of truth for this app's claude.ai chat. As of 2026-12-05._
+_Source of truth for this app's claude.ai chat. As of 2026-12-07._
 
 Hisn al-Muslim in Arabic, English and French, Liquid Glass design, prayer times and home-screen widgets. صدقة جارية عن محمد الكوسا وديمة غنوم وعائلاتهم.
 
@@ -12,7 +12,7 @@ Hisn al-Muslim in Arabic, English and French, Liquid Glass design, prayer times 
 | Live branch | **`main-d0fcuk`** is where the current app and website live; `main` is far behind. This status file is kept on `main` (the default branch, which claude.ai reads) |
 | Platforms | Android, **iPhone/iPad** (+ widgets), Mac, **Apple TV**, Windows, web reader |
 | App Store | **iPhone, iPad and Apple TV are live**: id6835170109 (iPhone/iPad live since 2026-12-01). The native Mac App Store build is not live yet (the listing shows only the iPad app on Apple Silicon Macs) |
-| Google Play | Not live; Android is APK only |
+| Google Play | `com.koussa.islamicazkar`: closed test passed, production access granted 2026-12-07. **1.0.25 (code 25) production release, all 177 countries, sent for Google review 2026-12-07** (not live yet) |
 | Downloads | Public repo **Mkuz1/islamic-azkar-releases** (`v1.0.25`, 2026-11-19) |
 | Website | **https://islamicazkar.net** (EN/AR/FR landing + **web reader** at `/app/`), deploys from `main-d0fcuk` via `website.yml` to Pages project `islamic-azkar` |
 
@@ -23,6 +23,7 @@ Hisn al-Muslim in Arabic, English and French, Liquid Glass design, prayer times 
 
 ## Recent changes
 
+- 2026-12-07: Google Play granted production access after the closed test. Production release 1.0.25 (same bundle and notes as the closed test), full rollout in all countries, submitted for review in Play Console. Add a Google Play badge only once the store page is live.
 - 2026-12-07: **Follow MK Apps** row on islamicazkar.net (EN/AR/FR, built by tools/build_landing.py on `main-d0fcuk`): icon buttons for the official MK Apps Instagram, Facebook, Threads and TikTok (the accounts connected in MK Publish), plus `sameAs` on the MK Apps author in the JSON-LD.
 - 2026-12-05: App Store page re-checked in a live browser: iPhone, iPad and Apple TV live (the web page shows no version number; App Store Connect says 1.0.25). French site wording fixed (chapelet → tasbih and 3 more, PR into `main-d0fcuk`). `ios.yml` on `main` gets a `contents: read` permissions block.
 - 2026-12-01: iPhone/iPad app live on the App Store. islamicazkar.net (EN/AR/FR) links the iPhone and iPad row to the App Store (PR into `main-d0fcuk`); koussa.net shows an App Store badge for iPhone and iPad instead of the IPA (MK-APPS PR).
