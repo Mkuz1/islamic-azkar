@@ -95,7 +95,8 @@ T = {
     p_apple=("iPhone and iPad", "Free on the App Store"),
     p_tv=("Apple TV", "Free on the App Store"),
     more=('More apps by MK', 'More free apps by MK', 'Mushaf, MK Launcher, MK PDF, MK Timetables, MK IPTV and more, for iPhone, iPad, Mac, Windows, Android, TV and the web.', 'Visit www.koussa.net →'),
-    p_android=("Android and Google TV", "Direct download · Android 8 or later"),
+    p_play=("Android phones and tablets", "Free on Google Play"),
+    p_android=("Google TV and direct APK", "Direct download · Android 8 or later"),
     p_windows=("Windows 10 and 11", "Installer, no administrator rights needed"),
     p_mac=("Mac, direct download", "Signed and notarized by Apple · macOS 15 or later"),
     p_web=("In your browser", "Nothing to install"),
@@ -137,7 +138,8 @@ T = {
     p_apple=("آيفون وآيباد", "مجانًا على App Store"),
     p_tv=("Apple TV", "مجانًا على App Store"),
     more=('تطبيقات أخرى من MK', 'تطبيقات مجانية أخرى من MK', 'المصحف، MK Launcher، MK PDF، MK Timetables، MK IPTV وغيرها، لآيفون وآيباد وماك وويندوز وأندرويد والتلفاز والويب.', 'زوروا www.koussa.net ←'),
-    p_android=("أندرويد وGoogle TV", "تنزيل مباشر · أندرويد ٨ أو أحدث"),
+    p_play=("هواتف أندرويد وأجهزته اللوحية", "مجانًا على Google Play"),
+    p_android=("Google TV وملف APK مباشر", "تنزيل مباشر · أندرويد ٨ أو أحدث"),
     p_windows=("ويندوز ١٠ و١١", "مثبّت لا يحتاج صلاحيات المسؤول"),
     p_mac=("ماك، تنزيل مباشر", "موقّع وموثّق من Apple · macOS 15 أو أحدث"),
     p_web=("في متصفحك", "لا حاجة إلى التثبيت"),
@@ -179,7 +181,8 @@ T = {
     p_apple=("iPhone et iPad", "Gratuit sur l'App Store"),
     p_tv=("Apple TV", "Gratuit sur l'App Store"),
     more=('Autres applications de MK', "D'autres applications gratuites de MK", 'Mushaf, MK Launcher, MK PDF, MK Timetables, MK IPTV et bien d’autres, pour iPhone, iPad, Mac, Windows, Android, la TV et le web.', 'Voir www.koussa.net →'),
-    p_android=("Android et Google TV", "Téléchargement direct · Android 8 ou plus récent"),
+    p_play=("Téléphones et tablettes Android", "Gratuit sur Google Play"),
+    p_android=("Google TV et APK direct", "Téléchargement direct · Android 8 ou plus récent"),
     p_windows=("Windows 10 et 11", "Programme d'installation sans droits d'administrateur"),
     p_mac=("Mac, téléchargement direct", "Signé et notarisé par Apple · macOS 15 ou plus récent"),
     p_web=("Dans votre navigateur", "Rien à installer"),
@@ -244,7 +247,7 @@ def page(lang):
         "url": SITE + t["path"], "image": SITE + "/img/og.jpg", "applicationCategory": "LifestyleApplication",
         "operatingSystem": "Android, iOS, iPadOS, macOS, tvOS, Windows, Web",
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-        "sameAs": ["https://apps.apple.com/app/id6835170109"],
+        "sameAs": ["https://apps.apple.com/app/id6835170109", "https://play.google.com/store/apps/details?id=com.koussa.islamicazkar"],
         "author": {"@type": "Organization", "name": "MK Apps", "url": "https://www.koussa.net/", "sameAs": SOCIAL_URLS}}, ensure_ascii=False)
     return f'''<!doctype html>
 <html lang="{lang}" dir="{t["dir"]}">
@@ -379,6 +382,7 @@ def page(lang):
     <div class="platforms reveal">
       {plat("apple-logo", "p_apple", "https://apps.apple.com/app/id6835170109")}
       {plat("television-simple", "p_tv", "https://apps.apple.com/app/id6835170109")}
+      {plat("android-logo", "p_play", "https://play.google.com/store/apps/details?id=com.koussa.islamicazkar")}
       {plat("android-logo", "p_android", "/download/android")}
       {plat("windows-logo", "p_windows", "/download/windows")}
       {plat("apple-logo", "p_mac", "/download/mac")}
