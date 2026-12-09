@@ -1,6 +1,6 @@
 # Islamic Azkar: project status
 
-_Source of truth for this app's claude.ai chat. As of 2026-12-08._
+_Source of truth for this app's claude.ai chat. As of 2026-12-09._
 
 Hisn al-Muslim in Arabic, English and French, Liquid Glass design, prayer times and home-screen widgets. صدقة جارية عن محمد الكوسا وديمة غنوم وعائلاتهم.
 
@@ -23,6 +23,7 @@ Hisn al-Muslim in Arabic, English and French, Liquid Glass design, prayer times 
 
 ## Recent changes
 
+- 2026-12-09: French site wording, Salma's FR batch 2 last fix: "Reprend là où vous vous étiez arrêté" (PR into `main-d0fcuk`, built by tools/build_landing.py). Checked: the new-version notice already exists in every direct-download build (Android APK `github` flavor, Windows `main.js`, Mac Developer ID DMG and sideloaded IPA via `UpdateChecker.swift`), reading `Mkuz1/islamic-azkar-releases`; App Store and Play builds don't check.
 - 2026-12-08: **Live on Google Play** (production, verified on the store page). islamicazkar.net (EN/AR/FR) gets a Google Play row for Android phones and tablets, with the direct APK kept for Google TV (PR into `main-d0fcuk`); koussa.net shows the Google Play badge plus the APK (MK-APPS PR). WhatsApp launch broadcast drafted in EN/AR/FR (project file social/whatsapp-azkar-play-2026-12/broadcasts.md).
 - 2026-12-07: Google Play granted production access after the closed test. Production release 1.0.25 (same bundle and notes as the closed test), full rollout in all countries, submitted for review in Play Console. Add a Google Play badge only once the store page is live.
 - 2026-12-07: **Follow MK Apps** row on islamicazkar.net (EN/AR/FR, built by tools/build_landing.py on `main-d0fcuk`): icon buttons for the official MK Apps Instagram, Facebook, Threads and TikTok (the accounts connected in MK Publish), plus `sameAs` on the MK Apps author in the JSON-LD.
@@ -47,4 +48,4 @@ Hisn al-Muslim in Arabic, English and French, Liquid Glass design, prayer times 
 - **Mohamad merges pull requests himself** (Claude Code's auto mode on the Mac blocks `gh pr merge`).
 
 ---
-_Last updated 2026-12-08. Update this file with every change to the app._
+_Last updated 2026-12-09. Update this file with every change to the app._
