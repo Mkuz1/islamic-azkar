@@ -170,7 +170,7 @@ T = {
     f1=("SOURCES AUTHENTIQUES", "Sachez d'où vient chaque mot", "Chaque dhikr indique sa source, du Coran et des recueils authentiques. Le texte arabe est repris mot pour mot de sa source."),
     sources=["Coran", "Bukhari", "Muslim", "Abu Dawud", "Tirmidhi", "Nasai"],
     f2=("COMPTEUR ET TASBIH", "Touchez n'importe où pour compter, sans jamais perdre votre place",
-        [("Compte chaque dhikr", " jusqu'à son nombre : 3, 7, 33 ou 100, puis passe au suivant."), ("Tasbih de 33, 99, 100", " ou sans limite, avec une légère vibration à chaque grain."), ("Reprend où vous vous êtes arrêté", " si vous fermez l'application en cours de lecture.")]),
+        [("Compte chaque dhikr", " jusqu'à son nombre : 3, 7, 33 ou 100, puis passe au suivant."), ("Tasbih de 33, 99, 100", " ou sans limite, avec une légère vibration à chaque grain."), ("Reprend là où vous vous étiez arrêté", " si vous fermez l'application en cours de lecture.")]),
     f3=("VOTRE HISTORIQUE", "Voyez chaque jour où vous avez lu vos adhkar", "Un calendrier marque chaque lecture terminée, avec vos jours d'affilée et le total du mois. Activez la synchronisation pour retrouver le même historique sur votre téléphone, votre tablette, votre ordinateur et le site, avec un code privé au lieu d'un compte."),
     f4=("HORAIRES ET WIDGETS", "Les horaires de prière et les adhkar sur votre écran d'accueil",
         [("Les horaires de votre ville", " selon Umm al Qura, Dubaï, l'Égypte, l'ISNA, la France et quatre autres méthodes, avec l'Asr hanafite."), ("Des widgets en calligraphie arabe", " : roq'a, naskh, coufique ou nasta'lîq."), ("Des rappels", " pour les adhkar du matin et du soir, à l'heure de votre choix.")]),
