@@ -1,6 +1,6 @@
 # Islamic Azkar: project status
 
-_Source of truth for this app's claude.ai chat. As of 2026-12-09._
+_Source of truth for this app's claude.ai chat. As of 2026-12-10._
 
 Hisn al-Muslim in Arabic, English and French, Liquid Glass design, prayer times and home-screen widgets. صدقة جارية عن محمد الكوسا وديمة غنوم وعائلاتهم.
 
@@ -23,6 +23,7 @@ Hisn al-Muslim in Arabic, English and French, Liquid Glass design, prayer times 
 
 ## Recent changes
 
+- 2026-12-10: Report-only text audit for the scholar (PR #19 into `main-d0fcuk`, adds `reports/text-audit/` only, no app change): azkar.json chapters 1-72 (117 findings) and 73-144 (54 findings) with line numbers, e.g. «للَّهِ» without kasra, missing harakat, «ى» for «ي», stray marks in chapter titles; plus the sources of the extra chapters 133-144 (all items referenced). verses.json vs tanzil Uthmani not done: the cloud session cannot reach tanzil.net.
 - 2026-12-09: French site wording, Salma's FR batch 2 last fix: "Reprend là où vous vous étiez arrêté" (PR into `main-d0fcuk`, built by tools/build_landing.py). Checked: the new-version notice already exists in every direct-download build (Android APK `github` flavor, Windows `main.js`, Mac Developer ID DMG and sideloaded IPA via `UpdateChecker.swift`), reading `Mkuz1/islamic-azkar-releases`; App Store and Play builds don't check.
 - 2026-12-08: **Live on Google Play** (production, verified on the store page). islamicazkar.net (EN/AR/FR) gets a Google Play row for Android phones and tablets, with the direct APK kept for Google TV (PR into `main-d0fcuk`); koussa.net shows the Google Play badge plus the APK (MK-APPS PR). WhatsApp launch broadcast drafted in EN/AR/FR (project file social/whatsapp-azkar-play-2026-12/broadcasts.md).
 - 2026-12-07: Google Play granted production access after the closed test. Production release 1.0.25 (same bundle and notes as the closed test), full rollout in all countries, submitted for review in Play Console. Add a Google Play badge only once the store page is live.
@@ -34,6 +35,7 @@ Hisn al-Muslim in Arabic, English and French, Liquid Glass design, prayer times 
 
 ## Open items
 
+- Scholar to review the text audit (PR #19, `reports/text-audit/`) before any azkar.json fix. verses.json vs tanzil Uthmani diff still to do (needs tanzil.net allowed for the cloud session, or a run on the Mac).
 - **PR #2** (deploy from main) and **PR #5** (main-d0fcuk → main) left open on purpose: #2 would deploy main's old site over the live one; #5 would fire App Store/Mac/TV submissions and a release. Recommended: close both.
 - Mac App Store approval; then update the site's Mac row and `MK-APPS/build.py`.
 
