@@ -1,0 +1,47 @@
+/* The tray panel: the Mac app's menu bar panel (mac/Sources/MenuBar.swift) for the Windows taskbar. */
+@font-face { font-family: "Plex Arabic"; src: url(/fonts/ibmplexsansarabic_medium.ttf) format("truetype"); font-weight: 400 500; }
+@font-face { font-family: "Plex Arabic"; src: url(/fonts/ibmplexsansarabic_semibold.ttf) format("truetype"); font-weight: 600 700; }
+:root {
+  --bg: #1e2120; --card: #272a29; --line: rgba(255, 255, 255, .08); --text: #f2f4f3; --muted: #a6adaa; --faint: #6f7673;
+  --accent: #4fc08d; --accent-soft: rgba(79, 192, 141, .16); --on-accent: #062018; --gold: #d9b66c;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root { --bg: #f6f7f7; --card: #ffffff; --line: rgba(0, 0, 0, .08); --text: #1c2622; --muted: #5f6b66; --faint: #8c9792;
+    --accent: #1e6b52; --accent-soft: rgba(30, 107, 82, .12); --on-accent: #ffffff; --gold: #b08a3e; color-scheme: light; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: transparent; }
+body { font: 13px/18px "Segoe UI Variable Text", "Segoe UI", "Plex Arabic", system-ui, sans-serif; color: var(--text); user-select: none; overflow: hidden; }
+[dir="rtl"] body { font-family: "Plex Arabic", "Segoe UI", system-ui, sans-serif; }
+.panel { height: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+.head { display: flex; align-items: center; gap: 10px; }
+.head img { width: 32px; height: 32px; border-radius: 8px; }
+.head b { display: block; font-size: 14px; }
+.head small { color: var(--muted); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+.cap { font-size: 11px; font-weight: 650; color: var(--faint); letter-spacing: .04em; margin-bottom: 6px; }
+[dir="rtl"] .cap { letter-spacing: 0; }
+.rem { display: flex; align-items: center; gap: 10px; }
+.rem .sym { width: 30px; height: 30px; border-radius: 7px; display: grid; place-items: center; font-size: 16px; flex: none; }
+.rem .t { flex: 1; min-width: 0; }
+.rem b { display: block; }
+.rem small { display: block; color: var(--muted); }
+.rem small.ok { color: var(--accent); }
+.btn { font: inherit; font-weight: 600; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--line); color: var(--text); cursor: pointer; white-space: nowrap; }
+.btn.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+.btn:hover { filter: brightness(1.1); }
+.next { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+.next .big { font-size: 22px; line-height: 28px; font-weight: 700; }
+.next .time { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: end; }
+.next small { color: var(--muted); }
+.times { display: flex; flex-direction: column; margin-top: 8px; }
+.times div { display: flex; justify-content: space-between; padding: 4px 8px; border-radius: 6px; font-variant-numeric: tabular-nums; }
+.times div.sr { color: var(--faint); }
+.times div.on { background: var(--accent-soft); color: var(--accent); font-weight: 650; }
+.place { color: var(--faint); font-size: 11px; margin-top: 6px; }
+.empty { color: var(--muted); }
+.opts label { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
+.opts input { accent-color: var(--accent); margin: 0; }
+.opts .link { display: inline-block; padding: 3px 0; color: var(--accent); text-decoration: none; font-weight: 600; }
+.foot { display: flex; justify-content: space-between; gap: 8px; margin-top: auto; }

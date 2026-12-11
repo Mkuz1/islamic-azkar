@@ -28,6 +28,8 @@ jobs:
         run: |
           V=$(grep -m1 'MARKETING_VERSION:' ../mac/project.yml | grep -o '[0-9][0-9.]*')
           npm pkg set version=$V
+          # Windows file version: the apps' version plus the Windows build number (desktopBuild).
+          npm pkg set build.buildVersion=$V.$(node -p "require('./package.json').desktopBuild || 0")
           npm install --no-audit --no-fund
           npm run dist
           ls -l dist/*.exe

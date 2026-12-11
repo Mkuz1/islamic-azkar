@@ -2,7 +2,8 @@
   "name": "islamic-azkar",
   "productName": "Islamic Azkar",
   "version": "1.0.25",
-  "description": "Islamic Azkar: Hisn al-Muslim in Arabic, English and French, prayer times and tasbih",
+  "desktopBuild": 1,
+  "description": "Islamic Azkar: Hisn al-Muslim in Arabic, English and French, prayer times, reminders and tasbih",
   "author": "Islamic Azkar",
   "homepage": "https://islamicazkar.net",
   "license": "UNLICENSED",
@@ -21,10 +22,25 @@
     "appId": "com.koussa.IslamicAzkar",
     "productName": "Islamic Azkar",
     "copyright": "Islamic Azkar",
-    "files": ["main.js", "package.json", "web/**/*"],
-    "directories": { "output": "dist", "buildResources": "build" },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json",
+      "web/**/*"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "icon": "build/icon.png",
       "artifactName": "IslamicAzkar-Setup.${ext}",
       "requestedExecutionLevel": "asInvoker"
@@ -39,6 +55,7 @@
       "runAfterFinish": true,
       "deleteAppDataOnUninstall": false
     },
-    "publish": null
+    "publish": null,
+    "buildVersion": "1.0.25.1"
   }
 }
