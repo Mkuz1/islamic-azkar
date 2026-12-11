@@ -1,6 +1,6 @@
 # Islamic Azkar: project status
 
-_Source of truth for this app's claude.ai chat. As of 2026-12-09._
+_Source of truth for this app's claude.ai chat. As of 2026-12-11._
 
 Hisn al-Muslim in Arabic, English and French, Liquid Glass design, prayer times and home-screen widgets. صدقة جارية عن محمد الكوسا وديمة غنوم وعائلاتهم.
 
@@ -10,8 +10,8 @@ Hisn al-Muslim in Arabic, English and French, Liquid Glass design, prayer times 
 |---|---|
 | Version | **1.0.25** |
 | Live branch | **`main-d0fcuk`** is where the current app and website live; `main` is far behind. This status file is kept on `main` (the default branch, which claude.ai reads) |
-| Platforms | **Android (Google Play)**, **iPhone/iPad** (+ widgets), Mac, **Apple TV**, Windows, web reader |
-| App Store | **iPhone, iPad and Apple TV are live**: id6835170109 (iPhone/iPad live since 2026-12-01). The native Mac App Store build is not live yet (the listing shows only the iPad app on Apple Silicon Macs) |
+| Platforms | **Android (Google Play)**, **iPhone/iPad** (+ widgets), **Mac (Mac App Store)**, **Apple TV**, Windows, web reader |
+| App Store | **iPhone, iPad, Mac and Apple TV are live**: id6835170109 (iPhone/iPad since 2026-12-01; native Mac app 1.0.25 approved and live on the Mac App Store, verified on the store page 2026-12-11: "View in Mac App Store", Mac screenshots). The Developer ID DMG stays as a direct-download alternative |
 | Google Play | **Live in production since 2026-12-08**: https://play.google.com/store/apps/details?id=com.koussa.islamicazkar (1.0.25, all countries; store page verified 2026-12-08). Google TV and sideloading keep the direct APK |
 | Downloads | Public repo **Mkuz1/islamic-azkar-releases** (`v1.0.25`, 2026-11-19) |
 | Website | **https://islamicazkar.net** (EN/AR/FR landing + **web reader** at `/app/`), deploys from `main-d0fcuk` via `website.yml` to Pages project `islamic-azkar` |
@@ -23,6 +23,7 @@ Hisn al-Muslim in Arabic, English and French, Liquid Glass design, prayer times 
 
 ## Recent changes
 
+- 2026-12-11: **Live on the Mac App Store** (Mohamad: approved and sent for distribution; store page checked in a live browser). islamicazkar.net (EN/AR/FR) gets Apple's official "Download on the App Store" and "Download on the Mac App Store" badges plus the Google Play badge in the download section, and a Mac App Store row; the DMG row is kept (PR into `main-d0fcuk`). koussa.net's Mac row shows the official Mac App Store badge plus the DMG (MK-APPS PR). Badge art is Apple's own file from developer.apple.com/app-store/marketing/guidelines (checksum-verified).
 - 2026-12-09: French site wording, Salma's FR batch 2 last fix: "Reprend là où vous vous étiez arrêté" (PR into `main-d0fcuk`, built by tools/build_landing.py). Checked: the new-version notice already exists in every direct-download build (Android APK `github` flavor, Windows `main.js`, Mac Developer ID DMG and sideloaded IPA via `UpdateChecker.swift`), reading `Mkuz1/islamic-azkar-releases`; App Store and Play builds don't check.
 - 2026-12-08: **Live on Google Play** (production, verified on the store page). islamicazkar.net (EN/AR/FR) gets a Google Play row for Android phones and tablets, with the direct APK kept for Google TV (PR into `main-d0fcuk`); koussa.net shows the Google Play badge plus the APK (MK-APPS PR). WhatsApp launch broadcast drafted in EN/AR/FR (project file social/whatsapp-azkar-play-2026-12/broadcasts.md).
 - 2026-12-07: Google Play granted production access after the closed test. Production release 1.0.25 (same bundle and notes as the closed test), full rollout in all countries, submitted for review in Play Console. Add a Google Play badge only once the store page is live.
@@ -35,7 +36,7 @@ Hisn al-Muslim in Arabic, English and French, Liquid Glass design, prayer times 
 ## Open items
 
 - **PR #2** (deploy from main) and **PR #5** (main-d0fcuk → main) left open on purpose: #2 would deploy main's old site over the live one; #5 would fire App Store/Mac/TV submissions and a release. Recommended: close both.
-- Mac App Store approval; then update the site's Mac row and `MK-APPS/build.py`.
+- Merge the Mac App Store badge PRs (islamic-azkar into `main-d0fcuk`, MK-APPS), then check the live sites.
 
 ## Rules for every MK app (decided in the MK APPS project)
 
@@ -48,4 +49,4 @@ Hisn al-Muslim in Arabic, English and French, Liquid Glass design, prayer times 
 - **Mohamad merges pull requests himself** (Claude Code's auto mode on the Mac blocks `gh pr merge`).
 
 ---
-_Last updated 2026-12-09. Update this file with every change to the app._
+_Last updated 2026-12-11. Update this file with every change to the app._
