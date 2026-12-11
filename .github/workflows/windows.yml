@@ -68,8 +68,15 @@ jobs:
           path: IslamicAzkar/windows/shots
           retention-days: 7
           if-no-files-found: ignore
+      - name: Is this an upload? (store/windows/UPLOAD changed in this push)
+        id: upload
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = workflow_dispatch ] || git diff --name-only HEAD~1 HEAD 2>/dev/null | grep -q '^store/windows/UPLOAD$'; then
+            echo "go=true" >> "$GITHUB_OUTPUT"; echo "upload: yes"
+          else echo "upload: no"; fi
       - name: Replace the installer in the current release
-        if: github.event_name == 'workflow_dispatch' || contains(join(github.event.commits.*.modified, ','), 'store/windows/UPLOAD') || contains(join(github.event.commits.*.added, ','), 'store/windows/UPLOAD')
+        if: steps.upload.outputs.go == 'true'
         shell: bash
         env:
           PUBLIC_TOKEN: ${{ secrets.RELEASES_TOKEN }}
