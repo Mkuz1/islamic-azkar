@@ -98,7 +98,10 @@ T = {
     p_play=("Android phones and tablets", "Free on Google Play"),
     p_android=("Google TV and direct APK", "Direct download · Android 8 or later"),
     p_windows=("Windows 10 and 11", "Installer, no administrator rights needed"),
+    p_mas=("Mac", "Free on the Mac App Store"),
     p_mac=("Mac, direct download", "Signed and notarized by Apple · macOS 15 or later"),
+    stores="Official stores",
+    b_as="Download Islamic Azkar on the App Store", b_mas="Download Islamic Azkar on the Mac App Store", b_play="Get Islamic Azkar on Google Play",
     p_web=("In your browser", "Nothing to install"),
     faqs=[("Where do the azkar come from?", "From the Fortress of the Muslim, the Quran and hadith graded sahih or hasan. Each dhikr shows its reference."),
           ("Is it really free?", "Yes. There are no ads, no purchases and no subscription. The app is a sadaqa jariyah."),
@@ -141,7 +144,10 @@ T = {
     p_play=("هواتف أندرويد وأجهزته اللوحية", "مجانًا على Google Play"),
     p_android=("Google TV وملف APK مباشر", "تنزيل مباشر · أندرويد ٨ أو أحدث"),
     p_windows=("ويندوز ١٠ و١١", "مثبّت لا يحتاج صلاحيات المسؤول"),
+    p_mas=("ماك", "مجانًا على Mac App Store"),
     p_mac=("ماك، تنزيل مباشر", "موقّع وموثّق من Apple · macOS 15 أو أحدث"),
+    stores="المتاجر الرسمية",
+    b_as="نزّل أذكار إسلامية من App Store", b_mas="نزّل أذكار إسلامية من Mac App Store", b_play="احصل على أذكار إسلامية من Google Play",
     p_web=("في متصفحك", "لا حاجة إلى التثبيت"),
     faqs=[("من أين الأذكار؟", "من حصن المسلم والقرآن الكريم والأحاديث الصحيحة والحسنة، ويظهر مرجع كل ذكر تحته."),
           ("هل هو مجاني حقًّا؟", "نعم، بلا إعلانات ولا مشتريات ولا اشتراك. التطبيق صدقة جارية."),
@@ -184,7 +190,10 @@ T = {
     p_play=("Téléphones et tablettes Android", "Gratuit sur Google Play"),
     p_android=("Google TV et APK direct", "Téléchargement direct · Android 8 ou plus récent"),
     p_windows=("Windows 10 et 11", "Programme d'installation sans droits d'administrateur"),
+    p_mas=("Mac", "Gratuit sur le Mac App Store"),
     p_mac=("Mac, téléchargement direct", "Signé et notarisé par Apple · macOS 15 ou plus récent"),
+    stores="Boutiques officielles",
+    b_as="Télécharger Islamic Azkar dans l'App Store", b_mas="Télécharger Islamic Azkar sur le Mac App Store", b_play="Disponible sur Google Play : Islamic Azkar",
     p_web=("Dans votre navigateur", "Rien à installer"),
     faqs=[("D'où viennent les adhkar ?", "De la Citadelle du musulman, du Coran et des hadiths jugés sahih ou hasan. Chaque dhikr indique sa référence."),
           ("Vraiment gratuit ?", "Oui. Ni publicité, ni achat, ni abonnement. L'application est une sadaqa jariya."),
@@ -377,10 +386,16 @@ def page(lang):
     <div class="lead reveal">
       <h2 class="heading-2" id="dl-title">{e(t["dl_h"])}</h2>
       <p class="body-3 muted">{e(t["dl_p"])}</p>
+      <div class="badges" role="group" aria-label="{e(t["stores"])}">
+        <a href="https://apps.apple.com/app/id6835170109"><img src="/img/badges/app-store.svg" alt="{e(t["b_as"])}" width="120" height="40"></a>
+        <a href="https://apps.apple.com/app/id6835170109?platform=mac"><img src="/img/badges/mac-app-store.svg" alt="{e(t["b_mas"])}" width="156" height="40"></a>
+        <a href="https://play.google.com/store/apps/details?id=com.koussa.islamicazkar"><img src="/img/badges/google-play.png" alt="{e(t["b_play"])}" width="132" height="40"></a>
+      </div>
       <div class="free caption-1"><span>{icon("check")}{e(t["free"][0])}</span><span>{icon("lock-simple")}{e(t["free"][1])}</span><span>{icon("sparkle")}{e(t["free"][2])}</span></div>
     </div>
     <div class="platforms reveal">
       {plat("apple-logo", "p_apple", "https://apps.apple.com/app/id6835170109")}
+      {plat("apple-logo", "p_mas", "https://apps.apple.com/app/id6835170109?platform=mac")}
       {plat("television-simple", "p_tv", "https://apps.apple.com/app/id6835170109")}
       {plat("android-logo", "p_play", "https://play.google.com/store/apps/details?id=com.koussa.islamicazkar")}
       {plat("android-logo", "p_android", "/download/android")}
