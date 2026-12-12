@@ -84,6 +84,19 @@ jobs:
           print("Registered bundle IDs:", [d["attributes"]["identifier"] for d in b2.get("data", [])] if st == 200 else st)
           if not apps: sys.exit(1)
           PY
+      - name: Watch app IDs (Xcode's automatic signing assigns the App Group, which Apple's API cannot)
+        working-directory: IslamicAzkar/watch
+        run: |
+          set -o pipefail
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          xcodegen generate
+          xcodebuild build -project IslamicAzkarWatch.xcodeproj -scheme IslamicAzkarWatch -configuration Debug \
+            -destination 'generic/platform=watchOS' -derivedDataPath build/ids -allowProvisioningUpdates \
+            -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_$KEY_ID.p8" \
+            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER" \
+            DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Development" CODE_SIGNING_ALLOWED=YES \
+            | xcbeautify --renderer github-actions || echo "::warning::automatic signing of the watch app failed (see above)"
+          rm -rf build/ids IslamicAzkarWatch.xcodeproj
       - name: Signing (certificate and App Store profiles made with the API key)
         run: |
           python3 $GITHUB_WORKSPACE/tools/appstore_signing.py setup "$RUNNER_TEMP/sign"
