@@ -37,5 +37,20 @@ def screenshot_types():
     print("sets on this version:", [s["attributes"]["screenshotDisplayType"] for s in b.get("data", [])])
 
 
+def versions():
+    """The iPhone app's versions and their states, and the bundle IDs registered for the watch app."""
+    st, b = call("v1/apps?filter[bundleId]=com.koussa.IslamicAzkar")
+    app = b["data"][0]["id"]
+    st, b = call(f"v1/apps/{app}/appStoreVersions?filter[platform]=IOS&limit=5")
+    for v in b.get("data", []):
+        print("iOS", v["attributes"]["versionString"], v["attributes"].get("appVersionState"))
+    st, b = call("v1/bundleIds?filter[identifier]=com.koussa.IslamicAzkar,com.koussa.IslamicAzkar.Widgets,"
+                 "com.koussa.IslamicAzkar.watchkitapp,com.koussa.IslamicAzkar.watchkitapp.Complications&include=bundleIdCapabilities")
+    caps = {c["id"]: c["attributes"].get("capabilityType") for c in b.get("included", [])}
+    for d in b.get("data", []):
+        mine = [caps.get(r["id"]) for r in d["relationships"]["bundleIdCapabilities"].get("data", [])]
+        print("bundle", d["attributes"]["identifier"], d["attributes"].get("platform"), mine)
+
+
 if __name__ == "__main__":
-    {"screenshot-types": screenshot_types}[sys.argv[1]]()
+    {"screenshot-types": screenshot_types, "versions": versions}[sys.argv[1]]()
