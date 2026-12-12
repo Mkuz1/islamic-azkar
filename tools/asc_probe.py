@@ -52,5 +52,13 @@ def versions():
         print("bundle", d["attributes"]["identifier"], d["attributes"].get("platform"), mine)
 
 
+def certificates():
+    st, b = call("v1/certificates?limit=200&fields[certificates]=certificateType,displayName,name,expirationDate,platform")
+    for c in b.get("data", []):
+        a = c["attributes"]
+        print("cert", c["id"], a.get("certificateType"), "|", a.get("name"), "|", a.get("displayName"), "| expires", (a.get("expirationDate") or "")[:10])
+    versions()
+
+
 if __name__ == "__main__":
-    {"screenshot-types": screenshot_types, "versions": versions}[sys.argv[1]]()
+    {"screenshot-types": screenshot_types, "versions": versions, "certificates": certificates}[sys.argv[1]]()
