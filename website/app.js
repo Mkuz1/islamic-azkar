@@ -30,6 +30,7 @@
       thanks: "جزاك الله خيرًا! وصلنا بريدك وسنضيفك إلى المختبِرين قريبًا إن شاء الله.", failed: "تعذّر الإرسال، حاول مرة أخرى.",
       mushaf: "تطبيق المصحف", mushafText: "اقرأ القرآن الكريم بخط المصحف الشريف، صدقة جارية من فريقنا.", mushafCta: "حمّله من mushafapp.com",
       privacy: "سياسة الخصوصية", sunnahSrc: "من كتب السنة", quranSrc: "من القرآن الكريم", guide: "الدليل", guideCta: "خطوات العمرة من الإحرام إلى التقصير", readDuas: "أذكار هذه الخطوة", sources: "المصادر", dedication: "صدقة جارية عن محمد الكوسا وديمة غنوم وعائلاتهم",
+      listen: "استمع", listenThis: "استمع لهذا الذكر", listenAll: "استمع للكل", pause: "إيقاف مؤقت", resume: "متابعة", stop: "إيقاف", prev: "السابق", next: "التالي", noVoice: "لا يوجد صوت لهذه اللغة على هذا الجهاز",
       cat: { prayer: "الصلاة والمسجد", sleep: "النوم والاستيقاظ", home: "البيت والطهارة", hardship: "الكرب والحماية", illness: "المرض والجنائز", food: "الطعام والصيام", family: "الأسرة والمعاملات", travel: "السفر", nature: "الطبيعة والأحوال", hajj: "الحج والعمرة", quran: "أدعية من القرآن", sunnah: "أدعية من السنة", ruqyah: "الرقية الشرعية", names: "أسماء الله الحسنى", praise: "الذكر والاستغفار" },
     },
     en: {
@@ -58,6 +59,7 @@
       thanks: "Jazak Allah khayran! We got your address and will add you to the testers soon, in sha Allah.", failed: "Couldn’t send it. Please try again.",
       mushaf: "Mushaf app", mushafText: "Read the Holy Quran in the script of the printed Mushaf, a sadaqa jariyah from our team.", mushafCta: "Download from mushafapp.com",
       privacy: "Privacy policy", sunnahSrc: "From the hadith collections", quranSrc: "From the Holy Quran", guide: "Guide", guideCta: "Every step from iḥrām to the haircut", readDuas: "Words to say", sources: "Sources", dedication: "On behalf of Mohamad Al-Koussa, Dima Ghannoum and their families",
+      listen: "Listen", listenThis: "Listen to this dhikr", listenAll: "Listen to all", pause: "Pause", resume: "Resume", stop: "Stop", prev: "Previous", next: "Next", noVoice: "No voice for this language on this device",
       cat: { prayer: "Prayer & Mosque", sleep: "Sleep & Waking", home: "Home & Purity", hardship: "Distress & Protection", illness: "Illness & Funerals", food: "Food & Fasting", family: "Family & Social", travel: "Travel", nature: "Nature & Weather", hajj: "Hajj & Umrah", quran: "Duas from the Quran", sunnah: "Duas from the Sunnah", ruqyah: "Ruqyah", names: "The 99 Names of Allah", praise: "Praise & Forgiveness" },
     },
     fr: {
@@ -86,6 +88,7 @@
       thanks: "Jazak Allah khayran ! Nous avons bien reçu votre adresse et vous ajouterons aux testeurs très bientôt, in shâ Allah.", failed: "Échec de l’envoi. Réessayez.",
       mushaf: "Application Mushaf", mushafText: "Lisez le Saint Coran dans l’écriture du Mushaf imprimé, une sadaqa jariya de notre équipe.", mushafCta: "Télécharger sur mushafapp.com",
       privacy: "Confidentialité", sunnahSrc: "Des recueils de hadiths", quranSrc: "Du Saint Coran", guide: "Guide", guideCta: "Chaque étape, de l’iḥrām à la coupe des cheveux", readDuas: "Paroles à dire", sources: "Sources", dedication: "Au nom de Mohamad Al-Koussa, Dima Ghannoum et de leurs familles",
+      listen: "Écouter", listenThis: "Écouter ce dhikr", listenAll: "Tout écouter", pause: "Pause", resume: "Reprendre", stop: "Arrêter", prev: "Précédent", next: "Suivant", noVoice: "Aucune voix pour cette langue sur cet appareil",
       cat: { prayer: "Prière & mosquée", sleep: "Sommeil & réveil", home: "Maison & purification", hardship: "Détresse & protection", illness: "Maladie & funérailles", food: "Repas & jeûne", family: "Famille & société", travel: "Voyage", nature: "Nature & météo", hajj: "Hajj & Omra", quran: "Invocations du Coran", sunnah: "Invocations de la Sunna", ruqyah: "La roqya", names: "Les 99 noms d'Allah", praise: "Louange & pardon" },
     },
   };
@@ -129,6 +132,13 @@
     kaaba: '<path d="M4 7.5 12 4l8 3.5v10L12 21l-8-3.5zM4 7.5l8 3.5 8-3.5M12 11v10M4 11l8 3.5 8-3.5"/>',
     calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 17h.01M12 17h.01"/>',
     mail: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/>',
+    // Listening (filled): play, pause, stop, previous, next; "all" (stroked).
+    play: '<path d="M8 5.2c0-.8.9-1.3 1.6-.9l10 6.3c.6.4.6 1.4 0 1.8l-10 6.3c-.7.4-1.6-.1-1.6-.9z"/>',
+    pause: '<rect x="6" y="5" width="4.2" height="14" rx="1.3"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.3"/>',
+    stop: '<rect x="6" y="6" width="12" height="12" rx="2.6"/>',
+    prev: '<rect x="5" y="5" width="2.6" height="14" rx="1.2"/><path d="M19 6.2c0-.8-.9-1.3-1.6-.8l-8.3 5.8c-.6.4-.6 1.3 0 1.6l8.3 5.8c.7.5 1.6 0 1.6-.8z"/>',
+    next: '<rect x="16.4" y="5" width="2.6" height="14" rx="1.2"/><path d="M5 6.2c0-.8.9-1.3 1.6-.8l8.3 5.8c.6.4.6 1.3 0 1.6l-8.3 5.8c-.7.5-1.6 0-1.6-.8z"/>',
+    all: '<path d="M7 6.5l5 5 5-5M7 12.5l5 5 5-5"/>',
   };
   // Always the newest APK: GitHub redirects /releases/latest/download/<asset> to the latest release's file.
   // islamicazkar.net/download/* always redirects to the newest file on GitHub (see _redirects).
@@ -351,7 +361,7 @@
     }).join("");
     const nav = g.steps.map((st, si) => `<a class="press" href="#/umrah" data-step="${si + 1}">${num(si + 1)}</a>`).join("");
     return shell("read", `
-      <div class="reader-head glass"><a class="back" href="#/cat/hajj">${svg("back")}${t.back}</a><span class="progress"><i id="prog"></i></span><span class="prog-label" id="prog-label"></span></div>
+      <div class="reader-head glass"><a class="back" href="#/cat/hajj">${svg("back")}${t.back}</a><span class="progress"><i id="prog"></i></span><span class="prog-label" id="prog-label"></span>${listenButton()}</div>
       <h1 class="large">${esc(g.title[lang])}</h1><p class="sub">${esc(g.intro[lang])}</p>
       <nav class="step-nav glass">${nav}</nav>
       <div id="cards" data-key="umrah">${steps}</div>
@@ -388,7 +398,7 @@
     const cards = r.items.map((z, i) => zikrCard(z, i, r.items.length, counts)).join("");
     const backHref = r.chapter ? `#/cat/${(data.categories.find(c => c.chapters.includes(r.chapter.id)) || {}).key}` : "#/";
     return shell("read", `
-      <div class="reader-head glass"><a class="back" href="${backHref}">${svg("back")}${t.back}</a><span class="progress"><i id="prog"></i></span><span class="prog-label" id="prog-label"></span></div>
+      <div class="reader-head glass"><a class="back" href="${backHref}">${svg("back")}${t.back}</a><span class="progress"><i id="prog"></i></span><span class="prog-label" id="prog-label"></span>${listenButton()}</div>
       <h1 class="large">${esc(r.title)}</h1><p class="sub">${r.items.length && r.items.every(z => z.ref && /^Quran/.test(z.ref.en)) ? t.quranSrc : r.items.some(z => z.ref) ? t.sunnahSrc : t.hisn} · ${t.azkar(r.items.length)}</p>
       <div id="cards" data-key="${key}" data-focus="${focus || ""}">${cards}</div>`);
   }
@@ -546,6 +556,159 @@
 
   function notFound() { return shell("home", `<div class="empty">404 · <a href="#/">${s().home}</a></div>`); }
 
+  // ───────────── Listening (text-to-speech) ─────────────
+  // The reader's azkar read aloud by the browser's voices: the Arabic text in Arabic, otherwise the
+  // meaning in the chosen language (the Arabic, with an Arabic voice, when it has none). Each dhikr is
+  // read once; "Listen to all" goes on by itself, the reader following the one being read.
+  const VOICE = { ar: "ar-SA", en: "en-US", fr: "fr-FR" };
+  const SALUTE = { ar: " صلى الله عليه وسلم ", en: ", peace be upon him, ", fr: ", paix et salut sur lui, " };
+  const synth = () => window.speechSynthesis;
+  const canSpeak = () => !!synth() && typeof window.SpeechSynthesisUtterance === "function";
+  function listenButton() {
+    if (!canSpeak()) return "";
+    const t = s();
+    return `<span class="listen-wrap"><button class="icon-btn press listen-btn ${L.active ? "on" : ""}" id="listen-btn" aria-label="${t.listen}" title="${t.listen}" aria-haspopup="menu" aria-expanded="false">${svg("play", true)}</button>
+      <div class="listen-menu glass" id="listen-menu" role="menu" hidden>
+        <button role="menuitem" class="press" data-listen="one">${svg("play", true)}<span>${t.listenThis}</span></button>
+        <button role="menuitem" class="press" data-listen="all">${svg("all")}<span>${t.listenAll}</span></button>
+      </div></span>`;
+  }
+  /** What is read for a dhikr, and in which voice. */
+  function spoken(z, l) {
+    const clean = (text, cl) => String(text || "").replace(/ﷺ/g, SALUTE[cl]).replace(/\(\s*[\d٠-٩]+\s*\)/g, " ").replace(/[﴿﴾«»"“”\[\](){}۝۞*\u06D6-\u06ED]/g, " ")
+      .replace(/\s+([,.;:!?،])/g, "$1").replace(/\s+/g, " ").trim();
+    const m = l === "ar" ? "" : clean(z[l], l);
+    return m ? { text: m, lang: l } : { text: clean(z.ar, "ar"), lang: "ar" };
+  }
+  /** Short pieces: some browsers stop a long utterance part-way. */
+  function pieces(text) {
+    const out = [];
+    let cur = "";
+    for (const part of text.split(/(?<=[.!?؟،,;:])\s+/)) {
+      if (cur && (cur + " " + part).length > 220) { out.push(cur); cur = part; } else cur = cur ? cur + " " + part : part;
+    }
+    if (cur) out.push(cur);
+    return out.flatMap(p => p.length <= 300 ? [p] : p.match(/[\s\S]{1,300}(\s|$)/g).map(x => x.trim()).filter(Boolean));
+  }
+  function voiceFor(l) {
+    const vs = synth().getVoices() || [], want = VOICE[l].toLowerCase(), short = l;
+    const norm = v => String(v.lang || "").replace("_", "-").toLowerCase();
+    return vs.find(v => norm(v) === want) || vs.find(v => norm(v).split("-")[0] === short) || null;
+  }
+  // Voices load late in some browsers: wait for them a little.
+  function voicesReady() {
+    if ((synth().getVoices() || []).length) return Promise.resolve();
+    return new Promise(res => {
+      const done = () => { synth().removeEventListener?.("voiceschanged", done); res(); };
+      synth().addEventListener?.("voiceschanged", done);
+      setTimeout(done, 1200);
+    });
+  }
+  const L = { active: false, paused: false, all: false, i: 0, ids: [], key: "", lang: "", gen: 0 };
+  function cardsInOrder() { return [...document.querySelectorAll("#cards .zikr")]; }
+  /** The card under the middle of the visible area (below the sticky header, above the tab bar). */
+  function cardInView() {
+    const cards = cardsInOrder(), mid = (140 + innerHeight - 90) / 2;
+    if (scrollY < 60) return 0;   // at the top of the reading: from the first
+    let best = 0, dist = Infinity;
+    cards.forEach((c, i) => {
+      const r = c.getBoundingClientRect(), d = r.top > mid ? r.top - mid : r.bottom < mid ? mid - r.bottom : 0;
+      if (d < dist) { dist = d; best = i; }
+    });
+    return best;
+  }
+  function listenStart(all) {
+    closeListenMenu();
+    const cards = cardsInOrder();
+    if (!cards.length || !canSpeak()) return;
+    const go = () => {
+      Object.assign(L, { active: true, paused: false, all, i: cardInView(), ids: cards.map(c => +c.dataset.id), key: document.getElementById("cards").dataset.key, lang });
+      renderPlayer();
+      speakCurrent();
+    };
+    // Safari only lets a page speak straight from the tap, so don't wait when the voices are there.
+    if ((synth().getVoices() || []).length) go(); else voicesReady().then(go);
+  }
+  function speakCurrent() {
+    const gen = ++L.gen, z = index.items.get(L.ids[L.i])?.z;
+    synth().cancel();
+    markReading();
+    if (!z) return listenStop();
+    const sp = spoken(z, L.lang), voice = voiceFor(sp.lang);
+    if (!voice) { listenStop(); toast(s().noVoice); return; }
+    const parts = pieces(sp.text);
+    const say = k => {
+      if (gen !== L.gen) return;
+      if (k >= parts.length) return finished(gen);
+      const u = new SpeechSynthesisUtterance(parts[k]);
+      u.lang = VOICE[sp.lang]; u.voice = voice; u.rate = sp.lang === "ar" ? 0.9 : 0.95;
+      u.onend = () => say(k + 1);
+      u.onerror = e => { if (gen === L.gen && e.error !== "interrupted" && e.error !== "canceled") say(k + 1); };
+      synth().speak(u);
+    };
+    say(0);
+  }
+  function finished(gen) {
+    if (gen !== L.gen || !L.active || L.paused) return;
+    if (L.all && L.i + 1 < L.ids.length) { L.i++; renderPlayer(); speakCurrent(); } else listenStop();
+  }
+  function listenJump(i) {
+    if (!L.active || i < 0 || i >= L.ids.length) return;
+    L.i = i; L.paused = false; renderPlayer(); speakCurrent();
+  }
+  function listenPause() { if (!L.active) return; L.paused = true; L.gen++; synth().cancel(); renderPlayer(); }
+  function listenResume() { if (!L.active) return; L.paused = false; renderPlayer(); speakCurrent(); }
+  function listenStop() {
+    L.gen++; L.active = false; L.paused = false;
+    if (canSpeak()) synth().cancel();
+    document.querySelectorAll(".zikr.reading").forEach(c => c.classList.remove("reading"));
+    document.getElementById("listen-btn")?.classList.remove("on");
+    renderPlayer();
+  }
+  /** Highlights the card being read and brings it into view. */
+  function markReading(scroll = true) {
+    const cards = cardsInOrder();
+    cards.forEach((c, i) => c.classList.toggle("reading", L.active && i === L.i));
+    document.getElementById("listen-btn")?.classList.toggle("on", L.active);
+    if (scroll && L.active && cards[L.i]) cards[L.i].scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function renderPlayer() {
+    let bar = document.getElementById("player");
+    if (!L.active) { bar?.remove(); document.body.classList.remove("listening"); return; }
+    const t = s();
+    if (!bar) { bar = document.createElement("div"); bar.id = "player"; bar.className = "player glass"; bar.setAttribute("role", "region"); document.body.appendChild(bar); }
+    bar.setAttribute("aria-label", t.listen);
+    const title = document.querySelector("h1.large")?.textContent || "";
+    bar.innerHTML = `<button class="pl-btn press" data-pl="stop" aria-label="${t.stop}" title="${t.stop}">${svg("stop", true)}</button>
+      <div class="pl-info"><b>${t.of(L.i + 1, L.ids.length)}</b><small>${esc(title)}</small></div>
+      <span class="pl-ctrl" dir="ltr"><button class="pl-btn press" data-pl="prev" aria-label="${t.prev}" title="${t.prev}" ${L.i > 0 ? "" : "disabled"}>${svg("prev", true)}</button>
+      <button class="pl-main press" data-pl="toggle" aria-label="${L.paused ? t.resume : t.pause}" title="${L.paused ? t.resume : t.pause}">${svg(L.paused ? "play" : "pause", true)}</button>
+      <button class="pl-btn press" data-pl="next" aria-label="${t.next}" title="${t.next}" ${L.i + 1 < L.ids.length ? "" : "disabled"}>${svg("next", true)}</button></span>`;
+    document.body.classList.add("listening");
+  }
+  document.addEventListener("click", ev => {
+    const b = ev.target.closest("#player [data-pl]");
+    if (!b) return;
+    const a = b.dataset.pl;
+    if (a === "stop") listenStop();
+    else if (a === "prev") listenJump(L.i - 1);
+    else if (a === "next") listenJump(L.i + 1);
+    else if (a === "toggle") L.paused ? listenResume() : listenPause();
+  });
+  function closeListenMenu() {
+    const m = document.getElementById("listen-menu"); if (m) m.hidden = true;
+    document.getElementById("listen-btn")?.setAttribute("aria-expanded", "false");
+  }
+  document.addEventListener("click", ev => { if (!ev.target.closest(".listen-wrap")) closeListenMenu(); });
+  document.addEventListener("keydown", ev => { if (ev.key === "Escape") closeListenMenu(); });
+  // Leaving the reader (or changing the language) stops the reading.
+  function listenAfterRoute(key) {
+    if (!L.active) return;
+    if (key !== L.key || lang !== L.lang) listenStop();
+    else { markReading(false); renderPlayer(); }
+  }
+  window.AzkarListen = { state: L, start: listenStart, stop: listenStop, spoken: (z, l) => spoken(z, l || lang), pieces };
+
   // ───────────── Behaviour ─────────────
   function toast(msg) { const el = document.createElement("div"); el.className = "toast glass"; el.textContent = msg; document.body.appendChild(el); setTimeout(() => el.remove(), 1800); }
   function vibrate(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch { /* unsupported */ } }
@@ -685,6 +848,7 @@
     app.innerHTML = html;
     if (!parts[2]) window.scrollTo(0, 0);
     after();
+    listenAfterRoute(parts[0] === "read" ? parts[1] : parts[0] === "umrah" ? "umrah" : null);
   }
 
   app.addEventListener("click", ev => {
@@ -703,6 +867,13 @@
         .catch(() => { btn.disabled = false; document.querySelector(".sync-msg").textContent = s().syncOff; });
       return;
     }
+    if (btn && btn.id === "listen-btn") {
+      const m = document.getElementById("listen-menu"), open = m.hidden;
+      m.hidden = !open; btn.setAttribute("aria-expanded", open);
+      if (open) m.querySelector("button")?.focus({ preventScroll: true });
+      return;
+    }
+    if (btn && btn.dataset.listen) { listenStart(btn.dataset.listen === "all"); return; }
     const stepLink = ev.target.closest("[data-step]");
     if (stepLink) { ev.preventDefault(); document.getElementById(`step-${stepLink.dataset.step}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     if (btn && btn.id === "join-toggle") {

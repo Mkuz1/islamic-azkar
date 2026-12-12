@@ -161,3 +161,10 @@ html.at-home .desk-back { display: none; }
 @media (prefers-reduced-motion: reduce) {
   html.desktop #app, .desk-side, .desk-bar { transition: none; }
 }
+
+/* The reader's player (listening): centred on the content column, beside the sidebar. */
+html.desktop .player { left: calc(50% + var(--side-w) / 2); bottom: 20px; background: var(--bar-bg); border-color: var(--sep); }
+html.desktop .listen-menu { background: var(--bar-bg); }
+html.desktop[dir="rtl"] .player { left: calc(50% - var(--side-w) / 2); }
+html.desktop.side-off .player { left: 50%; }
+html.desktop body.listening main { padding-bottom: 150px; }
