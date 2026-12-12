@@ -81,6 +81,8 @@ jobs:
           check menu-en home en -ciMenu 1
           check home-en home en
           check reader-en reader en
+          check listen-ar listen ar
+          check listen-en listen en
           check guide-fr guide fr
           check tap-dedication-en dedication en -ciTap dedication
           check tap-home-ar home ar -ciTap home
