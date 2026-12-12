@@ -7,38 +7,38 @@ import WidgetKit
 @main
 struct IslamicAzkarComplications: WidgetBundle {
     var body: some Widget {
-        Face(kind: .nextPrayer, families: [.accessoryCircular, .accessoryCorner, .accessoryRectangular, .accessoryInline])
-        Face(kind: .prayerTimes, families: [.accessoryRectangular])
-        Face(kind: .azkar, families: [.accessoryCircular, .accessoryCorner, .accessoryRectangular, .accessoryInline])
-        Face(kind: .tasbih, families: [.accessoryCircular, .accessoryCorner, .accessoryRectangular, .accessoryInline])
-        Face(kind: .hijri, families: [.accessoryCircular, .accessoryCorner, .accessoryRectangular, .accessoryInline])
+        NextPrayerWidget()
+        PrayerTimesWidget()
+        AzkarWidget()
+        TasbihWidget()
+        HijriWidget()
     }
 }
 
-struct Face: Widget {
-    let kind: FaceKind
-    let families: [WidgetFamily]
+private let allFamilies: [WidgetFamily] = [.accessoryCircular, .accessoryCorner, .accessoryRectangular, .accessoryInline]
 
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: kind.rawValue, provider: FaceProvider()) { entry in
-            FaceEntryView(kind: kind, entry: entry)
-        }
-        .configurationDisplayName(name)
-        .description(name)
-        .supportedFamilies(families)
-    }
+struct NextPrayerWidget: Widget { var body: some WidgetConfiguration { face(.nextPrayer, allFamilies) } }
+struct PrayerTimesWidget: Widget { var body: some WidgetConfiguration { face(.prayerTimes, [.accessoryRectangular]) } }
+struct AzkarWidget: Widget { var body: some WidgetConfiguration { face(.azkar, allFamilies) } }
+struct TasbihWidget: Widget { var body: some WidgetConfiguration { face(.tasbih, allFamilies) } }
+struct HijriWidget: Widget { var body: some WidgetConfiguration { face(.hijri, allFamilies) } }
 
-    /// In the language chosen in the app (the face editor lists them by these names).
-    private var name: String {
-        let t = FaceTexts.of(Lang(rawValue: (WatchSettings.load() ?? WatchSettings()).lang) ?? .ar)
-        switch kind {
-        case .nextPrayer: return t.nextPrayer
-        case .prayerTimes: return t.prayerTimes
-        case .azkar: return t.azkar
-        case .tasbih: return t.tasbih
-        case .hijri: return t.hijri
-        }
+/// One complication kind, named in the language chosen in the app (the face editor lists them so).
+private func face(_ kind: FaceKind, _ families: [WidgetFamily]) -> some WidgetConfiguration {
+    let t = FaceTexts.of(Lang(rawValue: (WatchSettings.load() ?? WatchSettings()).lang) ?? .ar)
+    let name: String = switch kind {
+    case .nextPrayer: t.nextPrayer
+    case .prayerTimes: t.prayerTimes
+    case .azkar: t.azkar
+    case .tasbih: t.tasbih
+    case .hijri: t.hijri
     }
+    return StaticConfiguration(kind: kind.rawValue, provider: FaceProvider()) { entry in
+        FaceEntryView(kind: kind, entry: entry)
+    }
+    .configurationDisplayName(name)
+    .description(name)
+    .supportedFamilies(families)
 }
 
 struct FaceEntry: TimelineEntry {
