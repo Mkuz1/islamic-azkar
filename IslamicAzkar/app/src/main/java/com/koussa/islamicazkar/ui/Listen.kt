@@ -1,0 +1,414 @@
+package com.koussa.islamicazkar.ui
+
+import android.content.Context
+import android.content.Intent
+import android.os.Handler
+import android.os.Looper
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.KeyboardDoubleArrowDown
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.koussa.islamicazkar.data.Lang
+import com.koussa.islamicazkar.data.Zikr
+import com.koussa.islamicazkar.i18n.listenTexts
+import com.koussa.islamicazkar.i18n.num
+import com.koussa.islamicazkar.ui.glass.AccentButton
+import com.koussa.islamicazkar.ui.glass.Glass
+import com.koussa.islamicazkar.ui.glass.Hairline
+import com.koussa.islamicazkar.ui.glass.glass
+import com.koussa.islamicazkar.ui.glass.pressable
+import java.util.Locale
+
+/** What the open reader offers to the player: its azkar, its language, and the dhikr in view. */
+class ListenSource(val items: List<Zikr>, val lang: Lang, val title: String, val focused: () -> Int)
+
+/** The text read aloud for a dhikr, and the voice to read it with. */
+data class Spoken(val text: String, val locale: Locale)
+
+/**
+ * Reads the reader's azkar aloud with the system text-to-speech engine: the Arabic text in
+ * Arabic, otherwise the meaning in the app's language (the Arabic when there is none).
+ * Each dhikr is read once; "listen to all" goes on to the next one by itself.
+ */
+@Stable
+class ListenPlayer {
+    /** Set by the open reader (null when no reader is open). */
+    var source by mutableStateOf<ListenSource?>(null)
+    var menuOpen by mutableStateOf(false)
+    /** The no-voice message is showing. */
+    var noVoice by mutableStateOf(false)
+
+    var active by mutableStateOf(false); private set
+    var paused by mutableStateOf(false); private set
+    var index by mutableIntStateOf(0); private set
+    var total by mutableIntStateOf(0); private set
+    /** "Listen to all": go on to the next dhikr when one ends. */
+    var all by mutableStateOf(false); private set
+    /** The reader that is being read aloud. */
+    var playing: ListenSource? = null; private set
+
+    private var tts: TextToSpeech? = null
+    private var ready = false
+    private var pendingStart = false
+    private var gen = 0
+    private val main = Handler(Looper.getMainLooper())
+
+    fun play(ctx: Context, from: Int, all: Boolean) {
+        val src = source ?: return
+        if (src.items.isEmpty()) return
+        menuOpen = false
+        playing = src
+        this.all = all
+        total = src.items.size
+        index = from.coerceIn(0, total - 1)
+        paused = false
+        active = true
+        val engine = tts
+        if (engine == null) {
+            pendingStart = true
+            tts = TextToSpeech(ctx.applicationContext) { status ->
+                main.post {
+                    if (status == TextToSpeech.SUCCESS) {
+                        ready = true
+                        tts?.setOnUtteranceProgressListener(progress)
+                        if (pendingStart && active) speakCurrent()
+                    } else {
+                        tts?.shutdown(); tts = null; ready = false
+                        stop(); noVoice = true
+                    }
+                    pendingStart = false
+                }
+            }
+        } else if (ready) {
+            speakCurrent()
+        } else {
+            pendingStart = true
+        }
+    }
+
+    fun pause() {
+        if (!active) return
+        paused = true
+        gen++
+        tts?.stop()
+    }
+
+    fun resume() {
+        if (!active) return
+        paused = false
+        if (ready) speakCurrent() else pendingStart = true
+    }
+
+    fun next() = jump(index + 1)
+    fun previous() = jump(index - 1)
+
+    private fun jump(i: Int) {
+        if (!active || i !in 0 until total) return
+        index = i
+        paused = false
+        if (ready) speakCurrent()
+    }
+
+    fun stop() {
+        gen++
+        active = false
+        paused = false
+        playing = null
+        pendingStart = false
+        tts?.stop()
+    }
+
+    /** Stops if [src] (a reader that is closing) is the one being read. */
+    fun release(src: ListenSource) {
+        if (playing === src) stop()
+        if (source === src) { source = null; menuOpen = false }
+    }
+
+    fun shutdown() {
+        stop()
+        tts?.shutdown()
+        tts = null
+        ready = false
+    }
+
+    /** Shows the player as if reading dhikr [index] (screenshots; no speech). */
+    fun preview(index: Int, total: Int, all: Boolean = true, paused: Boolean = false) {
+        this.index = index; this.total = total; this.all = all; this.paused = paused; active = true
+    }
+
+    private fun speakCurrent() {
+        val src = playing ?: return stop()
+        val z = src.items.getOrNull(index) ?: return stop()
+        val engine = tts ?: return
+        val spoken = spokenText(z, src.lang)
+        val r = engine.setLanguage(spoken.locale)
+        if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
+            stop(); noVoice = true
+            return
+        }
+        gen++
+        engine.speak(spoken.text, TextToSpeech.QUEUE_FLUSH, null, "zikr-$gen")
+    }
+
+    private val progress = object : UtteranceProgressListener() {
+        override fun onStart(utteranceId: String?) {}
+        override fun onDone(utteranceId: String?) { main.post { finished(utteranceId) } }
+        @Deprecated("Deprecated in Java")
+        override fun onError(utteranceId: String?) { main.post { finished(utteranceId) } }
+        override fun onError(utteranceId: String?, errorCode: Int) { main.post { finished(utteranceId) } }
+    }
+
+    private fun finished(id: String?) {
+        if (id != "zikr-$gen" || !active || paused) return
+        if (all && index + 1 < total) { index++; speakCurrent() } else stop()
+    }
+
+    companion object {
+        private val AR_VOICE: Locale = Locale("ar", "SA")
+
+        fun locale(lang: Lang): Locale = when (lang) {
+            Lang.AR -> AR_VOICE
+            Lang.EN -> Locale.US
+            Lang.FR -> Locale.FRANCE
+        }
+
+        /** The Arabic in Arabic; otherwise the meaning, or the Arabic when it has none in that language. */
+        fun spokenText(z: Zikr, lang: Lang): Spoken {
+            val m = if (lang == Lang.AR) "" else clean(z.meaning(lang), lang)
+            return if (m.isNotEmpty()) Spoken(m, locale(lang)) else Spoken(clean(z.ar, Lang.AR), AR_VOICE)
+        }
+
+        private val unspoken = Regex("[﴿﴾«»\"“”\\[\\](){}۝۞*ۖ-ۭ]")
+
+        /** Drops what a voice can't say (Quranic brackets and pause marks); says the salutation. */
+        fun clean(text: String, lang: Lang): String = text
+            .replace("ﷺ", when (lang) { Lang.AR -> " صلى الله عليه وسلم "; Lang.EN -> ", peace be upon him, "; Lang.FR -> ", paix et salut sur lui, " })
+            .replace(unspoken, " ")
+            .replace(Regex("\\s+([,.;:!?،])"), "$1")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+    }
+}
+
+/** The reader's play button, at the top end of the navigation layer. */
+@Composable
+fun ListenButton(player: ListenPlayer, modifier: Modifier) {
+    val t = listenTexts(Glass.lang)
+    val g = Glass.colors
+    com.koussa.islamicazkar.ui.glass.GlassIconButton(
+        icon = if (player.active) Icons.Rounded.GraphicEq else Icons.Rounded.PlayArrow,
+        contentDescription = t.listen, modifier = modifier,
+        tint = if (player.active) g.accent else g.text,
+    ) { player.menuOpen = !player.menuOpen }
+}
+
+/** The two choices under the play button: this dhikr, or all of them from here. */
+@Composable
+fun ListenMenu(player: ListenPlayer, tv: Boolean) {
+    val ctx = LocalContext.current
+    val g = Glass.colors
+    val t = listenTexts(Glass.lang)
+    AnimatedVisibility(player.menuOpen, enter = fadeIn(tween(160)), exit = fadeOut(tween(120))) {
+        Box(
+            Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null) { player.menuOpen = false },
+            contentAlignment = Alignment.TopEnd,
+        ) {
+            Column(
+                (if (tv) Modifier.padding(end = 48.dp, top = 84.dp) else Modifier.statusBarsPadding().padding(end = 16.dp, top = 58.dp))
+                    .widthIn(min = 230.dp, max = 300.dp)
+                    .glass(RoundedCornerShape(22.dp), strong = true, blurRadius = 30.dp, elevation = 16.dp)
+                    .clickable(remember { MutableInteractionSource() }, null) { },
+            ) {
+                MenuRow(Icons.Rounded.PlayArrow, t.listenThis) {
+                    val src = player.source ?: return@MenuRow
+                    player.play(ctx, src.focused(), all = false)
+                }
+                Hairline(Modifier.padding(start = 52.dp))
+                MenuRow(Icons.Rounded.KeyboardDoubleArrowDown, t.listenAll) {
+                    val src = player.source ?: return@MenuRow
+                    player.play(ctx, src.focused(), all = true)
+                }
+                if (player.active) {
+                    Hairline(Modifier.padding(start = 52.dp))
+                    MenuRow(Icons.Rounded.Stop, t.stop, tint = g.text2) { player.stop(); player.menuOpen = false }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MenuRow(icon: ImageVector, label: String, tint: Color = Glass.colors.accent, onClick: () -> Unit) {
+    val g = Glass.colors
+    Row(
+        Modifier.fillMaxWidth().pressable(onClick).padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, tint = tint, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.width(14.dp))
+        Text(label, color = g.text, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+    }
+}
+
+/** The small player that stays above the tab bar while azkar are being read aloud. */
+@Composable
+fun ListenBar(player: ListenPlayer, modifier: Modifier) {
+    val g = Glass.colors
+    val lang = Glass.lang
+    val s = Glass.s
+    val t = listenTexts(lang)
+    var lastTitle by remember { mutableStateOf("") }
+    (player.playing ?: player.source)?.title?.let { lastTitle = it }
+    AnimatedVisibility(
+        player.active, modifier = modifier,
+        enter = fadeIn() + slideInVertically { it / 2 } + scaleIn(initialScale = 0.96f),
+        exit = fadeOut() + slideOutVertically { it / 2 } + scaleOut(targetScale = 0.96f),
+    ) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .height(60.dp)
+                .glass(RoundedCornerShape(50), strong = true, elevation = 12.dp)
+                .padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            BarButton(Icons.Rounded.Stop, t.stop, g.text2, 40.dp) { player.stop() }
+            Column(Modifier.weight(1f).padding(horizontal = 6.dp)) {
+                Text(
+                    "${lang.num(player.index + 1)} ${s.ofTarget(lang.num(player.total))}",
+                    color = g.text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                )
+                Text(
+                    lastTitle, color = g.text2, fontSize = 12.5.sp, maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            BarButton(Icons.Rounded.SkipPrevious, t.previous, if (player.index > 0) g.text else g.text3, 44.dp) { player.previous() }
+            Box(
+                Modifier.size(46.dp).pressable({ if (player.paused) player.resume() else player.pause() }, squish = true)
+                    .clip(CircleShape).background(g.accent),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    if (player.paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
+                    if (player.paused) t.resume else t.pause, tint = g.onAccent, modifier = Modifier.size(26.dp),
+                )
+            }
+            BarButton(Icons.Rounded.SkipNext, t.next, if (player.index + 1 < player.total) g.text else g.text3, 44.dp) { player.next() }
+        }
+    }
+}
+
+@Composable
+private fun BarButton(icon: ImageVector, desc: String, tint: Color, size: Dp, onClick: () -> Unit) {
+    Box(Modifier.size(size).clip(CircleShape).pressable(onClick), contentAlignment = Alignment.Center) {
+        Icon(icon, desc, tint = tint, modifier = Modifier.size(size * 0.58f))
+    }
+}
+
+/** No voice is installed for the language: say so, and offer the system's voice download. */
+@Composable
+fun NoVoiceCard(player: ListenPlayer) {
+    val ctx = LocalContext.current
+    val g = Glass.colors
+    val s = Glass.s
+    val t = listenTexts(Glass.lang)
+    if (!player.noVoice) return
+    Box(
+        Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.32f))
+            .clickable(remember { MutableInteractionSource() }, null) { player.noVoice = false },
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            Modifier.padding(32.dp).widthIn(max = 360.dp)
+                .glass(RoundedCornerShape(28.dp), strong = true, blurRadius = 30.dp, elevation = 20.dp)
+                .clickable(remember { MutableInteractionSource() }, null) { }
+                .padding(22.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Icon(Icons.Rounded.GraphicEq, null, tint = g.accent, modifier = Modifier.size(36.dp))
+            Text(
+                t.noVoice, color = g.text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 10.dp, bottom = 18.dp),
+            )
+            AccentButton(t.installVoice, Modifier.fillMaxWidth()) {
+                player.noVoice = false
+                openVoiceSettings(ctx)
+            }
+            Text(
+                s.cancel, color = g.accent, fontSize = 16.sp, fontWeight = FontWeight.Medium,
+                modifier = Modifier.padding(top = 6.dp).pressable({ player.noVoice = false }).padding(horizontal = 20.dp, vertical = 10.dp),
+            )
+        }
+    }
+}
+
+/** The engine's voice download, or else the system text-to-speech settings. */
+private fun openVoiceSettings(ctx: Context) {
+    val intents = listOf(
+        Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA),
+        Intent("com.android.settings.TTS_SETTINGS"),
+        Intent(android.provider.Settings.ACTION_SETTINGS),
+    )
+    for (i in intents) {
+        try {
+            ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            return
+        } catch (_: Exception) { }
+    }
+}
+
+/** Space the reader leaves under its last card while the player bar shows. */
+val ListenBarSpace: Dp = 72.dp

@@ -132,6 +132,9 @@ class AppState(val settings: Settings) {
     var celebration by mutableStateOf<Celebration?>(null)
     var toast by mutableStateOf<String?>(null)
 
+    /** Reading the open reader's azkar aloud. */
+    val listen = ListenPlayer()
+
     /** Collapsed inline title shown in the navigation bar once the large title scrolls away (iOS style). */
     var inlineTitle by mutableStateOf<String?>(null)
 
@@ -167,8 +170,12 @@ fun AzkarApp(state: AppState) {
     val s = Glass.s
     val hinge = LocalHinge.current
 
-    BackHandler(enabled = state.celebration != null || state.shareTarget != null || state.depth > 0 || state.tab != 0) {
+    DisposableEffect(Unit) { onDispose { state.listen.shutdown() } }
+
+    BackHandler(enabled = state.listen.menuOpen || state.listen.noVoice || state.celebration != null || state.shareTarget != null || state.depth > 0 || state.tab != 0) {
         when {
+            state.listen.noVoice -> state.listen.noVoice = false
+            state.listen.menuOpen -> state.listen.menuOpen = false
             state.celebration != null -> state.celebration = null
             state.shareTarget != null -> state.shareTarget = null
             state.pop() -> Unit
@@ -207,6 +214,16 @@ fun AzkarApp(state: AppState) {
                     ) { state.pop() }
                 }
 
+                // The reader's play button (text-to-speech), across from the back button.
+                val reading = state.current is Route.Reader && state.listen.source != null
+                if (reading) {
+                    ListenButton(
+                        state.listen,
+                        if (tv) Modifier.align(Alignment.TopEnd).padding(end = 48.dp, top = 30.dp)
+                        else Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(end = 16.dp, top = 6.dp),
+                    )
+                }
+
                 // With a separating hinge, keep the bar on one screen instead of straddling the gap.
                 // On TV the bar sits at the top, where the remote's Up button reaches it from any page.
                 val barModifier = if (tv) {
@@ -231,9 +248,20 @@ fun AzkarApp(state: AppState) {
                         .padding(horizontal = 18.dp, vertical = 10.dp),
                 )
 
-                UpdateHost(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 92.dp))
+                // The player sits just above the tab bar (at the bottom on TV, where the tab bar is at the top).
+                ListenBar(
+                    state.listen,
+                    Modifier.align(Alignment.BottomCenter).widthIn(max = 520.dp).fillMaxWidth()
+                        .navigationBarsPadding().padding(start = 18.dp, end = 18.dp, bottom = if (tv) 24.dp else 84.dp),
+                )
+                val above = if (state.listen.active && !tv) 92.dp + 68.dp else 92.dp
 
-                ToastHost(state, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 92.dp))
+                UpdateHost(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = above))
+
+                ToastHost(state, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = above))
+
+                if (reading) ListenMenu(state.listen, tv)
+                NoVoiceCard(state.listen)
 
                 state.shareTarget?.let { (z, title) ->
                     ShareSheet(z, title, onDismiss = { state.shareTarget = null })

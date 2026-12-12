@@ -66,6 +66,18 @@ class ScreenshotTest {
     @Test fun homeFrLight() = shot("04_home_fr_light", Lang.FR, ThemeMode.LIGHT, { AzkarApp(it) })
     @Test fun readerMorningEn() = shot("05_reader_morning_en", Lang.EN, ThemeMode.LIGHT, { AzkarApp(it) }) { it.open(Reading.Morning) }
     @Test fun readerHundredAr() = shot("05b_reader_100_ar", Lang.AR, ThemeMode.LIGHT, { AzkarApp(it) }) { it.open(Reading.Morning, 10091) }
+    // Listening (text-to-speech): the player bar in its playing state, the third dhikr being read.
+    private fun listening(app: AppState, index: Int = 2, paused: Boolean = false) {
+        app.open(Reading.Morning)
+        app.listen.preview(index, AzkarRepository.get(ctx).morning.size, paused = paused)
+    }
+    @Test fun listenReaderAr() = shot("70_listen_reader_ar", Lang.AR, ThemeMode.LIGHT, { AzkarApp(it) }) { listening(it) }
+    @Test fun listenReaderEn() = shot("71_listen_reader_en", Lang.EN, ThemeMode.LIGHT, { AzkarApp(it) }) { listening(it) }
+    @Test fun listenReaderFr() = shot("72_listen_reader_fr", Lang.FR, ThemeMode.LIGHT, { AzkarApp(it) }) { listening(it) }
+    @Test fun listenReaderArDark() = shot("73_listen_reader_ar_dark", Lang.AR, ThemeMode.DARK, { AzkarApp(it) }) { listening(it, index = 5, paused = true) }
+    @Test fun listenMenuEn() = shot("74_listen_menu_en", Lang.EN, ThemeMode.LIGHT, { AzkarApp(it) }) { it.open(Reading.Morning); it.listen.menuOpen = true }
+    @Test fun listenMenuAr() = shot("75_listen_menu_ar", Lang.AR, ThemeMode.LIGHT, { AzkarApp(it) }) { it.open(Reading.Morning); it.listen.menuOpen = true }
+    @Test fun listenNoVoiceFr() = shot("76_listen_no_voice_fr", Lang.FR, ThemeMode.LIGHT, { AzkarApp(it) }) { it.open(Reading.Morning); it.listen.noVoice = true }
     @Test fun readerEveningArDark() = shot("06_reader_evening_ar_dark", Lang.AR, ThemeMode.DARK, { AzkarApp(it) }) { it.open(Reading.Evening) }
     @Test fun category() = shot("07_category_fr", Lang.FR, ThemeMode.DARK, { AzkarApp(it) }) { it.push(com.koussa.islamicazkar.ui.Route.Category("hardship")) }
     @Test fun tasbih() = shot("08_tasbih_ar_dark", Lang.AR, ThemeMode.DARK, { AzkarApp(it) }) { it.settings.setTasbih(count = 40, target = 33, total = 1250); it.selectTab(2) }
