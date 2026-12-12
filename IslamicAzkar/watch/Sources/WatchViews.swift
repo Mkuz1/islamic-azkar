@@ -9,14 +9,14 @@ struct NowPage: View {
     var body: some View {
         TimelineView(.everyMinute) { ctx in
             let lang = model.lang, m = model.m, t = model.t
-            VStack(spacing: 4) {
+            ScrollView { VStack(spacing: 3) {
                 Text(Hijri.format(lang, Hijri.of(ctx.date))).font(.footnote).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
                 if let next = model.next(ctx.date), let place = model.place {
                     Text(m.nextPrayer).font(.caption2).foregroundStyle(.secondary)
                     Text(m.prayers[next.index])
-                        .font(lang == .ar ? .amiri(34, bold: true) : .system(size: 30, weight: .bold, design: .rounded))
+                        .font(lang == .ar ? .amiri(30, bold: true) : .system(size: 26, weight: .bold, design: .rounded))
                         .foregroundStyle(Brand.mushafGold).lineLimit(1).minimumScaleFactor(0.6)
-                    Text(model.clock(next.time)).font(.system(size: 22, weight: .semibold, design: .rounded).monospacedDigit())
+                    Text(model.clock(next.time)).font(.system(size: 20, weight: .semibold, design: .rounded).monospacedDigit())
                     Text(timerInterval: ctx.date...max(ctx.date, next.time), countsDown: true)
                         .font(.system(.body, design: .rounded).monospacedDigit()).foregroundStyle(Brand.emeraldBright)
                         .multilineTextAlignment(.center)
@@ -37,7 +37,7 @@ struct NowPage: View {
                     if model.locating { ProgressView() }
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .frame(maxWidth: .infinity) }
         }
         .containerBackground(Brand.mushafNight.gradient, for: .tabView)
     }
@@ -100,15 +100,16 @@ struct AzkarPage: View {
                     let done = model.doneToday(r), streak = AzkarHistory.streak(r.key)
                     NavigationLink(value: r) {
                         HStack(spacing: 10) {
-                            Image(systemName: icon(r)).font(.title3).foregroundStyle(.white)
-                                .frame(width: 34, height: 34).background(color(r), in: RoundedRectangle(cornerRadius: 9))
+                            Image(systemName: icon(r)).font(.body).foregroundStyle(.white)
+                                .frame(width: 30, height: 30).background(color(r), in: RoundedRectangle(cornerRadius: 8))
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(AzkarData.shared.title(r, model.s, lang)).font(.body.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
-                                Text(done ? t.doneToday : t.notYet).font(.caption2).foregroundStyle(done ? Brand.emeraldBright : .secondary)
-                                if streak > 1 { Text(t.streak(streak)).font(.caption2).foregroundStyle(Brand.mushafGold) }
+                                Text(AzkarData.shared.title(r, model.s, lang)).font(.body.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.75)
+                                Label(done ? t.doneToday : t.notYet, systemImage: done ? "checkmark.circle.fill" : "circle")
+                                    .font(.caption2).foregroundStyle(done ? Brand.emeraldBright : .secondary).lineLimit(1)
+                                if streak > 1 { Text(t.streak(streak)).font(.caption2).foregroundStyle(Brand.mushafGold).lineLimit(1) }
                             }
-                            Spacer(minLength: 0)
-                            if done { Image(systemName: "checkmark.circle.fill").foregroundStyle(Brand.emeraldBright) }
+                            .multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
                     }
                 }
@@ -136,20 +137,21 @@ struct ReaderView: View {
         let lang = model.lang, t = model.t
         Group {
             if finished {
-                VStack(spacing: 8) {
-                    Image(systemName: "checkmark.seal.fill").font(.system(size: 40)).foregroundStyle(Brand.mushafGold)
+                ScrollView { VStack(spacing: 6) {
+                    Image(systemName: "checkmark.seal.fill").font(.system(size: 34)).foregroundStyle(Brand.mushafGold)
                     Text(t.doneTitle).font(.headline).multilineTextAlignment(.center)
                     Text(t.doneBody).font(.footnote).foregroundStyle(.secondary)
                     let streak = AzkarHistory.streak(reading.key)
                     if streak > 0 { Text(t.streak(streak)).font(.footnote).foregroundStyle(Brand.emeraldBright) }
                     Button(t.again) { index = 0; count = 0; finished = false }.tint(Brand.emerald)
-                }
+                } }
             } else if let z = items[safe: index] {
                 ScrollView {
                     VStack(spacing: 6) {
                         Text("\(lang.num(index + 1)) \(t.ofTotal) \(lang.num(items.count))").font(.caption2).foregroundStyle(.secondary)
                         Text(z.ar).font(.amiri(19)).multilineTextAlignment(.center).lineSpacing(4)
-                            .environment(\.layoutDirection, .rightToLeft).frame(maxWidth: .infinity)
+                            .environment(\.layoutDirection, .rightToLeft).fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, 6).frame(maxWidth: .infinity)
                         if lang != .ar, !z.meaning(lang).isEmpty {
                             Text(z.meaning(lang)).font(.caption2).foregroundStyle(.secondary).multilineTextAlignment(.center)
                         }
