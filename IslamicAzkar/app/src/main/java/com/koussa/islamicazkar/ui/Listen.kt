@@ -230,11 +230,14 @@ class ListenPlayer {
             return if (m.isNotEmpty()) Spoken(m, locale(lang)) else Spoken(clean(z.ar, Lang.AR), AR_VOICE)
         }
 
+        /** Verse numbers in the meanings, e.g. "(1)". */
+        private val verseNumber = Regex("\\(\\s*[0-9٠-٩]+\\s*\\)")
         private val unspoken = Regex("[﴿﴾«»\"“”\\[\\](){}۝۞*ۖ-ۭ]")
 
         /** Drops what a voice can't say (Quranic brackets and pause marks); says the salutation. */
         fun clean(text: String, lang: Lang): String = text
             .replace("ﷺ", when (lang) { Lang.AR -> " صلى الله عليه وسلم "; Lang.EN -> ", peace be upon him, "; Lang.FR -> ", paix et salut sur lui, " })
+            .replace(verseNumber, " ")
             .replace(unspoken, " ")
             .replace(Regex("\\s+([,.;:!?،])"), "$1")
             .replace(Regex("\\s+"), " ")
@@ -335,6 +338,9 @@ fun ListenBar(player: ListenPlayer, modifier: Modifier) {
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+            // Media controls keep their left-to-right order in Arabic too (as on YouTube, Spotify).
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
             BarButton(Icons.Rounded.SkipPrevious, t.previous, if (player.index > 0) g.text else g.text3, 44.dp) { player.previous() }
             Box(
                 Modifier.size(46.dp).pressable({ if (player.paused) player.resume() else player.pause() }, squish = true)
@@ -347,6 +353,8 @@ fun ListenBar(player: ListenPlayer, modifier: Modifier) {
                 )
             }
             BarButton(Icons.Rounded.SkipNext, t.next, if (player.index + 1 < player.total) g.text else g.text3, 44.dp) { player.next() }
+            }
+            }
         }
     }
 }
