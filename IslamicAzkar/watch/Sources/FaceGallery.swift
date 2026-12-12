@@ -63,10 +63,10 @@ struct FaceGallery: View {
         .padding(.top, 26)
     }
 
-    // Corners around a dial (as on Infograph, California or Wayfinder). On the watch the system bends each
-    // corner's label along the curved edge of the screen; here the same curve is drawn so the result can be
-    // judged. Screens 3 and 5 swap the complications around so each one is seen at the top and the bottom,
-    // on the left and on the right.
+    // Corners around a dial (as on Infograph, California or Wayfinder), drawn on a watch screen outline
+    // below the app's clock. On the watch the system wraps each corner's label around the rounded corner
+    // of the screen, upright and read left to right; here the same curve is drawn so it can be judged.
+    // Screens 3 and 5 swap the complications so each one is seen in all four corners.
     private func corners(_ d: FaceData, swapped: Bool) -> some View {
         let next = "\(d.next.map { d.prayer($0.index) } ?? "") \(d.next.map { d.clock($0.time) } ?? "")"
         let items: [(FaceKind, String)] = [
@@ -75,31 +75,33 @@ struct FaceGallery: View {
         ]
         // Top-left, top-right, bottom-left, bottom-right.
         let order = swapped ? [3, 2, 1, 0] : [0, 1, 2, 3]
-        let spots: [Alignment] = [.topLeading, .topTrailing, .bottomLeading, .bottomTrailing]
         return GeometryReader { g in
-            let w = g.size.width, h = g.size.height, r = min(w, h) * 0.5
+            let w = g.size.width, h = g.size.height, rc: CGFloat = 46
+            // Each corner's centre of curvature, the direction of the corner from it, and top or bottom.
+            let spots: [(CGPoint, Double, Bool)] = [
+                (CGPoint(x: rc, y: rc), -135, true), (CGPoint(x: w - rc, y: rc), -45, true),
+                (CGPoint(x: rc, y: h - rc), 135, false), (CGPoint(x: w - rc, y: h - rc), 45, false),
+            ]
             ZStack {
-                dial
+                RoundedRectangle(cornerRadius: rc).stroke(.white.opacity(0.22), lineWidth: 1)
+                dial.position(x: w / 2, y: h / 2)
                 ForEach(0..<4, id: \.self) { i in
-                    let (kind, _) = items[order[i]]
-                    FaceView(kind: kind, family: .accessoryCorner, data: d).foregroundStyle(.white)
-                        .frame(width: 30, height: 30)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: spots[i])
+                    let (c, ang, _) = spots[i], rad = ang * .pi / 180
+                    FaceView(kind: items[order[i]].0, family: .accessoryCorner, data: d).foregroundStyle(.white)
+                        .frame(width: 26, height: 26)
+                        .position(x: c.x + cos(rad) * 7, y: c.y + sin(rad) * 7)
                 }
-                Canvas { ctx, size in
-                    let c = CGPoint(x: size.width / 2, y: size.height / 2)
-                    // Each label runs along the edge from its corner toward the top or bottom of the screen.
-                    let angles: [Double] = [-119, -61, 119, 61]
+                Canvas { ctx, _ in
                     for i in 0..<4 {
-                        let top = i < 2
-                        CurvedText.draw(items[order[i]].1, in: &ctx, center: c, radius: top ? r : r + 9,
-                                        angle: angles[i], top: top, size: 11.5)
+                        let (c, ang, top) = spots[i], r = top ? rc - 10 : rc - 2
+                        CurvedText.draw(items[order[i]].1, in: &ctx, center: c, radius: r, angle: ang, top: top,
+                                        size: 11, maxWidth: r * 1.9)
                     }
                 }
             }
             .frame(width: w, height: h)
         }
-        .padding(.top, 20).padding(.horizontal, 4).padding(.bottom, 4)
+        .padding(.top, 30).padding(.horizontal, 5).padding(.bottom, 3)
         .environment(\.layoutDirection, .leftToRight)
     }
 
@@ -143,11 +145,17 @@ struct FaceGallery: View {
 /// Uses Core Text glyph runs so Arabic keeps its joined letter forms.
 enum CurvedText {
     static func draw(_ text: String, in ctx: inout GraphicsContext, center c: CGPoint, radius r: CGFloat,
-                     angle: Double, top: Bool, size: CGFloat) {
-        guard let font = CTFontCreateUIFontForLanguage(.emphasizedSystem, size, nil) else { return }
-        let attr = NSAttributedString(string: text, attributes: [NSAttributedString.Key(kCTFontAttributeName as String): font])
-        let line = CTLineCreateWithAttributedString(attr)
-        let width = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+                     angle: Double, top: Bool, size: CGFloat, maxWidth: CGFloat = .infinity) {
+        func make(_ size: CGFloat) -> (CTLine, CGFloat)? {
+            guard let font = CTFontCreateUIFontForLanguage(.emphasizedSystem, size, nil) else { return nil }
+            let l = CTLineCreateWithAttributedString(NSAttributedString(
+                string: text, attributes: [NSAttributedString.Key(kCTFontAttributeName as String): font]))
+            return (l, CGFloat(CTLineGetTypographicBounds(l, nil, nil, nil)))
+        }
+        guard let first = make(size) else { return }
+        var (line, width) = first
+        // Too long for the corner: a smaller size, as the system shrinks a corner label.
+        if width > maxWidth, let smaller = make(max(8, size * maxWidth / width)) { (line, width) = smaller }
         let mid = CGFloat(angle) * .pi / 180
         for run in CTLineGetGlyphRuns(line) as! [CTRun] {
             let n = CTRunGetGlyphCount(run)
