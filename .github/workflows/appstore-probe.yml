@@ -27,4 +27,4 @@ jobs:
           mkdir -p ~/.appstoreconnect/private_keys
           printf '%s\n' "$P8" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | grep -v '^$' > ~/.appstoreconnect/private_keys/AuthKey_$K.p8
           python3 -m pip install -q pyjwt cryptography
-          export KEY_ID=$K ISSUER=$(printf '%s' "$ISSUER" | tr -d '[:space:]'); python3 tools/asc_certs.py revoke-orphans && python3 tools/asc_probe.py certificates
+          export KEY_ID=$K ISSUER=$(printf '%s' "$ISSUER" | tr -d '[:space:]'); python3 tools/asc_probe.py testflight
