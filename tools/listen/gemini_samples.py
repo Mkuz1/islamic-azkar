@@ -38,7 +38,8 @@ STYLE = {
     "fr": "Lis cette invocation d'une voix calme, douce et recueillie, lentement et clairement :",
 }
 TEXTS = {
-    "ar-1-ayat-al-kursi": ("ar", "أَعُوذُ بِاللَّهِ مِنَ الشَّيطَانِ الرَّجِيمِ. اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ، لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ، لَّهُ مَا فِي السَّمَوَاتِ وَمَا فِي الأَرْضِ، مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلاَّ بِإِذْنِهِ، يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ، وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاء، وَسِعَ كُرْسِيُّهُ السَّمَوَاتِ وَالْأَرْضَ، وَلاَ يَؤُودُهُ حِفْظُهُمَا، وَهُوَ الْعَلِيُّ الْعَظِيمُ."),
+    # Quran verses are recited by Salah Bukhatir in the app, so no verse here.
+    "_ar-1-ayat-al-kursi": ("ar", "أَعُوذُ بِاللَّهِ مِنَ الشَّيطَانِ الرَّجِيمِ. اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ، لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ، لَّهُ مَا فِي السَّمَوَاتِ وَمَا فِي الأَرْضِ، مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلاَّ بِإِذْنِهِ، يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ، وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاء، وَسِعَ كُرْسِيُّهُ السَّمَوَاتِ وَالْأَرْضَ، وَلاَ يَؤُودُهُ حِفْظُهُمَا، وَهُوَ الْعَلِيُّ الْعَظِيمُ."),
     "ar-2-allahumma-bika-asbahna": ("ar", "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ."),
     "ar-3-sayyid-al-istighfar": ("ar", "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ."),
     "en-allahumma-bika-asbahna": ("en", "O Allah, by your leave we have reached the morning and by Your leave we have reached the evening, by Your leave we live and die and unto You is our resurrection."),
@@ -48,8 +49,11 @@ VOICES = ["Charon", "Iapetus", "Algieba"]   # calm male voices
 
 for voice in VOICES:
     for name, (lang, text) in TEXTS.items():
+        if name.startswith("_"): continue
         body = {
-            "contents": [{"parts": [{"text": f"{STYLE[lang]}\n{text}"}]}],
+            # The style is a direction, not text to read: Gemini would otherwise say it aloud.
+            "systemInstruction": {"parts": [{"text": STYLE[lang].rstrip(":： ") + ". Say only the text you are given, nothing else."}]},
+            "contents": [{"parts": [{"text": text}]}],
             "generationConfig": {
                 "responseModalities": ["AUDIO"],
                 "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}},
@@ -60,7 +64,7 @@ for voice in VOICES:
                 d = call(f"{model}:generateContent", body); break
             except urllib.error.HTTPError as e:
                 print(voice, name, "retry", e, e.read().decode()[:300].replace("\n", " "), flush=True)
-                time.sleep(25 * (attempt + 1))
+                time.sleep(40 * (attempt + 1))
             except Exception as e:
                 print(voice, name, "retry", e, flush=True); time.sleep(15)
         else:
@@ -79,4 +83,4 @@ for voice in VOICES:
                 w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate); w.writeframes(raw)
             secs = len(raw) / 2 / rate
         print(voice, name, f"{secs:.1f}s", flush=True)
-        time.sleep(7)   # stay under the per-minute limit
+        time.sleep(20)   # stay under the free tier's per-minute limit
