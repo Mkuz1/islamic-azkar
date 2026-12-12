@@ -29,14 +29,13 @@ import re
 def rank(n):
     v = tuple(int(x) for x in re.findall(r"gemini-(\d+)\.(\d+)", n)[0]) if re.search(r"gemini-\d+\.\d+", n) else (0, 0)
     return (v, "lite" not in n, "preview" not in n, "pro" in n)
-model = os.environ.get("GEMINI_TTS_MODEL") or sorted(models, key=rank)[-1]
-print("using", model)
+# Newest first; when a model's free quota is used up, the next one is tried.
+order = sorted(models, key=rank, reverse=True)
+if os.environ.get("GEMINI_TTS_MODEL"): order = [os.environ["GEMINI_TTS_MODEL"]]
+print("model order:", order)
 
-STYLE = {
-    "ar": "اقرأ هذا الذكر بالعربية الفصحى بصوت هادئ وخاشع وبطيء، مع نطق صحيح للحركات:",
-    "en": "Read this supplication in a calm, gentle, reverent voice, slowly and clearly:",
-    "fr": "Lis cette invocation d'une voix calme, douce et recueillie, lentement et clairement :",
-}
+# Only the text is sent: these models read any style direction aloud, and the newest one refuses a
+# system instruction ("Developer instruction is not enabled for this model").
 TEXTS = {
     # Quran verses are recited by Salah Bukhatir in the app, so no verse here.
     "_ar-1-ayat-al-kursi": ("ar", "أَعُوذُ بِاللَّهِ مِنَ الشَّيطَانِ الرَّجِيمِ. اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ، لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ، لَّهُ مَا فِي السَّمَوَاتِ وَمَا فِي الأَرْضِ، مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلاَّ بِإِذْنِهِ، يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ، وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاء، وَسِعَ كُرْسِيُّهُ السَّمَوَاتِ وَالْأَرْضَ، وَلاَ يَؤُودُهُ حِفْظُهُمَا، وَهُوَ الْعَلِيُّ الْعَظِيمُ."),
@@ -45,33 +44,42 @@ TEXTS = {
     "en-allahumma-bika-asbahna": ("en", "O Allah, by your leave we have reached the morning and by Your leave we have reached the evening, by Your leave we live and die and unto You is our resurrection."),
     "fr-allahumma-bika-asbahna": ("fr", "Ô Allah, c'est par Toi que nous atteignons le matin et par Toi que nous atteignons le soir, par Toi nous vivons, par Toi nous mourons, et vers Toi est la résurrection."),
 }
-VOICES = ["Charon", "Iapetus", "Algieba"]   # calm male voices
+VOICES = ["Charon", "Algieba"]   # calm male voices
 
 for voice in VOICES:
     for name, (lang, text) in TEXTS.items():
         if name.startswith("_"): continue
         body = {
-            # The style is a direction, not text to read: Gemini would otherwise say it aloud.
-            "systemInstruction": {"parts": [{"text": STYLE[lang].rstrip(":： ") + ". Say only the text you are given, nothing else."}]},
             "contents": [{"parts": [{"text": text}]}],
             "generationConfig": {
                 "responseModalities": ["AUDIO"],
                 "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}},
             },
         }
-        for attempt in range(5):
-            try:
-                d = call(f"{model}:generateContent", body); break
-            except urllib.error.HTTPError as e:
-                print(voice, name, "retry", e, e.read().decode()[:300].replace("\n", " "), flush=True)
-                time.sleep(40 * (attempt + 1))
-            except Exception as e:
-                print(voice, name, "retry", e, flush=True); time.sleep(15)
-        else:
+        d = None
+        while order and d is None:
+            model = order[0]
+            for attempt in range(3):
+                try:
+                    d = call(f"{model}:generateContent", body); break
+                except urllib.error.HTTPError as e:
+                    msg = e.read().decode()[:300].replace("\n", " ")
+                    print(voice, name, model, e.code, msg, flush=True)
+                    if e.code == 429 and "quota" in msg and attempt == 1:
+                        print(model, "quota used up, next model", flush=True); order.pop(0); break
+                    if e.code == 400: order.pop(0); break
+                    time.sleep(30 * (attempt + 1))
+                except Exception as e:
+                    print(voice, name, "retry", e, flush=True); time.sleep(15)
+            else:
+                break
+        if d is None:
+            if not order: print("no model has quota left", flush=True); break
             continue
         part = d["candidates"][0]["content"]["parts"][0]["inlineData"]
         raw, mime = base64.b64decode(part["data"]), part.get("mimeType", "")
         path = f"{out}/gemini-{voice}-{name}.wav"
+        print("model", model, flush=True)
         if raw[:4] == b"RIFF" or "wav" in mime:     # a whole WAV file
             open(path, "wb").write(raw)
             with wave.open(path) as w: secs = w.getnframes() / w.getframerate()
