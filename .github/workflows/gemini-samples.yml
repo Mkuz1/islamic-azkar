@@ -1,0 +1,30 @@
+# Gemini voice samples: reads a few azkar with Gemini's text-to-speech (key in the GEMINI_API_KEY secret)
+# and saves them as .m4a files to the "gemini-samples" branch, to compare with the recorded voice.
+name: Gemini voice samples
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  samples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the samples with Gemini
+        env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
+        run: |
+          test -n "$GEMINI_API_KEY" || { echo "::error::Add the GEMINI_API_KEY repository secret"; exit 1; }
+          python3 tools/listen/gemini_samples.py out
+          sudo apt-get -qq install -y ffmpeg > /dev/null
+          for f in out/*.wav; do ffmpeg -loglevel error -i "$f" -c:a aac -b:a 96k "${f%.wav}.m4a" && rm "$f"; done
+          ls -la out
+      - name: Push to gemini-samples
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cd out && git init -q && git checkout -q -b gemini-samples && git add . \
+            && git -c user.name=ci -c user.email=ci@localhost commit -qm "Gemini voice samples ${GITHUB_SHA::7}" \
+            && git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gemini-samples

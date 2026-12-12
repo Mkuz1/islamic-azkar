@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Gemini text-to-speech samples of the azkar, to compare with the recorded voice ("Voice B"). Uses the
+GEMINI_API_KEY environment variable (a GitHub secret). Picks the newest Gemini TTS model the key can use,
+and reads the same texts as the Voice B samples with a few male voices. Writes WAV files to <out dir>.
+Usage: gemini_samples.py <out dir>"""
+import base64, json, os, sys, time, urllib.request, wave
+
+KEY = os.environ["GEMINI_API_KEY"]
+API = "https://generativelanguage.googleapis.com/v1beta"
+out = sys.argv[1]
+os.makedirs(out, exist_ok=True)
+
+def call(path, body=None):
+    req = urllib.request.Request(f"{API}/{path}", data=json.dumps(body).encode() if body else None,
+                                 headers={"x-goog-api-key": KEY, "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=180) as r:
+        return json.load(r)
+
+models = []
+page = ""
+while True:
+    d = call("models?pageSize=200" + (f"&pageToken={page}" if page else ""))
+    models += [m["name"] for m in d.get("models", []) if "tts" in m["name"]]
+    page = d.get("nextPageToken")
+    if not page: break
+print("TTS models:", models)
+# Prefer pro over flash, and the newest version.
+model = sorted(models, key=lambda n: ("pro" in n, n))[-1]
+print("using", model)
+
+STYLE = {
+    "ar": "اقرأ هذا الذكر بالعربية الفصحى بصوت هادئ وخاشع وبطيء، مع نطق صحيح للحركات:",
+    "en": "Read this supplication in a calm, gentle, reverent voice, slowly and clearly:",
+    "fr": "Lis cette invocation d'une voix calme, douce et recueillie, lentement et clairement :",
+}
+TEXTS = {
+    "ar-1-ayat-al-kursi": ("ar", "أَعُوذُ بِاللَّهِ مِنَ الشَّيطَانِ الرَّجِيمِ. اللَّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ، لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ، لَّهُ مَا فِي السَّمَوَاتِ وَمَا فِي الأَرْضِ، مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلاَّ بِإِذْنِهِ، يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ، وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاء، وَسِعَ كُرْسِيُّهُ السَّمَوَاتِ وَالْأَرْضَ، وَلاَ يَؤُودُهُ حِفْظُهُمَا، وَهُوَ الْعَلِيُّ الْعَظِيمُ."),
+    "ar-2-allahumma-bika-asbahna": ("ar", "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ."),
+    "ar-3-sayyid-al-istighfar": ("ar", "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ."),
+    "en-allahumma-bika-asbahna": ("en", "O Allah, by your leave we have reached the morning and by Your leave we have reached the evening, by Your leave we live and die and unto You is our resurrection."),
+    "fr-allahumma-bika-asbahna": ("fr", "Ô Allah, c'est par Toi que nous atteignons le matin et par Toi que nous atteignons le soir, par Toi nous vivons, par Toi nous mourons, et vers Toi est la résurrection."),
+}
+VOICES = ["Charon", "Iapetus", "Algieba"]   # calm male voices
+
+for voice in VOICES:
+    for name, (lang, text) in TEXTS.items():
+        body = {
+            "contents": [{"parts": [{"text": f"{STYLE[lang]}\n{text}"}]}],
+            "generationConfig": {
+                "responseModalities": ["AUDIO"],
+                "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}},
+            },
+        }
+        for attempt in range(4):
+            try:
+                d = call(f"{model}:generateContent", body); break
+            except Exception as e:
+                print(voice, name, "retry", e, flush=True); time.sleep(10 * (attempt + 1))
+        else:
+            continue
+        part = d["candidates"][0]["content"]["parts"][0]["inlineData"]
+        pcm = base64.b64decode(part["data"])
+        rate = int(part.get("mimeType", "rate=24000").split("rate=")[-1].split(";")[0] or 24000)
+        with wave.open(f"{out}/gemini-{voice}-{name}.wav", "wb") as w:
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate); w.writeframes(pcm)
+        print(voice, name, f"{len(pcm) / 2 / rate:.1f}s", flush=True)
