@@ -1,0 +1,75 @@
+import SwiftUI
+import UserNotifications
+import WatchKit
+
+/// Islamic Azkar for Apple Watch (watch only): prayer times (Dubai · Dulook DXB by default), the
+/// morning, evening and before-sleep azkar with a tap counter, and reminders tied to the prayer times.
+@main
+struct IslamicAzkarWatchApp: App {
+    @WKApplicationDelegateAdaptor private var delegate: WatchDelegate
+    @State private var model = WatchModel()
+    @Environment(\.scenePhase) private var phase
+
+    var body: some Scene {
+        WindowGroup {
+            WatchRootView()
+                .environment(model)
+                .environment(\.layoutDirection, model.lang.isRTL ? .rightToLeft : .leftToRight)
+                .environment(\.locale, model.lang.locale)
+                .tint(Brand.mushafGold)
+                .task {
+                    delegate.model = model
+                    await Reminders.schedule(model)
+                    WatchDelegate.scheduleRefresh()
+                }
+        }
+        .onChange(of: phase) { _, p in if p == .active { Task { await Reminders.schedule(model) } } }
+        .backgroundTask(.appRefresh(WatchDelegate.refreshID)) {
+            await Reminders.schedule(model)
+            WatchDelegate.scheduleRefresh()
+        }
+    }
+}
+
+/// Opens the reading of a reminder that was tapped; schedules the daily refresh of the reminders.
+final class WatchDelegate: NSObject, WKApplicationDelegate, UNUserNotificationCenterDelegate {
+    static let refreshID = "reminders"
+    weak var model: WatchModel?
+
+    func applicationDidFinishLaunching() {
+        UNUserNotificationCenter.current().delegate = self
+    }
+
+    static func scheduleRefresh() {
+        let date = Calendar.current.date(byAdding: .hour, value: 12, to: .now) ?? .now
+        WKApplication.shared().scheduleBackgroundRefresh(withPreferredDate: date, userInfo: refreshID as NSString) { _ in }
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        [.banner, .sound, .list]
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        guard let key = response.notification.request.content.userInfo["reading"] as? String, let r = Reading(key: key) else { return }
+        await MainActor.run { model?.open(r) }
+    }
+}
+
+/// Four pages, scrolled with the Digital Crown: Now, Today's times, the azkar and Settings.
+struct WatchRootView: View {
+    @Environment(WatchModel.self) private var model
+
+    var body: some View {
+        @Bindable var m = model
+        NavigationStack(path: $m.path) {
+            TabView(selection: $m.page) {
+                NowPage().tag(0)
+                TimesPage().tag(1)
+                AzkarPage().tag(2)
+                SettingsPage().tag(3)
+            }
+            .tabViewStyle(.verticalPage)
+            .navigationDestination(for: Reading.self) { ReaderView(reading: $0) }
+        }
+    }
+}

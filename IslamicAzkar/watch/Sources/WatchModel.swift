@@ -1,0 +1,240 @@
+import CoreLocation
+import SwiftUI
+import UserNotifications
+import WatchKit
+import WidgetKit
+
+/// Settings and state, in the shared keys (place, method, Hanafi Asr, language) so the complications
+/// see the same values, plus the watch's own reminder settings.
+@Observable
+final class WatchModel {
+    @ObservationIgnored private let d = SharedStore.defaults
+
+    var lang: Lang { didSet { d.set(lang.rawValue, forKey: SharedStore.Key.lang); changed() } }
+    var place: Place? { didSet { if let place { place.write(d) } else { Place.clear(d) }; changed() } }
+    var method: Int { didSet { d.set(method, forKey: SharedStore.Key.method); changed() } }
+    var hanafi: Bool { didSet { d.set(hanafi, forKey: SharedStore.Key.asrHanafi); changed() } }
+
+    // Reminders: the azkar after a prayer, and an alert at each prayer.
+    var morningOn: Bool { didSet { d.set(morningOn, forKey: Keys.morningOn); rescheduleSoon() } }
+    var morningAfter: Int { didSet { d.set(morningAfter, forKey: Keys.morningAfter); rescheduleSoon() } }
+    var eveningOn: Bool { didSet { d.set(eveningOn, forKey: Keys.eveningOn); rescheduleSoon() } }
+    var eveningAfter: Int { didSet { d.set(eveningAfter, forKey: Keys.eveningAfter); rescheduleSoon() } }
+    var sleepOn: Bool { didSet { d.set(sleepOn, forKey: Keys.sleepOn); rescheduleSoon() } }
+    var sleepAfter: Int { didSet { d.set(sleepAfter, forKey: Keys.sleepAfter); rescheduleSoon() } }
+    var prayerAlerts: Bool { didSet { d.set(prayerAlerts, forKey: Keys.prayerAlerts); rescheduleSoon() } }
+
+    /// The page shown (Now, Today, Azkar, Settings) and the reading opened, if any.
+    var page = 0
+    var path: [Reading] = []
+    /// Bumped when a reading is completed, so the lists refresh.
+    var historyVersion = 0
+    var locating = false
+    var locationFailed = false
+
+    var s: L10n { L10n.of(lang) }
+    var m: More { More.of(lang) }
+    var t: WatchTexts { WatchTexts.of(lang) }
+    var calcMethod: CalcMethod { CalcMethod(rawValue: method) ?? .dubai }
+
+    enum Keys {
+        static let morningOn = "watch_morning_on", morningAfter = "watch_morning_after"
+        static let eveningOn = "watch_evening_on", eveningAfter = "watch_evening_after"
+        static let sleepOn = "watch_sleep_on", sleepAfter = "watch_sleep_after"
+        static let prayerAlerts = "watch_prayer_alerts"
+    }
+
+    @ObservationIgnored private lazy var locator = Locator { [weak self] result in self?.located(result) }
+
+    init() {
+        let d = SharedStore.defaults
+        func bool(_ k: String, _ def: Bool) -> Bool { d.object(forKey: k) == nil ? def : d.bool(forKey: k) }
+        func int(_ k: String, _ def: Int) -> Int { d.object(forKey: k) == nil ? def : d.integer(forKey: k) }
+        lang = SharedStore.lang
+        place = SharedStore.place
+        method = d.object(forKey: SharedStore.Key.method) == nil ? CalcMethod.dubai.rawValue : d.integer(forKey: SharedStore.Key.method)
+        hanafi = d.bool(forKey: SharedStore.Key.asrHanafi)
+        morningOn = bool(Keys.morningOn, true); morningAfter = int(Keys.morningAfter, 20)
+        eveningOn = bool(Keys.eveningOn, true); eveningAfter = int(Keys.eveningAfter, 20)
+        sleepOn = bool(Keys.sleepOn, false); sleepAfter = int(Keys.sleepAfter, 60)
+        prayerAlerts = bool(Keys.prayerAlerts, false)
+        applyCI()
+    }
+
+    // MARK: Prayer times
+
+    /// Today's six times and the next prayer, with the place and method chosen here.
+    func times(_ day: Date = .now) -> [Date]? {
+        guard let place else { return nil }
+        return Prayers.times(place, day: day, method: calcMethod, hanafi: hanafi)
+    }
+
+    func next(_ now: Date = .now) -> (index: Int, time: Date)? {
+        guard let place, let t = times(now) else { return nil }
+        for i in 0...5 where i != Prayers.sunrise && t[i] > now { return (i, t[i]) }
+        let tomorrow = Prayers.times(place, day: now.addingTimeInterval(86_400), method: calcMethod, hanafi: hanafi)
+        return (Prayers.fajr, tomorrow[Prayers.fajr])
+    }
+
+    func clock(_ date: Date) -> String {
+        guard let place else { return "" }
+        return Prayers.clock(date, place, lang)
+    }
+
+    // MARK: Location
+
+    func useLocation() {
+        locating = true; locationFailed = false
+        locator.request()
+    }
+
+    private func located(_ result: Place?) {
+        locating = false
+        if let result { place = result } else { locationFailed = true }
+    }
+
+    // MARK: Azkar
+
+    func completed(_ r: Reading) {
+        AzkarHistory.markReading(r.key)
+        historyVersion += 1
+        WKInterfaceDevice.current().play(.success)
+        // Today's reminder for this reading is no longer needed.
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Reminders.id(r, day: .now)])
+    }
+
+    func doneToday(_ r: Reading) -> Bool {
+        _ = historyVersion
+        return AzkarHistory.day(.now).readings.contains(r.key)
+    }
+
+    func open(_ r: Reading) { page = 2; path = [r] }
+
+    // MARK: Changes
+
+    private func changed() {
+        WidgetCenter.shared.reloadAllTimelines()
+        rescheduleSoon()
+    }
+
+    @ObservationIgnored private var pending: Task<Void, Never>?
+    private func rescheduleSoon() {
+        pending?.cancel()
+        pending = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(1))
+            guard let self, !Task.isCancelled else { return }
+            await Reminders.schedule(self)
+        }
+    }
+
+    /// CI screenshots: `-ciScreen now|times|azkar|reader|done|settings -ciLang ar|en|fr`.
+    private func applyCI() {
+        let args = UserDefaults.standard
+        guard let screen = args.string(forKey: "ciScreen") else { return }
+        if let l = args.string(forKey: "ciLang").flatMap(Lang.init(rawValue:)) { lang = l }
+        place = Cities.all.first { $0.name == "Dubai" } ?? Cities.all[0]
+        method = CalcMethod.dubai.rawValue
+        switch screen {
+        case "times": page = 1
+        case "azkar":
+            page = 2
+            for i in 0..<6 { AzkarHistory.markReading("morning", at: Date(timeIntervalSinceNow: Double(-i) * 86_400)) }
+        case "reader", "done": page = 2; path = [.morning]
+        case "settings": page = 3
+        default: page = 0
+        }
+    }
+}
+
+/// The watch's location, once, for prayer times (named after the nearest town when possible).
+final class Locator: NSObject, CLLocationManagerDelegate {
+    private let manager = CLLocationManager()
+    private let done: (Place?) -> Void
+
+    init(done: @escaping (Place?) -> Void) {
+        self.done = done
+        super.init()
+        manager.delegate = self
+        manager.desiredAccuracy = kCLLocationAccuracyKilometer
+    }
+
+    func request() {
+        switch manager.authorizationStatus {
+        case .notDetermined: manager.requestWhenInUseAuthorization()
+        case .denied, .restricted: done(nil)
+        default: manager.requestLocation()
+        }
+    }
+
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        switch manager.authorizationStatus {
+        case .authorizedWhenInUse, .authorizedAlways: manager.requestLocation()
+        case .denied, .restricted: done(nil)
+        default: break
+        }
+    }
+
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard let loc = locations.last else { return }
+        let lat = (loc.coordinate.latitude * 10_000).rounded() / 10_000
+        let lng = (loc.coordinate.longitude * 10_000).rounded() / 10_000
+        CLGeocoder().reverseGeocodeLocation(loc) { [done] marks, _ in
+            let town = marks?.first?.locality ?? ""
+            let tz = marks?.first?.timeZone?.identifier ?? TimeZone.current.identifier
+            DispatchQueue.main.async {
+                done(Place(nameAr: town.isEmpty ? "موقعي" : town, name: town.isEmpty ? "My location" : town, lat: lat, lng: lng, tz: tz))
+            }
+        }
+    }
+
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        DispatchQueue.main.async { [done] in done(nil) }
+    }
+}
+
+/// Reminders, scheduled a week ahead from the prayer times (watchOS keeps up to 64): the morning
+/// azkar after Fajr, the evening azkar after Asr, before sleep after Isha, and an alert at each
+/// prayer. Rescheduled when the app opens, when a setting changes and in a daily background refresh.
+enum Reminders {
+    static func id(_ r: Reading, day: Date) -> String { "azkar.\(r.key).\(AzkarHistory.dayKey(day))" }
+
+    @MainActor
+    static func schedule(_ model: WatchModel) async {
+        let center = UNUserNotificationCenter.current()
+        let anyOn = model.morningOn || model.eveningOn || model.sleepOn || model.prayerAlerts
+        if anyOn { _ = try? await center.requestAuthorization(options: [.alert, .sound]) }
+        center.removeAllPendingNotificationRequests()
+        guard anyOn, model.place != nil else { return }
+        let s = model.s, m = model.m, t = model.t, now = Date.now
+        for dayOffset in 0..<7 {
+            let day = Calendar.current.date(byAdding: .day, value: dayOffset, to: now) ?? now
+            guard let times = model.times(day) else { continue }
+            var items: [(String, Date, String, String, String?)] = []
+            if model.prayerAlerts {
+                for i in [0, 2, 3, 4, 5] {
+                    items.append(("prayer.\(AzkarHistory.dayKey(day)).\(i)", times[i], m.prayers[i], t.prayerTime(m.prayers[i]), nil))
+                }
+            }
+            let readings: [(Bool, Reading, Int, Int, String, String)] = [
+                (model.morningOn, .morning, Prayers.fajr, model.morningAfter, s.notifMorningTitle, s.notifMorningBody),
+                (model.eveningOn, .evening, 3, model.eveningAfter, s.notifEveningTitle, s.notifEveningBody),
+                (model.sleepOn, .chapter(28), Prayers.isha, model.sleepAfter, s.sleepAzkar, s.notifGeneralTitle),
+            ]
+            for (on, r, prayer, after, title, body) in readings where on {
+                if dayOffset == 0 && AzkarHistory.day(now).readings.contains(r.key) { continue }
+                items.append((id(r, day: day), times[prayer].addingTimeInterval(Double(after) * 60), title, body, r.key))
+            }
+            for (identifier, date, title, body, reading) in items where date > now {
+                let content = UNMutableNotificationContent()
+                content.title = title
+                content.body = body
+                content.sound = .default
+                if let reading { content.userInfo = ["reading": reading] }
+                let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+                let request = UNNotificationRequest(identifier: identifier, content: content,
+                                                    trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false))
+                try? await center.add(request)
+            }
+        }
+    }
+}

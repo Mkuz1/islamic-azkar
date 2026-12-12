@@ -1,0 +1,70 @@
+# Apple Watch app (watch only): builds it for the watchOS Simulator and saves screenshots of each
+# screen in Arabic, English and French to the "watch-shots" branch.
+name: Apple Watch
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "main-*"]
+    paths: ["IslamicAzkar/watch/**", "IslamicAzkar/ios/Shared/**", ".github/workflows/watch.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: watch-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: IslamicAzkar/watch
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode 27.1
+        run: $GITHUB_WORKSPACE/tools/select_xcode.sh
+      - name: Build for the Simulator
+        run: |
+          set -o pipefail
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          xcodegen generate
+          xcodebuild -project IslamicAzkarWatch.xcodeproj -scheme IslamicAzkarWatch -configuration Debug \
+            -sdk watchsimulator -destination 'generic/platform=watchOS Simulator' -derivedDataPath build/sim \
+            CODE_SIGNING_ALLOWED=NO build | xcbeautify --renderer github-actions
+      - name: Screenshots
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          APP=$(ls -d build/sim/Build/Products/Debug-watchsimulator/*.app)
+          BUNDLE=com.koussa.IslamicAzkarWatch
+          # The newest watchOS runtime and its largest Apple Watch (Ultra if offered).
+          read T R < <(xcrun simctl list runtimes -j | python3 -c '
+          import json,sys
+          r=[x for x in json.load(sys.stdin)["runtimes"] if x["platform"]=="watchOS" and x["isAvailable"]]
+          rt=sorted(r,key=lambda x:[int(v) for v in x["version"].split(".")])[-1]
+          types=[d for d in rt.get("supportedDeviceTypes",[]) if "Apple Watch" in d["name"]]
+          pick=[d for d in types if "Ultra" in d["name"]] or [d for d in types if "46mm" in d["name"]] or types
+          print(pick[-1]["identifier"], rt["identifier"])')
+          echo "device $T on $R"
+          D=$(xcrun simctl create "Watch" "$T" "$R")
+          xcrun simctl boot "$D"; xcrun simctl bootstatus "$D" -b
+          xcrun simctl install "$D" "$APP"
+          mkdir -p shots
+          for l in en ar fr; do
+            for s in now times azkar reader done settings; do
+              xcrun simctl terminate "$D" $BUNDLE >/dev/null 2>&1 || true
+              xcrun simctl launch "$D" $BUNDLE -ciScreen $s -ciLang $l >/dev/null || echo "::warning::launch $l $s failed"
+              sleep 7
+              xcrun simctl io "$D" screenshot "shots/$l-$s.png" >/dev/null && echo "$l $s" || echo "::warning::$l $s not captured"
+            done
+          done
+          sips -g pixelWidth -g pixelHeight shots/en-now.png | tail -2
+          R2=$(ls -t ~/Library/Logs/DiagnosticReports/*Azkar* 2>/dev/null | head -1 || true)
+          if [ -n "$R2" ]; then echo "::warning::crash report: $R2"; head -c 3000 "$R2"; fi
+          cd shots && git init -q && git checkout -q -b watch-shots && git add . \
+            && git -c user.name=ci -c user.email=ci@localhost commit -qm "Apple Watch screenshots ${GITHUB_SHA::7}" \
+            && git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" watch-shots && echo "pushed to watch-shots"

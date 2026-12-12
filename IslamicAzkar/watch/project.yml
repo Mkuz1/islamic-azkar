@@ -1,0 +1,77 @@
+# Apple Watch app (watch only, no iPhone needed): prayer times (Dubai · Dulook DXB by default, the
+# same calculation as the other apps: ../ios/Shared), complications on the watch face, the morning,
+# evening and before-sleep azkar with a tap counter, and reminders tied to the prayer times.
+# Generate the Xcode project with `xcodegen` (done in CI, see .github/workflows/watch.yml); the
+# generated IslamicAzkarWatch.xcodeproj is not committed.
+name: IslamicAzkarWatch
+options:
+  deploymentTarget:
+    watchOS: "11.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  IslamicAzkarWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - path: ../ios/Shared
+        excludes: ["WidgetViews.swift", "TasbihIntents.swift", "Fonts/Nastaliq.ttf", "Fonts/ReemKufi.ttf"]
+      - path: Sources
+      - path: Assets.xcassets
+    dependencies:
+      - target: IslamicAzkarWatchComplications
+    info:
+      path: Info.plist
+      properties:
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleDisplayName: Azkar
+        CFBundleName: Islamic Azkar
+        CFBundleLocalizations: [ar, en, fr]
+        ITSAppUsesNonExemptEncryption: false
+        WKApplication: true
+        WKWatchOnly: true
+        NSLocationWhenInUseUsageDescription: "Your approximate location is used only on your watch to calculate prayer times. يُستخدم موقعك التقريبي على الساعة فقط لحساب مواقيت الصلاة."
+        UIAppFonts: [Amiri-Regular.ttf, Amiri-Bold.ttf, ArefRuqaa-Bold.ttf, AmiriQuran-Regular.ttf]
+    settings:
+      base:
+        PRODUCT_NAME: Islamic Azkar
+        PRODUCT_BUNDLE_IDENTIFIER: com.koussa.IslamicAzkarWatch
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "4"
+        CODE_SIGN_ENTITLEMENTS: Watch.entitlements
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: ""
+        CODE_SIGNING_ALLOWED: NO
+        DEVELOPMENT_TEAM: ""
+  IslamicAzkarWatchComplications:
+    type: app-extension
+    platform: watchOS
+    sources:
+      - path: ../ios/Shared
+        excludes: ["WidgetViews.swift", "TasbihIntents.swift", "Fonts/**", "azkar.json", "library.json", "verses.json"]
+      - path: Complications
+    info:
+      path: Complications/Info.plist
+      properties:
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleDisplayName: Islamic Azkar
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_NAME: IslamicAzkarWatchComplications
+        PRODUCT_BUNDLE_IDENTIFIER: com.koussa.IslamicAzkarWatch.Complications
+        TARGETED_DEVICE_FAMILY: "4"
+        CODE_SIGN_ENTITLEMENTS: Complications/Complications.entitlements
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: ""
+        CODE_SIGNING_ALLOWED: NO
+        DEVELOPMENT_TEAM: ""
+        SKIP_INSTALL: YES
