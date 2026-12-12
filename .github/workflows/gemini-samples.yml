@@ -4,6 +4,9 @@ name: Gemini voice samples
 
 on:
   workflow_dispatch:
+  push:
+    branches: ["main-*"]
+    paths: [".github/workflows/gemini-samples.yml", "tools/listen/gemini_samples.py"]
 
 permissions:
   contents: write
