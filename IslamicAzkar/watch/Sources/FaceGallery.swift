@@ -102,9 +102,9 @@ struct FaceGallery: View {
             .frame(width: w, height: h)
         }
         // The shape of the watch screen below the app's clock (the preview's parent gives no height).
-        .frame(width: 190, height: 204)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-        .padding(.bottom, 2)
+        .frame(width: 190, height: 200)
+        .padding(.top, 46)
+        .frame(maxWidth: .infinity, alignment: .top)
         .environment(\.layoutDirection, .leftToRight)
     }
 
