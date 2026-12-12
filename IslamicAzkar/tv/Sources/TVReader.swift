@@ -9,8 +9,10 @@ struct TVReaderView: View {
     @State private var counts: [Int] = []
     @State private var done = false
     @FocusState private var focused: Bool
+    private var speaker: AzkarSpeaker { AzkarSpeaker.shared }
 
     private var items: [Zikr] { AzkarData.shared.items(reading) }
+    private var mine: Bool { speaker.isActive && speaker.source == reading.key }
 
     var body: some View {
         ZStack {
@@ -18,13 +20,45 @@ struct TVReaderView: View {
             if done {
                 TVDoneView(reading: reading) { restart() }
             } else if let z = items[safe: index] {
-                card(z)
+                VStack(spacing: 0) {
+                    card(z)
+                    listenBar.padding(.bottom, 40)
+                }
             }
         }
         .onAppear {
             if counts.count != items.count { counts = Array(repeating: 0, count: items.count) }
             if UserDefaults.standard.string(forKey: "ciScreen") == "done" { finish() }
+            if UserDefaults.standard.string(forKey: "ciScreen") == "listen" { index = 1; speaker.preview(items, at: 1, source: reading.key) }
         }
+        // Reading them all: the card follows the dhikr being read.
+        .onChange(of: speaker.index) { _, i in if mine, items.indices.contains(i) { withAnimation(.easeInOut(duration: 0.25)) { index = i } } }
+        .onDisappear { if speaker.source == reading.key { speaker.stop() } }
+    }
+
+    /// Under the card (swipe down to reach it): listen to this dhikr or to all; while reading, pause and stop.
+    private var listenBar: some View {
+        let t = ListenTexts.of(model.lang), lang = model.lang
+        return HStack(spacing: 30) {
+            if mine {
+                Image(systemName: "waveform").font(.title2).foregroundStyle(Brand.mushafGold)
+                    .symbolEffect(.variableColor.iterative, isActive: !speaker.isPaused)
+                Text("\(lang.num(speaker.index + 1)) / \(lang.num(speaker.items.count))").font(.headline.monospacedDigit())
+                Button { speaker.isPaused ? speaker.resume() : speaker.pause() } label: {
+                    Label(speaker.isPaused ? t.resume : t.pause, systemImage: speaker.isPaused ? "play.fill" : "pause.fill")
+                }
+                Button { speaker.stop() } label: { Label(t.stop, systemImage: "stop.fill") }
+            } else {
+                Button { speaker.play(items, from: index, all: false, lang: lang, source: reading.key) } label: {
+                    Label(t.listenThis, systemImage: "speaker.wave.2.fill")
+                }
+                Button { speaker.play(items, from: index, all: true, lang: lang, source: reading.key) } label: {
+                    Label(t.listenAll, systemImage: "speaker.wave.3.fill")
+                }
+                if speaker.missingVoice { Text(t.noVoice).font(.caption).foregroundStyle(.secondary) }
+            }
+        }
+        .environment(\.layoutDirection, lang.isRTL ? .rightToLeft : .leftToRight)
     }
 
     private func card(_ z: Zikr) -> some View {
@@ -73,7 +107,7 @@ struct TVReaderView: View {
             }
         }
         .onPlayPauseCommand(perform: count)
-        .padding(.horizontal, 90).padding(.vertical, 50)
+        .padding(.horizontal, 90).padding(.top, 50).padding(.bottom, 24)
         .onAppear { focused = true }
     }
 

@@ -186,7 +186,7 @@ final class AppModel {
         case "widgets": tab = .settings; showWidgets = true
         case "record": tab = .record
         case "settings": tab = .settings
-        case "reader", "celebration": homePath = [.reader(.morning, focus: nil)]
+        case "reader", "celebration", "listen": homePath = [.reader(.morning, focus: nil)]
         case "guide": homePath = [.guide("umrah")]
         case "sunnah": homePath = [.reader(.chapter(134), focus: nil)]
         case "quran": homePath = [.reader(.chapter(137), focus: nil)]

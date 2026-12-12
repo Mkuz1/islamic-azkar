@@ -251,7 +251,7 @@ final class WatchModel {
         case "azkar":
             page = 2
             for i in 0..<6 { AzkarHistory.markReading("morning", at: Date(timeIntervalSinceNow: Double(-i) * 86_400)) }
-        case "reader", "done": page = 2; path = [.morning]
+        case "reader", "done", "listen": page = 2; path = [.morning]
         case "tasbih": page = 3; tasbihCount = 21; tasbihPhrase = 0
         case "settings": page = 4
         default: page = 0

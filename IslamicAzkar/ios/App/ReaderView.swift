@@ -11,6 +11,7 @@ struct ReaderView: View {
     let focus: Int?
 
     @State private var celebration: Int?   // streak shown on the completion card
+    private var speaker: AzkarSpeaker { AzkarSpeaker.shared }
 
     var body: some View {
         let data = AzkarData.shared
@@ -37,7 +38,9 @@ struct ReaderView: View {
                     .padding(.horizontal, 4)
 
                     ForEach(Array(items.enumerated()), id: \.element.id) { i, z in
-                        ZikrCard(zikr: z, index: i + 1, total: items.count, remaining: left(z), chapterTitle: title) { all in
+                        ZikrCard(zikr: z, index: i + 1, total: items.count, remaining: left(z), chapterTitle: title,
+                                 speaking: speaker.source == reading.key && speaker.current?.id == z.id,
+                                 onListen: { listen(items, from: i, all: false) }) { all in
                             let r = all ? 0 : left(z) - 1
                             withAnimation(.snappy) { model.setRemaining(z, r) }
                             if r == 0, i + 1 < items.count {
@@ -81,8 +84,35 @@ struct ReaderView: View {
             .background(Backdrop())
             .navigationTitle(title)
             .navigationBarTitleDisplayModeLarge()
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    let mine = speaker.isActive && speaker.source == reading.key
+                    Button {
+                        if mine { speaker.stop() } else {
+                            listen(items, from: items.firstIndex { left($0) > 0 } ?? 0, all: true)
+                        }
+                    } label: {
+                        Label(mine ? listenTexts.stop : listenTexts.listenAll, systemImage: mine ? "stop.circle.fill" : "speaker.wave.2.fill")
+                    }
+                }
+            }
+            .safeAreaInset(edge: .bottom) {
+                if speaker.isActive, speaker.source == reading.key {
+                    ListenBar(title: title).padding(.horizontal, 16).padding(.bottom, 6)
+                        .frame(maxWidth: 760)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+            .animation(.smooth, value: speaker.isActive)
+            .onChange(of: speaker.index) { _, i in
+                guard speaker.isActive, speaker.source == reading.key, let z = speaker.items[safe: i] else { return }
+                withAnimation(.smooth) { proxy.scrollTo(z.id, anchor: .top) }
+            }
+            .onChange(of: speaker.missingVoice) { _, missing in if missing { model.toast = listenTexts.noVoice } }
+            .onDisappear { if speaker.source == reading.key { speaker.stop() } }
             .onAppear {
                 if let focus { proxy.scrollTo(focus, anchor: .top) }
+                if model.ciScreen == "listen" { speaker.preview(items, at: 1, source: reading.key); proxy.scrollTo(items[1].id, anchor: .top) }
                 if model.ciScreen == "celebration" {
                     for z in items { model.setRemaining(z, 0) }
                     celebration = 3
@@ -98,6 +128,51 @@ struct ReaderView: View {
     }
 
     private func left(_ z: Zikr) -> Int { model.remaining(z) }
+    private var listenTexts: ListenTexts { ListenTexts.of(model.lang) }
+
+    private func listen(_ items: [Zikr], from i: Int, all: Bool) {
+        speaker.play(items, from: i, all: all, lang: model.lang, source: reading.key)
+    }
+}
+
+/// The player shown under the reader while the azkar are read aloud.
+struct ListenBar: View {
+    @Environment(AppModel.self) private var model
+    let title: String
+    private var speaker: AzkarSpeaker { AzkarSpeaker.shared }
+
+    var body: some View {
+        let t = ListenTexts.of(model.lang), lang = model.lang
+        HStack(spacing: 6) {
+            Image(systemName: "waveform").font(.title3).foregroundStyle(Theme.accent)
+                .symbolEffect(.variableColor.iterative, isActive: !speaker.isPaused)
+                .frame(width: 34)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(.subheadline.weight(.semibold)).lineLimit(1)
+                Text("\(lang.num(speaker.index + 1)) / \(lang.num(speaker.items.count))")
+                    .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 4)
+            control("backward.fill", t.previous) { speaker.previous() }.disabled(speaker.index == 0)
+            control(speaker.isPaused ? "play.fill" : "pause.fill", speaker.isPaused ? t.resume : t.pause, big: true) {
+                speaker.isPaused ? speaker.resume() : speaker.pause()
+            }
+            control("forward.fill", t.next) { speaker.next() }.disabled(speaker.index + 1 >= speaker.items.count)
+            control("xmark", t.stop) { speaker.stop() }
+        }
+        .padding(.horizontal, 12).padding(.vertical, 10)
+        .glassCard()
+    }
+
+    private func control(_ symbol: String, _ label: String, big: Bool = false, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(big ? .title3.weight(.semibold) : .body.weight(.semibold))
+                .frame(width: big ? 44 : 36, height: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(big ? Theme.accent : .primary)
+        .accessibilityLabel(label)
+    }
 }
 
 /// One dhikr: Arabic in Amiri, optional transliteration and translation, and a glass counter.
@@ -109,6 +184,9 @@ struct ZikrCard: View {
     let remaining: Int
     let chapterTitle: String
     var label: String? = nil
+    /// Being read aloud now (highlighted), and how to start reading it.
+    var speaking = false
+    var onListen: (() -> Void)? = nil
     /// Counts one repetition, or all of them at once (`true`) for azkar said 100 times.
     let onCount: (Bool) -> Void
 
@@ -128,6 +206,9 @@ struct ZikrCard: View {
                 }
                 if let label { Text(label).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
                 Spacer()
+                if let onListen {
+                    IconAction(symbol: speaking ? "speaker.wave.2.fill" : "speaker.wave.2", label: ListenTexts.of(lang).listenThis, action: onListen)
+                }
                 IconAction(symbol: "doc.on.doc", label: s.copy) {
                     copyToPasteboard(shareText)
                     model.toast = s.copied
@@ -214,6 +295,9 @@ struct ZikrCard: View {
         }
         .padding(18)
         .glassCard()
+        .overlay {
+            if speaking { RoundedRectangle(cornerRadius: 26).strokeBorder(Theme.accent, lineWidth: 2) }
+        }
         .contentShape(RoundedRectangle(cornerRadius: 22))
         .onTapGesture(perform: count)
     }

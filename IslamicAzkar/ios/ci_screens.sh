@@ -16,6 +16,9 @@ shot 01-home-ar home ar 0
 shot 02-home-en-dark home en 1
 shot 03-reader-ar reader ar 0
 shot 04-reader-fr-dark reader fr 1
+shot 04b-listen-ar listen ar 0
+shot 04c-listen-en-dark listen en 1
+shot 04d-listen-fr listen fr 0
 shot 05-done-ar celebration ar 0
 shot 06-tasbih-ar tasbih ar 0
 shot 07-widgets-ar widgets ar 0

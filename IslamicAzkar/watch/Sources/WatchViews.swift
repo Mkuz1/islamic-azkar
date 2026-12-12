@@ -132,6 +132,8 @@ struct ReaderView: View {
     @State private var finished = false
 
     private var items: [Zikr] { AzkarData.shared.items(reading) }
+    private var speaker: AzkarSpeaker { AzkarSpeaker.shared }
+    private var mine: Bool { speaker.isActive && speaker.source == reading.key }
 
     var body: some View {
         let lang = model.lang, t = model.t
@@ -164,6 +166,7 @@ struct ReaderView: View {
                         }
                         .tint(Brand.emerald)
                         .padding(.top, 4)
+                        listenRow
                     }
                 }
             }
@@ -171,7 +174,34 @@ struct ReaderView: View {
         .navigationTitle(AzkarData.shared.title(reading, model.s, lang))
         .onAppear {
             if UserDefaults.standard.string(forKey: "ciScreen") == "done" { finished = true }
+            if UserDefaults.standard.string(forKey: "ciScreen") == "listen" { index = 1; speaker.preview(items, at: 1, source: reading.key) }
         }
+        .onChange(of: speaker.index) { _, i in if mine, items.indices.contains(i) { withAnimation { index = i; count = 0 } } }
+        .onDisappear { if speaker.source == reading.key { speaker.stop() } }
+    }
+
+    /// Listen to this dhikr or to all from here; while reading: pause or resume, and stop.
+    private var listenRow: some View {
+        let lt = ListenTexts.of(model.lang)
+        return HStack(spacing: 6) {
+            if mine {
+                Button { speaker.isPaused ? speaker.resume() : speaker.pause() } label: {
+                    Image(systemName: speaker.isPaused ? "play.fill" : "pause.fill")
+                }
+                .accessibilityLabel(speaker.isPaused ? lt.resume : lt.pause)
+                Button { speaker.stop() } label: { Image(systemName: "stop.fill") }.accessibilityLabel(lt.stop)
+            } else {
+                Button { speaker.play(items, from: index, all: false, lang: model.lang, source: reading.key) } label: {
+                    Image(systemName: "speaker.wave.2.fill")
+                }
+                .accessibilityLabel(lt.listenThis)
+                Button { speaker.play(items, from: index, all: true, lang: model.lang, source: reading.key) } label: {
+                    Label(lt.listenAll, systemImage: "speaker.wave.3.fill").labelStyle(.titleAndIcon).font(.caption2).lineLimit(1)
+                }
+            }
+        }
+        .tint(Brand.mushafGold)
+        .padding(.top, 2)
     }
 
     /// One more; at the dhikr's number, on to the next; after the last, the reading is complete.

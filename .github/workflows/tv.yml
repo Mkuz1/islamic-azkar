@@ -69,7 +69,7 @@ jobs:
           xcrun simctl install "$D" "$APP"
           mkdir -p shots
           for l in en ar fr; do
-            for s in home reader done category tasbih record settings; do
+            for s in home reader listen done category tasbih record settings; do
               xcrun simctl terminate "$D" $BUNDLE >/dev/null 2>&1 || true
               xcrun simctl launch "$D" $BUNDLE -ciScreen $s -ciLang $l >/dev/null || echo "::warning::launch $l $s failed"
               sleep 7
