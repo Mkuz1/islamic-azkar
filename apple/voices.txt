@@ -1,0 +1,50 @@
+voice: Majed com.apple.voice.super-compact.ar-001.Maged ar-001
+done 761739 frames
+voice: Majed com.apple.voice.compact.ar-001.Maged ar-001
+done 187924 frames
+voice: Samantha com.apple.voice.super-compact.en-US.Samantha en-US
+done 175497 frames
+voice: Thomas com.apple.voice.super-compact.fr-FR.Thomas fr-FR
+done 233167 frames
+--- installed voices
+Albert              en_US    # Hello! My name is Albert.
+Bad News            en_US    # Hello! My name is Bad News.
+Bahh                en_US    # Hello! My name is Bahh.
+Bells               en_US    # Hello! My name is Bells.
+Boing               en_US    # Hello! My name is Boing.
+Bubbles             en_US    # Hello! My name is Bubbles.
+Cellos              en_US    # Hello! My name is Cellos.
+Wobble              en_US    # Hello! My name is Wobble.
+Eddy (English (US)) en_US    # Hello! My name is Eddy.
+Eddy (French (France)) fr_FR    # Bonjour, je m’appelle Eddy.
+Flo (English (US))  en_US    # Hello! My name is Flo.
+Flo (French (France)) fr_FR    # Bonjour, je m’appelle Flo.
+Fred                en_US    # Hello! My name is Fred.
+Good News           en_US    # Hello! My name is Good News.
+Grandma (English (US)) en_US    # Hello! My name is Grandma.
+Grandma (French (France)) fr_FR    # Bonjour, je m’appelle Grandma.
+Grandpa (English (US)) en_US    # Hello! My name is Grandpa.
+Grandpa (French (France)) fr_FR    # Bonjour, je m’appelle Grandpa.
+Jester              en_US    # Hello! My name is Jester.
+Jacques             fr_FR    # Bonjour, je m’appelle Jacques.
+Junior              en_US    # Hello! My name is Junior.
+Kathy               en_US    # Hello! My name is Kathy.
+Majed (Arabic (World)) ar_001   # مرحبًا! اسمي ماجد.
+Majed (Arabic (World)) ar_001   # مرحبًا! اسمي ماجد.
+Organ               en_US    # Hello! My name is Organ.
+Superstar           en_US    # Hello! My name is Superstar.
+Ralph               en_US    # Hello! My name is Ralph.
+Reed (English (US)) en_US    # Hello! My name is Reed.
+Rocko (English (US)) en_US    # Hello! My name is Rocko.
+Rocko (French (France)) fr_FR    # Bonjour, je m’appelle Rocko.
+Samantha (English (US)) en_US    # Hello! My name is Samantha.
+Samantha (English (US)) en_US    # Hello! My name is Samantha.
+Sandy (English (US)) en_US    # Hello! My name is Sandy.
+Sandy (French (France)) fr_FR    # Bonjour, je m’appelle Sandy.
+Shelley (English (US)) en_US    # Hello! My name is Shelley.
+Shelley (French (France)) fr_FR    # Bonjour, je m’appelle Shelley.
+Thomas (French (France)) fr_FR    # Bonjour, je m’appelle Thomas.
+Thomas (French (France)) fr_FR    # Bonjour, je m’appelle Thomas.
+Trinoids            en_US    # Hello! My name is Trinoids.
+Whisper             en_US    # Hello! My name is Whisper.
+Zarvox              en_US    # Hello! My name is Zarvox.

@@ -1,0 +1,4 @@
+ar-1-ayat-al-kursi: ar-SA-HamedNeural
+ar-2-allahumma-bika-asbahna: ar-SA-HamedNeural
+en-allahumma-bika-asbahna: en-US-AndrewNeural
+fr-allahumma-bika-asbahna: fr-FR-HenriNeural
