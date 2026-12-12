@@ -36,7 +36,8 @@ PRIVACY = "https://islamicazkar.net/privacy/"
 SUPPORT = "https://islamicazkar.net/support/"   # contact and help (App Review guideline 1.5)
 # Not offered in China mainland: apps with book content need a publishing licence there (guideline 2.1).
 EXCLUDED_TERRITORIES = {"CHN"}
-SHOTS = {"Mac": "APP_DESKTOP"} if MAC else {"TV": "APP_APPLE_TV"} if TV else {"iPhone-6.9": "APP_IPHONE_67", "iPhone-6.3": "APP_IPHONE_61", "iPad-13": "APP_IPAD_PRO_3GEN_129"}
+SHOTS = {"Mac": "APP_DESKTOP"} if MAC else {"TV": "APP_APPLE_TV"} if TV else {"iPhone-6.9": "APP_IPHONE_67", "iPhone-6.3": "APP_IPHONE_61", "iPad-13": "APP_IPAD_PRO_3GEN_129",
+                                                                              "Watch": "APP_WATCH_ULTRA"}
 LANG = {"en-US": "en", "ar-SA": "ar", "fr-FR": "fr"}
 NOTES = open(os.path.join(STORE, "review-notes.txt"), encoding="utf-8").read().strip()   # answers to App Review
 
@@ -365,9 +366,12 @@ def main(submit):
 
 
 def _whats_new():
-    """RELEASE_NOTES.md: an English, an Arabic and a French block, separated by blank lines."""
+    """RELEASE_NOTES.md (or the store's own WHATS_NEW.md, for a release of this platform only): an English,
+    an Arabic and a French block, separated by blank lines."""
+    own = os.path.join(STORE, "WHATS_NEW.md")
     try:
-        blocks = [b.strip() for b in open(os.path.join(ROOT, "RELEASE_NOTES.md"), encoding="utf-8").read().split("\n\n") if b.strip()]
+        blocks = [b.strip() for b in open(own if os.path.exists(own) else os.path.join(ROOT, "RELEASE_NOTES.md"),
+                                          encoding="utf-8").read().split("\n\n") if b.strip()]
     except OSError:
         return {}
     return dict(zip(("en", "ar", "fr"), blocks)) if len(blocks) == 3 else {}

@@ -27,4 +27,4 @@ The app works the same in every region. Users can choose the interface language 
 The app is not in a regulated industry. Its content is classical religious text: verses of the Quran and supplications from the hadith (the Prophet's sayings) as gathered in the widely distributed collection Hisn al-Muslim. These are centuries-old texts in the public domain. The app contains no third-party brands, media or licensed content.
 
 
-Changes for this review: the Support URL is now https://islamicazkar.net/support/ (contact email and help in English, Arabic and French), and the app is no longer offered on the App Store in China mainland.
+Changes for this review: this version adds an Apple Watch app. It runs on its own (no iPhone needed) and shows prayer times with complications for the watch face, the morning, evening and before-sleep azkar with a tap counter, and optional reminders after Fajr, Asr and Isha. To try it: open Azkar on the watch, choose "Use my location" or pick a city in Settings (scroll down), then scroll through the pages. Location is used only on the watch to calculate prayer times.

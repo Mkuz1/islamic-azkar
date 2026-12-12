@@ -20,7 +20,12 @@ PLATFORM = os.environ.get("PLATFORM", "").strip().lower()
 MAC, TV = PLATFORM == "mac", PLATFORM == "tv"
 BUNDLES = ({"com.koussa.IslamicAzkar": "Islamic Azkar Mac App Store"} if MAC else
            {"com.koussa.IslamicAzkar": "Islamic Azkar tvOS App Store"} if TV else
-           {"com.koussa.IslamicAzkar": "Islamic Azkar App Store", "com.koussa.IslamicAzkar.Widgets": "Islamic Azkar Widgets App Store"})
+           {"com.koussa.IslamicAzkar": "Islamic Azkar App Store", "com.koussa.IslamicAzkar.Widgets": "Islamic Azkar Widgets App Store",
+            "com.koussa.IslamicAzkar.watchkitapp": "Islamic Azkar Watch App Store",
+            "com.koussa.IslamicAzkar.watchkitapp.Complications": "Islamic Azkar Complications App Store"})
+# Registered here when missing (with App Groups), for the Apple Watch app inside the iPhone app.
+REGISTER = {} if (MAC or TV) else {"com.koussa.IslamicAzkar.watchkitapp": "Islamic Azkar Watch",
+                                   "com.koussa.IslamicAzkar.watchkitapp.Complications": "Islamic Azkar Watch Complications"}
 # (certificate type, file name): the Mac App Store also needs an installer certificate for the .pkg.
 CERTS = [("DISTRIBUTION", "dist"), ("MAC_INSTALLER_DISTRIBUTION", "inst")] if MAC else [("DISTRIBUTION", "dist")]
 PROFILE_TYPE = "MAC_APP_STORE" if MAC else "TVOS_APP_STORE" if TV else "IOS_APP_STORE"
@@ -121,11 +126,25 @@ def setup(work):
     for d in dirs:
         os.makedirs(d, exist_ok=True)
     stamp = time.strftime("%Y%m%d%H%M%S")
-    names, uuids, raws = {}, {}, {}
+    names, uuids, raws, missing = {}, {}, {}, []
     for ident, base in BUNDLES.items():
         st, b = call("GET", f"bundleIds?filter[identifier]={ident}&limit=20")
         need(st, b, f"Looking up {ident}")
         bid = next((d["id"] for d in b.get("data", []) if d["attributes"]["identifier"] == ident), None)
+        if not bid and ident in REGISTER:
+            st, b = call("POST", "bundleIds", {"data": {"type": "bundleIds", "attributes": {
+                "identifier": ident, "name": REGISTER[ident], "platform": "IOS"}}})
+            need(st, b, f"Registering {ident}")
+            bid = b["data"]["id"]
+            print("registered", ident)
+        if bid and ident in REGISTER:
+            st, b = call("GET", f"bundleIds/{bid}/bundleIdCapabilities?limit=50")
+            if "APP_GROUPS" not in [c["attributes"].get("capabilityType") for c in b.get("data", [])]:
+                st, b = call("POST", "bundleIdCapabilities", {"data": {"type": "bundleIdCapabilities",
+                             "attributes": {"capabilityType": "APP_GROUPS"},
+                             "relationships": {"bundleId": {"data": {"type": "bundleIds", "id": bid}}}}})
+                need(st, b, f"Turning on App Groups for {ident}")
+                print("App Groups turned on for", ident)
         if not bid:
             sys.exit(f"::error::{ident} is not registered under this team (developer.apple.com → Identifiers)")
         name = f"{base} {stamp}"
@@ -147,9 +166,15 @@ def setup(work):
         print(f"profile {name}: uuid {uuid}, app groups {groups}")
         if not groups and not (MAC or TV):
             print(f"::warning::{ident} has no App Groups in its profile: enable App Groups on it at developer.apple.com and add group.com.koussa.IslamicAzkar")
+            if ident in REGISTER:
+                missing.append(ident)
         names[ident] = name
     json.dump(state, open(f"{work}/state.json", "w"))
     json.dump(names, open(f"{work}/profiles.json", "w"))
+    if missing:   # Apple's API turns App Groups on but cannot pick the group: done once on the website
+        print("::error::Assign the app group to " + " and ".join(missing) + ": developer.apple.com → Certificates, Identifiers & "
+              "Profiles → Identifiers → each one → App Groups → Configure → tick group.com.koussa.IslamicAzkar → Save.")
+        sys.exit(1)
     if MAC:   # keep them (see the top of this file)
         data = {"certificates": [{"id": cid, "file": f, "p12": base64.b64encode(open(f"{work}/{f}.p12", "rb").read()).decode()}
                                  for cid, (_, f) in zip(state["certificates"], CERTS)],

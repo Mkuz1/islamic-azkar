@@ -40,7 +40,7 @@ jobs:
         run: |
           set -uo pipefail
           APP=$(ls -d build/sim/Build/Products/Debug-watchsimulator/*.app)
-          BUNDLE=com.koussa.IslamicAzkarWatch
+          BUNDLE=com.koussa.IslamicAzkar.watchkitapp
           # The newest watchOS runtime and its largest Apple Watch (Ultra if offered).
           read T R < <(xcrun simctl list runtimes -j | python3 -c '
           import json,sys

@@ -1,4 +1,4 @@
-# Apple Watch app (watch only, no iPhone needed): prayer times (Dubai · Dulook DXB by default, the
+# Apple Watch app (runs on its own, no iPhone needed; shipped inside the iPhone app by appstore.yml): prayer times (Dubai · Dulook DXB by default, the
 # same calculation as the other apps: ../ios/Shared), complications on the watch face, the morning,
 # evening and before-sleep azkar with a tap counter, and reminders tied to the prayer times.
 # Generate the Xcode project with `xcodegen` (done in CI, see .github/workflows/watch.yml); the
@@ -34,13 +34,16 @@ targets:
         CFBundleLocalizations: [ar, en, fr]
         ITSAppUsesNonExemptEncryption: false
         WKApplication: true
-        WKWatchOnly: true
+        # Part of the Islamic Azkar listing (shipped inside the iPhone app), but installs and runs
+        # on its own: no iPhone app needed.
+        WKCompanionAppBundleIdentifier: com.koussa.IslamicAzkar
+        WKRunsIndependentlyOfCompanionApp: true
         NSLocationWhenInUseUsageDescription: "Your approximate location is used only on your watch to calculate prayer times. يُستخدم موقعك التقريبي على الساعة فقط لحساب مواقيت الصلاة."
         UIAppFonts: [Amiri-Regular.ttf, Amiri-Bold.ttf, ArefRuqaa-Bold.ttf, AmiriQuran-Regular.ttf]
     settings:
       base:
         PRODUCT_NAME: Islamic Azkar
-        PRODUCT_BUNDLE_IDENTIFIER: com.koussa.IslamicAzkarWatch
+        PRODUCT_BUNDLE_IDENTIFIER: com.koussa.IslamicAzkar.watchkitapp
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         TARGETED_DEVICE_FAMILY: "4"
@@ -67,7 +70,7 @@ targets:
     settings:
       base:
         PRODUCT_NAME: IslamicAzkarWatchComplications
-        PRODUCT_BUNDLE_IDENTIFIER: com.koussa.IslamicAzkarWatch.Complications
+        PRODUCT_BUNDLE_IDENTIFIER: com.koussa.IslamicAzkar.watchkitapp.Complications
         TARGETED_DEVICE_FAMILY: "4"
         CODE_SIGN_ENTITLEMENTS: Complications/Complications.entitlements
         CODE_SIGN_STYLE: Manual
