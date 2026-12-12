@@ -10,6 +10,24 @@ struct WatchSettings: Codable, Equatable {
     var method = CalcMethod.dubai.rawValue
     var hanafi = false
     var lang = Lang.ar.rawValue
+    // For the azkar and tasbih complications: today's state (the day it was written for).
+    var day = ""
+    var done: [String] = []
+    var streaks: [String: Int] = [:]
+    var tasbihToday = 0
+    var tasbihPhrase = 0
+
+    init() {}
+
+    /// Older saves lack the newer fields: missing ones take their defaults.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        func v<T: Decodable>(_ k: CodingKeys, _ d: T) -> T { (try? c.decodeIfPresent(T.self, forKey: k)) ?? d }
+        nameAr = v(.nameAr, ""); name = v(.name, ""); lat = v(.lat, 0); lng = v(.lng, 0); tz = v(.tz, "")
+        hasPlace = v(.hasPlace, false); method = v(.method, CalcMethod.dubai.rawValue); hanafi = v(.hanafi, false)
+        lang = v(.lang, Lang.ar.rawValue); day = v(.day, ""); done = v(.done, []); streaks = v(.streaks, [:])
+        tasbihToday = v(.tasbihToday, 0); tasbihPhrase = v(.tasbihPhrase, 0)
+    }
 
     var place: Place? { hasPlace ? Place(nameAr: nameAr, name: name, lat: lat, lng: lng, tz: tz) : nil }
 

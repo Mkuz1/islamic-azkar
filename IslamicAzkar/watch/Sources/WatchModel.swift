@@ -25,7 +25,7 @@ final class WatchModel {
     var prayerAlerts: Bool { didSet { d.set(prayerAlerts, forKey: Keys.prayerAlerts); rescheduleSoon() } }
 
     // Tasbih: the dhikr (TasbihPhrases), the count of a round (0 = unlimited) and the current count.
-    var tasbihPhrase: Int { didSet { d.set(tasbihPhrase, forKey: Keys.tasbihPhrase) } }
+    var tasbihPhrase: Int { didSet { d.set(tasbihPhrase, forKey: Keys.tasbihPhrase); shareSoon() } }
     var tasbihTarget: Int { didSet { d.set(tasbihTarget, forKey: Keys.tasbihTarget); if oldValue != tasbihTarget { tasbihCount = 0 } } }
     var tasbihCount: Int { didSet { d.set(tasbihCount, forKey: Keys.tasbihCount) } }
 
@@ -120,6 +120,7 @@ final class WatchModel {
     func completed(_ r: Reading) {
         AzkarHistory.markReading(r.key)
         historyVersion += 1
+        share()
         WKInterfaceDevice.current().play(.success)
         // Today's reminder for this reading is no longer needed.
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Reminders.id(r, day: .now)])
@@ -139,6 +140,7 @@ final class WatchModel {
         tasbihCount += 1
         TasbihHistory.add()
         historyVersion += 1
+        shareSoon()
         let round = tasbihTarget > 0 && tasbihCount % tasbihTarget == 0
         WKInterfaceDevice.current().play(round ? .success : .click)
     }
@@ -175,16 +177,56 @@ final class WatchModel {
         syncCode = AzkarSync.code
         lastSync = AzkarSync.lastSync
         historyVersion += 1
+        share()
         rescheduleSoon()   // today's reminders skip the azkar already read on another device
     }
 
     // MARK: Changes
 
     private func changed() {
-        WatchSettings(nameAr: place?.nameAr ?? "", name: place?.name ?? "", lat: place?.lat ?? 0, lng: place?.lng ?? 0,
-                      tz: place?.tz ?? "", hasPlace: place != nil, method: method, hanafi: hanafi, lang: lang.rawValue).save()
-        WidgetCenter.shared.reloadAllTimelines()
+        share()
         rescheduleSoon()
+    }
+
+    /// What the complications show, through the keychain (WatchSettings): the settings, and today's
+    /// azkar and tasbih.
+    func share(reload: Bool = true) {
+        var w = WatchSettings()
+        if let place { w.nameAr = place.nameAr; w.name = place.name; w.lat = place.lat; w.lng = place.lng; w.tz = place.tz; w.hasPlace = true }
+        w.method = method; w.hanafi = hanafi; w.lang = lang.rawValue
+        w.day = AzkarHistory.dayKey(.now)
+        w.done = AzkarHistory.day(.now).readings
+        w.streaks = Dictionary(uniqueKeysWithValues: [Reading.morning, .evening, .chapter(28)].map { ($0.key, AzkarHistory.streak($0.key)) })
+        w.tasbihToday = TasbihHistory.today
+        w.tasbihPhrase = tasbihPhrase
+        guard w != WatchSettings.load() else { return }
+        w.save()
+        if reload { WidgetCenter.shared.reloadAllTimelines() }
+    }
+
+    /// While counting, the tasbih complication is updated once the counting pauses.
+    @ObservationIgnored private var sharePending: Task<Void, Never>?
+    private func shareSoon() {
+        sharePending?.cancel()
+        sharePending = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(3))
+            guard let self, !Task.isCancelled else { return }
+            share()
+        }
+    }
+
+    /// A complication was tapped: islamicazkar://watch/now|azkar|tasbih.
+    func handle(_ url: URL) {
+        guard url.scheme == "islamicazkar", url.host == "watch" else { return }
+        path = []
+        switch url.lastPathComponent {
+        case "tasbih": page = 3
+        case "azkar":
+            let now = Date.now, t = times(now)
+            let r: Reading = t.map { now < $0[Prayers.fajr] || now >= $0[Prayers.isha] ? .chapter(28) : now < $0[3] ? .morning : .evening } ?? .morning
+            if doneToday(r) { page = 2 } else { open(r) }
+        default: page = 0
+        }
     }
 
     @ObservationIgnored private var pending: Task<Void, Never>?

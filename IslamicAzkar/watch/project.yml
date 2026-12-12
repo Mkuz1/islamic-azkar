@@ -35,6 +35,9 @@ targets:
         CFBundleLocalizations: [ar, en, fr]
         ITSAppUsesNonExemptEncryption: false
         WKApplication: true
+        CFBundleURLTypes:
+          - CFBundleURLName: com.koussa.IslamicAzkar.watch
+            CFBundleURLSchemes: [islamicazkar]
         # Part of the Islamic Azkar listing (shipped inside the iPhone app), but installs and runs
         # on its own: no iPhone app needed.
         WKCompanionAppBundleIdentifier: com.koussa.IslamicAzkar

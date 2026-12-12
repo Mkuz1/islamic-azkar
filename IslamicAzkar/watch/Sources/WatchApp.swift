@@ -17,6 +17,7 @@ struct IslamicAzkarWatchApp: App {
                 .environment(\.layoutDirection, model.lang.isRTL ? .rightToLeft : .leftToRight)
                 .environment(\.locale, model.lang.locale)
                 .tint(Brand.mushafGold)
+                .onOpenURL { model.handle($0) }
                 .task {
                     delegate.model = model
                     WatchSync.shared.start()
@@ -25,7 +26,7 @@ struct IslamicAzkarWatchApp: App {
                     WatchDelegate.scheduleRefresh()
                 }
         }
-        .onChange(of: phase) { _, p in if p == .active { model.syncNow(); Task { await Reminders.schedule(model) } } }
+        .onChange(of: phase) { _, p in if p == .active { model.share(); model.syncNow(); Task { await Reminders.schedule(model) } } }
         .backgroundTask(.appRefresh(WatchDelegate.refreshID)) {
             await Reminders.schedule(model)
             await WatchDelegate.scheduleRefresh()
@@ -62,8 +63,16 @@ struct WatchRootView: View {
     @Environment(WatchModel.self) private var model
 
     var body: some View {
+        if let ci = UserDefaults.standard.string(forKey: "ciScreen"), ci.hasPrefix("faces"), let n = Int(ci.dropFirst(5)) {
+            FaceGallery(screen: n, lang: model.lang)
+        } else {
+            pages
+        }
+    }
+
+    private var pages: some View {
         @Bindable var m = model
-        NavigationStack(path: $m.path) {
+        return NavigationStack(path: $m.path) {
             TabView(selection: $m.page) {
                 NowPage().tag(0)
                 TimesPage().tag(1)

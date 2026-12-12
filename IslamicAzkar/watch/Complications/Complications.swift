@@ -1,100 +1,89 @@
 import SwiftUI
 import WidgetKit
 
-/// Watch face complications: the next prayer and its time (Dubai · Dulook DXB by default), with the
-/// place and method chosen in the app (shared through the keychain: WatchSettings).
+/// Watch-face complications: the next prayer, today's prayer times, the azkar of the moment, the tasbih
+/// and the Hijri date. They read what the app shares through the keychain (WatchSettings) and draw it
+/// with the views in Common/Faces.swift; a tap opens the matching page of the app.
 @main
-struct IslamicAzkarComplications: Widget {
+struct IslamicAzkarComplications: WidgetBundle {
+    var body: some Widget {
+        Face(kind: .nextPrayer, families: [.accessoryCircular, .accessoryCorner, .accessoryRectangular, .accessoryInline])
+        Face(kind: .prayerTimes, families: [.accessoryRectangular])
+        Face(kind: .azkar, families: [.accessoryCircular, .accessoryCorner, .accessoryRectangular, .accessoryInline])
+        Face(kind: .tasbih, families: [.accessoryCircular, .accessoryCorner, .accessoryRectangular, .accessoryInline])
+        Face(kind: .hijri, families: [.accessoryCircular, .accessoryCorner, .accessoryRectangular, .accessoryInline])
+    }
+}
+
+struct Face: Widget {
+    let kind: FaceKind
+    let families: [WidgetFamily]
+
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "NextPrayer", provider: PrayerProvider()) { entry in
-            NextPrayerView(entry: entry).containerBackground(.clear, for: .widget)
+        StaticConfiguration(kind: kind.rawValue, provider: FaceProvider()) { entry in
+            FaceEntryView(kind: kind, entry: entry)
         }
-        .configurationDisplayName("Islamic Azkar")
-        .description("The next prayer and its time.")
-        .supportedFamilies([.accessoryCircular, .accessoryCorner, .accessoryRectangular, .accessoryInline])
+        .configurationDisplayName(name)
+        .description(name)
+        .supportedFamilies(families)
+    }
+
+    /// In the language chosen in the app (the face editor lists them by these names).
+    private var name: String {
+        let t = FaceTexts.of(Lang(rawValue: (WatchSettings.load() ?? WatchSettings()).lang) ?? .ar)
+        switch kind {
+        case .nextPrayer: return t.nextPrayer
+        case .prayerTimes: return t.prayerTimes
+        case .azkar: return t.azkar
+        case .tasbih: return t.tasbih
+        case .hijri: return t.hijri
+        }
     }
 }
 
-struct PrayerEntry: TimelineEntry {
+struct FaceEntry: TimelineEntry {
     let date: Date
-    /// Nil until a place is chosen in the app.
-    let next: (index: Int, time: Date, previous: Date)?
-    let lang: Lang
-    let names: [String]
-    let place: Place?
-
-    func clock(_ d: Date) -> String { place.map { Prayers.clock(d, $0, lang) } ?? "" }
+    let settings: WatchSettings
 }
 
-struct PrayerProvider: TimelineProvider {
-    func entry(at date: Date) -> PrayerEntry {
-        let w = WatchSettings.load() ?? WatchSettings()
-        let lang = Lang(rawValue: w.lang) ?? .ar, names = More.of(lang).prayers
-        guard let place = w.place else { return PrayerEntry(date: date, next: nil, lang: lang, names: names, place: nil) }
-        let hanafi = w.hanafi, m = CalcMethod(rawValue: w.method) ?? .dubai
-        let today = Prayers.times(place, day: date, method: m, hanafi: hanafi)
-        let yesterday = Prayers.times(place, day: date.addingTimeInterval(-86_400), method: m, hanafi: hanafi)
-        let tomorrow = Prayers.times(place, day: date.addingTimeInterval(86_400), method: m, hanafi: hanafi)
-        let all = (yesterday.enumerated().map { ($0.offset, $0.element) } + today.enumerated().map { ($0.offset, $0.element) }
-                   + tomorrow.enumerated().map { ($0.offset, $0.element) }).filter { $0.0 != Prayers.sunrise }
-        let nextIdx = all.firstIndex { $0.1 > date } ?? (all.count - 1)
-        let prev = nextIdx > 0 ? all[nextIdx - 1].1 : date
-        return PrayerEntry(date: date, next: (all[nextIdx].0, all[nextIdx].1, prev), lang: lang, names: names, place: place)
-    }
-
-    func placeholder(in context: Context) -> PrayerEntry { entry(at: .now) }
-
-    func getSnapshot(in context: Context, completion: @escaping (PrayerEntry) -> Void) { completion(entry(at: .now)) }
-
-    /// An entry now and at each prayer for the next day, then a refresh.
-    func getTimeline(in context: Context, completion: @escaping (Timeline<PrayerEntry>) -> Void) {
-        var entries = [entry(at: .now)]
-        var date = Date.now
-        for _ in 0..<6 {
-            guard let next = entries.last?.next?.time, next > date else { break }
-            date = next.addingTimeInterval(1)
-            entries.append(entry(at: date))
-        }
-        completion(Timeline(entries: entries, policy: .after(date)))
-    }
-}
-
-struct NextPrayerView: View {
+struct FaceEntryView: View {
     @Environment(\.widgetFamily) private var family
-    let entry: PrayerEntry
+    let kind: FaceKind
+    let entry: FaceEntry
 
     var body: some View {
-        if let n = entry.next {
-            let name = entry.names[n.index], time = entry.clock(n.time)
-            switch family {
-            case .accessoryInline:
-                Text("\(name) \(time)")
-            case .accessoryCorner:
-                Text(time).font(.system(.body, design: .rounded).monospacedDigit())
-                    .widgetLabel { ProgressView(timerInterval: n.previous...n.time, countsDown: true) { Text(name) } }
-            case .accessoryRectangular:
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(name).font(.headline).widgetAccentable()
-                    Text(time).font(.system(.title3, design: .rounded).monospacedDigit().weight(.semibold))
-                    Text(timerInterval: entry.date...max(entry.date, n.time), countsDown: true).font(.caption).foregroundStyle(.secondary)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            default:   // circular: a ring that fills until the prayer, with its name and time
-                ProgressView(timerInterval: n.previous...n.time, countsDown: false) {
-                    Text(name)
-                } currentValueLabel: {
-                    VStack(spacing: 0) {
-                        Text(short(name)).font(.system(size: 10, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.6)
-                        Text(time).font(.system(size: 11, weight: .bold, design: .rounded).monospacedDigit()).minimumScaleFactor(0.6)
-                    }
-                }
-                .progressViewStyle(.circular)
-                .widgetAccentable()
-            }
-        } else {
-            Image(systemName: "location.slash").widgetAccentable()
-        }
+        FaceView(kind: kind, family: family, data: FaceData(entry.settings, at: entry.date))
+            .widgetURL(kind.url)
+            .containerBackground(.clear, for: .widget)
+    }
+}
+
+struct FaceProvider: TimelineProvider {
+    private var settings: WatchSettings { WatchSettings.load() ?? WatchSettings() }
+
+    func placeholder(in context: Context) -> FaceEntry { FaceEntry(date: .now, settings: settings) }
+
+    func getSnapshot(in context: Context, completion: @escaping (FaceEntry) -> Void) {
+        completion(FaceEntry(date: .now, settings: settings))
     }
 
-    private func short(_ name: String) -> String { name.count > 7 ? String(name.prefix(6)) : name }
+    /// An entry now, at each prayer time of the next day (the next prayer and the azkar of the moment
+    /// change then) and at midnight (the Hijri date, today's azkar and tasbih start again).
+    func getTimeline(in context: Context, completion: @escaping (Timeline<FaceEntry>) -> Void) {
+        let w = settings, now = Date.now
+        var dates: [Date] = [now]
+        if let place = w.place {
+            let m = CalcMethod(rawValue: w.method) ?? .dubai
+            for day in [now, now.addingTimeInterval(86_400)] {
+                dates += Prayers.times(place, day: day, method: m, hanafi: w.hanafi).map { $0.addingTimeInterval(1) }
+            }
+        }
+        if let midnight = Calendar.current.nextDate(after: now, matching: DateComponents(hour: 0, minute: 0, second: 5),
+                                                     matchingPolicy: .nextTime) {
+            dates.append(midnight)
+        }
+        let end = now.addingTimeInterval(86_400)
+        let entries = Set(dates.filter { $0 >= now && $0 <= end }).sorted().map { FaceEntry(date: $0, settings: w) }
+        completion(Timeline(entries: entries, policy: .after(entries.last?.date ?? end)))
+    }
 }
