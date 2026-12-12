@@ -95,6 +95,9 @@ for z in items:
         seg = {"quran": verses, "text": text.strip()}
         if partial:
             seg["partial"] = partial
+            # Where the quoted words start in the first verse and end in the last (word positions).
+            seg["from_word"], seg["to_word"] = first[2], last[2]
+            seg["words"] = span
         segs.append(seg)
         report.append((z["id"], f"{first[0]}:{first[1]}-{last[0]}:{last[1]}", "PARTIAL " + "+".join(partial) if partial else "full"))
     plan[z["id"]] = segs

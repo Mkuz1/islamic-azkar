@@ -557,15 +557,19 @@
   function notFound() { return shell("home", `<div class="empty">404 · <a href="#/">${s().home}</a></div>`); }
 
   // ───────────── Listening (text-to-speech) ─────────────
-  // The reader's azkar read aloud by the browser's voices: the Arabic text in Arabic, otherwise the
-  // meaning in the chosen language (the Arabic, with an Arabic voice, when it has none). Each dhikr is
-  // read once; "Listen to all" goes on by itself, the reader following the one being read.
+  // The reader's azkar read aloud: the Arabic text in Arabic, otherwise the meaning in the chosen language
+  // (the Arabic when it has none). Plays the recorded audio (Quran verses recited by Salah Bukhatir);
+  // when it can't be loaded, the browser's own voices read instead. Each dhikr is read once; "Listen to
+  // all" goes on by itself, the reader following the one being read.
   const VOICE = { ar: "ar-SA", en: "en-US", fr: "fr-FR" };
   const SALUTE = { ar: " صلى الله عليه وسلم ", en: ", peace be upon him, ", fr: ", paix et salut sur lui, " };
   const synth = () => window.speechSynthesis;
   const canSpeak = () => !!synth() && typeof window.SpeechSynthesisUtterance === "function";
+  const AUDIO_BASE = "https://islamicazkar.net/audio/v1/";
+  const audio = typeof Audio === "function" ? new Audio() : null;
+  if (audio) { audio.preload = "auto"; audio.addEventListener("ended", () => finished(L.gen)); }
   function listenButton() {
-    if (!canSpeak()) return "";
+    if (!canSpeak() && !audio) return "";
     const t = s();
     return `<span class="listen-wrap"><button class="icon-btn press listen-btn ${L.active ? "on" : ""}" id="listen-btn" aria-label="${t.listen}" title="${t.listen}" aria-haspopup="menu" aria-expanded="false">${svg("play", true)}</button>
       <div class="listen-menu glass" id="listen-menu" role="menu" hidden>
@@ -620,21 +624,31 @@
   function listenStart(all) {
     closeListenMenu();
     const cards = cardsInOrder();
-    if (!cards.length || !canSpeak()) return;
+    if (!cards.length || (!canSpeak() && !audio)) return;
     const go = () => {
       Object.assign(L, { active: true, paused: false, all, i: cardInView(), ids: cards.map(c => +c.dataset.id), key: document.getElementById("cards").dataset.key, lang });
       renderPlayer();
       speakCurrent();
     };
     // Safari only lets a page speak straight from the tap, so don't wait when the voices are there.
-    if ((synth().getVoices() || []).length) go(); else voicesReady().then(go);
+    if (audio || (synth().getVoices() || []).length) go(); else voicesReady().then(go);
   }
   function speakCurrent() {
     const gen = ++L.gen, z = index.items.get(L.ids[L.i])?.z;
-    synth().cancel();
+    if (canSpeak()) synth().cancel();
     markReading();
     if (!z) return listenStop();
-    const sp = spoken(z, L.lang), voice = voiceFor(sp.lang);
+    const sp = spoken(z, L.lang);
+    if (!audio) return speakWithVoice(gen, sp);
+    audio.onerror = () => { if (gen === L.gen) speakWithVoice(gen, sp); };
+    audio.src = AUDIO_BASE + sp.lang + "/" + z.id + ".m4a";
+    audio.play().catch(e => { if (gen === L.gen && e && e.name !== "AbortError") speakWithVoice(gen, sp); });
+  }
+  /** The browser's own voice, when the recording can't be played. */
+  function speakWithVoice(gen, sp) {
+    if (audio) { audio.onerror = null; audio.removeAttribute("src"); audio.load(); }
+    if (!canSpeak()) { listenStop(); toast(s().noVoice); return; }
+    const voice = voiceFor(sp.lang);
     if (!voice) { listenStop(); toast(s().noVoice); return; }
     const parts = pieces(sp.text);
     const say = k => {
@@ -650,17 +664,28 @@
   }
   function finished(gen) {
     if (gen !== L.gen || !L.active || L.paused) return;
-    if (L.all && L.i + 1 < L.ids.length) { L.i++; renderPlayer(); speakCurrent(); } else listenStop();
+    const next = () => { if (gen !== L.gen || !L.active || L.paused) return; if (L.all && L.i + 1 < L.ids.length) { L.i++; renderPlayer(); speakCurrent(); } else listenStop(); };
+    audio && audio.getAttribute("src") ? setTimeout(next, 600) : next();
   }
   function listenJump(i) {
     if (!L.active || i < 0 || i >= L.ids.length) return;
     L.i = i; L.paused = false; renderPlayer(); speakCurrent();
   }
-  function listenPause() { if (!L.active) return; L.paused = true; L.gen++; synth().cancel(); renderPlayer(); }
-  function listenResume() { if (!L.active) return; L.paused = false; renderPlayer(); speakCurrent(); }
+  function listenPause() {
+    if (!L.active) return;
+    L.paused = true;
+    if (audio && audio.getAttribute("src")) audio.pause(); else { L.gen++; if (canSpeak()) synth().cancel(); }
+    renderPlayer();
+  }
+  function listenResume() {
+    if (!L.active) return;
+    L.paused = false; renderPlayer();
+    if (audio && audio.getAttribute("src") && !audio.ended) audio.play().catch(() => speakCurrent()); else speakCurrent();
+  }
   function listenStop() {
     L.gen++; L.active = false; L.paused = false;
     if (canSpeak()) synth().cancel();
+    if (audio) { audio.onerror = null; audio.pause(); audio.removeAttribute("src"); audio.load(); }
     document.querySelectorAll(".zikr.reading").forEach(c => c.classList.remove("reading"));
     document.getElementById("listen-btn")?.classList.remove("on");
     renderPlayer();

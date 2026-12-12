@@ -22,7 +22,7 @@ const RELEASES = "https://api.github.com/repos/Mkuz1/islamic-azkar-releases/rele
 const WINDOWS_LATEST = "https://islamicazkar.net/windows.json";
 const SETUP_URL = "https://islamicazkar.net/download/windows";
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; " +
-  "connect-src 'self' https://islamicazkar.net; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+  "connect-src 'self' https://islamicazkar.net; media-src 'self' https://islamicazkar.net; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".ttf": "font/ttf", ".woff2": "font/woff2" };
 const ICON = path.join(WEB, "img", "icon.png");

@@ -2,6 +2,8 @@ package com.koussa.islamicazkar.ui
 
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.MediaPlayer
 import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
@@ -69,7 +71,34 @@ import com.koussa.islamicazkar.ui.glass.Glass
 import com.koussa.islamicazkar.ui.glass.Hairline
 import com.koussa.islamicazkar.ui.glass.glass
 import com.koussa.islamicazkar.ui.glass.pressable
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
 import java.util.Locale
+import java.util.concurrent.Executors
+
+/** The app's recorded azkar audio: one file per dhikr and language on islamicazkar.net, downloaded the
+ *  first time it is played and kept for offline use. Call off the main thread. */
+object RecordedAudio {
+    private const val BASE = "https://islamicazkar.net/audio/v1/"
+
+    fun file(ctx: Context, id: Int, lang: Lang): File? {
+        val code = lang.code
+        val local = File(ctx.cacheDir, "listen-v1/$code/$id.m4a")
+        if (local.isFile && local.length() > 0) return local
+        return runCatching {
+            val c = URL("$BASE$code/$id.m4a").openConnection() as HttpURLConnection
+            c.connectTimeout = 8000; c.readTimeout = 15000
+            try {
+                if (c.responseCode != 200) return null
+                local.parentFile?.mkdirs()
+                val tmp = File(local.path + ".part")
+                c.inputStream.use { i -> tmp.outputStream().use { o -> i.copyTo(o) } }
+                if (tmp.renameTo(local)) local else null
+            } finally { c.disconnect() }
+        }.getOrNull()
+    }
+}
 
 /** What the open reader offers to the player: its azkar, its language, and the dhikr in view. */
 class ListenSource(val items: List<Zikr>, val lang: Lang, val title: String, val focused: () -> Int)
@@ -78,8 +107,9 @@ class ListenSource(val items: List<Zikr>, val lang: Lang, val title: String, val
 data class Spoken(val text: String, val locale: Locale)
 
 /**
- * Reads the reader's azkar aloud with the system text-to-speech engine: the Arabic text in
- * Arabic, otherwise the meaning in the app's language (the Arabic when there is none).
+ * Reads the reader's azkar aloud: the Arabic text in Arabic, otherwise the meaning in the app's
+ * language (the Arabic when there is none). Plays the app's recorded audio (Quran verses recited by
+ * Salah Bukhatir), downloaded once and kept; when it can't be had, the system text-to-speech reads.
  * Each dhikr is read once; "listen to all" goes on to the next one by itself.
  */
 @Stable
@@ -99,15 +129,19 @@ class ListenPlayer {
     /** The reader that is being read aloud. */
     var playing: ListenSource? = null; private set
 
+    private var app: Context? = null
     private var tts: TextToSpeech? = null
     private var ready = false
-    private var pendingStart = false
+    private var pendingSpeak: (() -> Unit)? = null
+    private var media: MediaPlayer? = null
     private var gen = 0
     private val main = Handler(Looper.getMainLooper())
+    private val io = Executors.newSingleThreadExecutor()
 
     fun play(ctx: Context, from: Int, all: Boolean) {
         val src = source ?: return
         if (src.items.isEmpty()) return
+        app = ctx.applicationContext
         menuOpen = false
         playing = src
         this.all = all
@@ -115,40 +149,21 @@ class ListenPlayer {
         index = from.coerceIn(0, total - 1)
         paused = false
         active = true
-        val engine = tts
-        if (engine == null) {
-            pendingStart = true
-            tts = TextToSpeech(ctx.applicationContext) { status ->
-                main.post {
-                    if (status == TextToSpeech.SUCCESS) {
-                        ready = true
-                        tts?.setOnUtteranceProgressListener(progress)
-                        if (pendingStart && active) speakCurrent()
-                    } else {
-                        tts?.shutdown(); tts = null; ready = false
-                        stop(); noVoice = true
-                    }
-                    pendingStart = false
-                }
-            }
-        } else if (ready) {
-            speakCurrent()
-        } else {
-            pendingStart = true
-        }
+        startCurrent()
     }
 
     fun pause() {
         if (!active) return
         paused = true
-        gen++
-        tts?.stop()
+        val m = media
+        if (m != null) { runCatching { m.pause() } } else { gen++; tts?.stop() }
     }
 
     fun resume() {
         if (!active) return
         paused = false
-        if (ready) speakCurrent() else pendingStart = true
+        val m = media
+        if (m != null) runCatching { m.start() }.onFailure { startCurrent() } else startCurrent()
     }
 
     fun next() = jump(index + 1)
@@ -158,7 +173,7 @@ class ListenPlayer {
         if (!active || i !in 0 until total) return
         index = i
         paused = false
-        if (ready) speakCurrent()
+        startCurrent()
     }
 
     fun stop() {
@@ -166,8 +181,9 @@ class ListenPlayer {
         active = false
         paused = false
         playing = null
-        pendingStart = false
+        pendingSpeak = null
         tts?.stop()
+        releaseMedia()
     }
 
     /** Stops if [src] (a reader that is closing) is the one being read. */
@@ -188,18 +204,76 @@ class ListenPlayer {
         this.index = index; this.total = total; this.all = all; this.paused = paused; active = true
     }
 
-    private fun speakCurrent() {
+    private fun releaseMedia() {
+        media?.let { m -> runCatching { m.stop() }; m.release() }
+        media = null
+    }
+
+    /** The recording of the current dhikr when it can be had, otherwise the system voice. */
+    private fun startCurrent() {
         val src = playing ?: return stop()
         val z = src.items.getOrNull(index) ?: return stop()
-        val engine = tts ?: return
-        val spoken = spokenText(z, src.lang)
-        val r = engine.setLanguage(spoken.locale)
-        if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
-            stop(); noVoice = true
-            return
-        }
+        val ctx = app ?: return
         gen++
-        engine.speak(spoken.text, TextToSpeech.QUEUE_FLUSH, null, "zikr-$gen")
+        val g = gen
+        tts?.stop()
+        releaseMedia()
+        val lang = spokenLang(z, src.lang)
+        val nextZ = if (all) src.items.getOrNull(index + 1) else null
+        io.execute {
+            val f = RecordedAudio.file(ctx, z.id, lang)
+            main.post {
+                if (g != gen || !active) return@post
+                if (f == null || !playFile(f, g)) speakWithVoice(g)
+            }
+            nextZ?.let { RecordedAudio.file(ctx, it.id, spokenLang(it, src.lang)) }
+        }
+    }
+
+    private fun playFile(f: File, g: Int): Boolean = runCatching {
+        val m = MediaPlayer()
+        m.setAudioAttributes(
+            AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
+        )
+        m.setDataSource(f.path)
+        m.setOnCompletionListener { main.postDelayed({ finished("zikr-$g") }, 600) }
+        m.prepare()
+        media = m
+        if (!paused) m.start()
+        true
+    }.getOrElse { releaseMedia(); false }
+
+    private fun speakWithVoice(g: Int) {
+        val ctx = app ?: return
+        val speak = speak@{
+            if (g != gen || !active) return@speak
+            val z = playing?.items?.getOrNull(index) ?: return@speak stop()
+            val engine = tts ?: return@speak
+            val spoken = spokenText(z, playing!!.lang)
+            val r = engine.setLanguage(spoken.locale)
+            if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
+                stop(); noVoice = true
+                return@speak
+            }
+            if (!paused) engine.speak(spoken.text, TextToSpeech.QUEUE_FLUSH, null, "zikr-$g")
+        }
+        if (tts == null) {
+            pendingSpeak = speak
+            tts = TextToSpeech(ctx) { status ->
+                main.post {
+                    if (status == TextToSpeech.SUCCESS) {
+                        ready = true
+                        tts?.setOnUtteranceProgressListener(progress)
+                        pendingSpeak?.invoke()
+                    } else {
+                        tts?.shutdown(); tts = null; ready = false
+                        stop(); noVoice = true
+                    }
+                    pendingSpeak = null
+                }
+            }
+        } else if (ready) speak() else pendingSpeak = speak
     }
 
     private val progress = object : UtteranceProgressListener() {
@@ -212,7 +286,8 @@ class ListenPlayer {
 
     private fun finished(id: String?) {
         if (id != "zikr-$gen" || !active || paused) return
-        if (all && index + 1 < total) { index++; speakCurrent() } else stop()
+        releaseMedia()
+        if (all && index + 1 < total) { index++; startCurrent() } else stop()
     }
 
     companion object {
@@ -223,6 +298,10 @@ class ListenPlayer {
             Lang.EN -> Locale.US
             Lang.FR -> Locale.FRANCE
         }
+
+        /** The language a dhikr is read in: the app's, or Arabic when it has no meaning in it. */
+        fun spokenLang(z: Zikr, lang: Lang): Lang =
+            if (lang == Lang.AR || clean(z.meaning(lang), lang).isEmpty()) Lang.AR else lang
 
         /** The Arabic in Arabic; otherwise the meaning, or the Arabic when it has none in that language. */
         fun spokenText(z: Zikr, lang: Lang): Spoken {

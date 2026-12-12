@@ -2,12 +2,13 @@ import AVFoundation
 import Foundation
 import Observation
 
-/// Reads the azkar aloud with the device's voices, in the app's language: the Arabic text in Arabic,
-/// the English or French meaning in English or French (the Arabic text when a dhikr has no meaning in
-/// that language). One dhikr, or all of them one after another from a given one. Shared by the iPhone,
-/// iPad, Mac, Apple TV and Apple Watch apps.
+/// Reads the azkar aloud in the app's language: the Arabic text in Arabic, the English or French meaning
+/// in English or French (the Arabic text when a dhikr has no meaning in that language). One dhikr, or all
+/// of them one after another from a given one. Plays the app's recorded audio (Quran verses recited by
+/// Salah Bukhatir), downloaded once and kept; without a connection, or on the Apple Watch, the device's
+/// own voice reads instead. Shared by the iPhone, iPad, Mac, Apple TV and Apple Watch apps.
 @Observable
-final class AzkarSpeaker: NSObject, AVSpeechSynthesizerDelegate {
+final class AzkarSpeaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate {
     static let shared = AzkarSpeaker()
 
     /// What is being read: the list, the one being read now, and whether it goes on to the next.
@@ -24,6 +25,7 @@ final class AzkarSpeaker: NSObject, AVSpeechSynthesizerDelegate {
     @ObservationIgnored private let synth = AVSpeechSynthesizer()
     @ObservationIgnored private var lang: Lang = .ar
     @ObservationIgnored private var spoken = 0   // utterances started, to ignore stale callbacks
+    @ObservationIgnored private var player: AVAudioPlayer?
 
     override init() {
         super.init()
@@ -36,8 +38,7 @@ final class AzkarSpeaker: NSObject, AVSpeechSynthesizerDelegate {
     func play(_ items: [Zikr], from: Int, all: Bool, lang: Lang, source: String) {
         guard items.indices.contains(from) else { return }
         self.items = items; self.index = from; self.all = all; self.lang = lang; self.source = source
-        missingVoice = voice(for: lang) == nil && voice(for: .ar) == nil
-        guard !missingVoice else { stop(); missingVoice = true; return }
+        missingVoice = false
         isActive = true; isPaused = false
         activateAudio()
         speakCurrent()
@@ -50,19 +51,20 @@ final class AzkarSpeaker: NSObject, AVSpeechSynthesizerDelegate {
 
     func pause() {
         guard isActive, !isPaused else { return }
-        synth.pauseSpeaking(at: .word)
+        if let player { player.pause() } else { synth.pauseSpeaking(at: .word) }
         isPaused = true
     }
 
     func resume() {
         guard isActive, isPaused else { return }
-        if synth.isPaused { synth.continueSpeaking() } else { speakCurrent() }
+        if let player { player.play() } else if synth.isPaused { synth.continueSpeaking() } else { speakCurrent() }
         isPaused = false
     }
 
     func stop() {
         spoken += 1
         synth.stopSpeaking(at: .immediate)
+        player?.stop(); player = nil
         isActive = false; isPaused = false
         items = []; index = 0; source = ""
     }
@@ -89,12 +91,54 @@ final class AzkarSpeaker: NSObject, AVSpeechSynthesizerDelegate {
         guard let z = items[safe: index] else { return stop() }
         spoken += 1
         synth.stopSpeaking(at: .immediate)
+        player?.stop(); player = nil
+        #if os(watchOS)
+        speakWithVoice(z)
+        #else
+        let token = spoken
+        let (_, l) = Self.text(z, lang)
+        Task { @MainActor in
+            let file = await RecordedAudio.file(id: z.id, lang: l)
+            guard token == spoken, isActive else { return }
+            if let file, let p = try? AVAudioPlayer(contentsOf: file) {
+                p.delegate = self
+                player = p
+                if !isPaused { p.play() }
+            } else {
+                speakWithVoice(z)
+            }
+            // Have the next one ready.
+            if all, let n = items[safe: index + 1] {
+                let (_, nl) = Self.text(n, lang)
+                _ = await RecordedAudio.file(id: n.id, lang: nl)
+            }
+        }
+        #endif
+    }
+
+    /// The device's own voice, when the recording can't be had.
+    private func speakWithVoice(_ z: Zikr) {
         let (text, l) = Self.text(z, lang)
+        guard let v = voice(for: l) ?? voice(for: .ar) else { stop(); missingVoice = true; return }
         let u = AVSpeechUtterance(string: text)
-        u.voice = voice(for: l) ?? voice(for: .ar)
+        u.voice = v
         u.rate = l == .ar ? 0.42 : 0.47
         u.postUtteranceDelay = 0.6
         synth.speak(u)
+    }
+
+    private func finished() {
+        let token = spoken
+        DispatchQueue.main.asyncAfter(deadline: .now() + (player == nil ? 0 : 0.6)) { [self] in
+            guard token == spoken, isActive, !isPaused else { return }
+            player = nil
+            if all, index + 1 < items.count {
+                index += 1
+                speakCurrent()
+            } else {
+                stop()
+            }
+        }
     }
 
     private func voice(for l: Lang) -> AVSpeechSynthesisVoice? {
@@ -114,16 +158,31 @@ final class AzkarSpeaker: NSObject, AVSpeechSynthesizerDelegate {
     // MARK: AVSpeechSynthesizerDelegate
 
     func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-        let token = spoken
-        DispatchQueue.main.async { [self] in
-            guard token == spoken, isActive, !isPaused else { return }
-            if all, index + 1 < items.count {
-                index += 1
-                speakCurrent()
-            } else {
-                stop()
-            }
-        }
+        DispatchQueue.main.async { [self] in finished() }
+    }
+
+    func audioPlayerDidFinishPlaying(_ p: AVAudioPlayer, successfully flag: Bool) {
+        DispatchQueue.main.async { [self] in if p === player { finished() } }
+    }
+}
+
+/// The app's recorded azkar audio: one file per dhikr and language on islamicazkar.net, downloaded the
+/// first time it is played and kept for offline use.
+enum RecordedAudio {
+    static let base = URL(string: "https://islamicazkar.net/audio/v1/")!
+
+    static func file(id: Int, lang: Lang) async -> URL? {
+        let name = "\(lang.rawValue)/\(id).m4a"
+        guard let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else { return nil }
+        let local = caches.appendingPathComponent("listen-v1/\(name)")
+        if FileManager.default.fileExists(atPath: local.path) { return local }
+        var req = URLRequest(url: base.appendingPathComponent(name))
+        req.timeoutInterval = 8
+        guard let (tmp, resp) = try? await URLSession.shared.download(for: req),
+              (resp as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+        try? FileManager.default.createDirectory(at: local.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? FileManager.default.removeItem(at: local)
+        return (try? FileManager.default.moveItem(at: tmp, to: local)) != nil ? local : nil
     }
 }
 
