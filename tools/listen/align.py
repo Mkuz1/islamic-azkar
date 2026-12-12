@@ -49,17 +49,28 @@ for key, segs in plan.items():
             m = {}
             for blk in difflib.SequenceMatcher(None, ref, heard, autojunk=False).get_matching_blocks():
                 for k in range(blk.size): m[blk.a + k] = blk.b + k
+            # The cut goes in the pause between the word before the quote and the quote (or after it).
             if side == "start":
-                k = next((i for i in range(target, len(ref)) if i in m), None)
-                if k is None: print(ck, "NOT FOUND"); continue
-                t = ws[m[k]].start
-                cut = quietest(audio, t - 0.45, t + 0.05)
+                k = target if target in m else None
+                before = next((i for i in range(target - 1, -1, -1) if i in m), None)
+                after = next((i for i in range(target, len(ref)) if i in m), None)
+                if k is not None:
+                    t = ws[m[k]].start; cut = quietest(audio, t - 0.45, t + 0.05)
+                elif before is not None and after is not None:
+                    cut = quietest(audio, ws[m[before]].end - 0.05, ws[m[after]].start); k = after
+                elif after is not None and target == 0:
+                    cut = 0.0; k = after
+                else: print(ck, "NOT FOUND"); continue
             else:
-                k = next((i for i in range(target, -1, -1) if i in m), None)
-                if k is None: print(ck, "NOT FOUND"); continue
-                t = ws[m[k]].end
-                cut = quietest(audio, t - 0.05, t + 0.45)
-            exact = k == target
+                k = target if target in m else None
+                after = next((i for i in range(target + 1, len(ref)) if i in m), None)
+                before = next((i for i in range(target, -1, -1) if i in m), None)
+                if k is not None:
+                    t = ws[m[k]].end; cut = quietest(audio, t - 0.05, t + 0.45)
+                elif before is not None and after is not None:
+                    cut = quietest(audio, ws[m[before]].end, ws[m[after]].start + 0.05); k = before
+                else: print(ck, "NOT FOUND"); continue
+            exact = target in m
             cuts[ck] = {"t": round(cut, 2), "exact": exact, "word": ref[target], "heard": " ".join(heard)}
             print(ck, round(cut, 2), "exact" if exact else f"near ({ref[k]})", flush=True)
 json.dump(cuts, open(out, "w"), ensure_ascii=False, indent=1)
