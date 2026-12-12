@@ -90,6 +90,7 @@ jobs:
           set -o pipefail
           brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
           xcodegen generate
+          python3 $GITHUB_WORKSPACE/tools/asc_certs.py snapshot "$RUNNER_TEMP/certs.json"
           xcodebuild build -project IslamicAzkarWatch.xcodeproj -scheme IslamicAzkarWatch -configuration Debug \
             -destination 'generic/platform=watchOS' -derivedDataPath build/ids -allowProvisioningUpdates \
             -authenticationKeyPath "$HOME/.appstoreconnect/private_keys/AuthKey_$KEY_ID.p8" \
@@ -97,6 +98,8 @@ jobs:
             DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Development" CODE_SIGNING_ALLOWED=YES \
             | xcbeautify --renderer github-actions || echo "::warning::automatic signing of the watch app failed (see above)"
           rm -rf build/ids IslamicAzkarWatch.xcodeproj
+          # The development certificate Xcode made for this is useless once this machine is gone.
+          python3 $GITHUB_WORKSPACE/tools/asc_certs.py revoke-new "$RUNNER_TEMP/certs.json"
       - name: Signing (certificate and App Store profiles made with the API key)
         run: |
           python3 $GITHUB_WORKSPACE/tools/appstore_signing.py setup "$RUNNER_TEMP/sign"
