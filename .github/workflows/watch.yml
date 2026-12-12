@@ -55,7 +55,7 @@ jobs:
           xcrun simctl install "$D" "$APP"
           mkdir -p shots
           for l in en ar fr; do
-            for s in now times azkar reader listen done tasbih settings faces1 faces2 faces3 faces4; do
+            for s in now times azkar reader listen done tasbih settings faces1 faces2 faces3 faces5 faces4; do
               xcrun simctl terminate "$D" $BUNDLE >/dev/null 2>&1 || true
               xcrun simctl launch "$D" $BUNDLE -ciScreen $s -ciLang $l >/dev/null || echo "::warning::launch $l $s failed"
               sleep 7

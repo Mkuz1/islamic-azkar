@@ -1,3 +1,4 @@
+import CoreText
 import SwiftUI
 import WidgetKit
 
@@ -27,7 +28,8 @@ struct FaceGallery: View {
             switch screen {
             case 1: modular(d)
             case 2: times(d)
-            case 3: corners(d)
+            case 3: corners(d, swapped: false)
+            case 5: corners(d, swapped: true)
             default: stack(d)
             }
         }
@@ -61,25 +63,57 @@ struct FaceGallery: View {
         .padding(.top, 26)
     }
 
-    // Corners around a dial (as on Infograph or California): the label curves along the edge on the
-    // watch; here it is drawn straight next to the icon.
-    private func corners(_ d: FaceData) -> some View {
-        ZStack {
-            Circle().stroke(.white.opacity(0.25), lineWidth: 1).frame(width: 120, height: 120)
-            ForEach(0..<12, id: \.self) { i in
-                Capsule().fill(.white.opacity(0.7)).frame(width: 2, height: i % 3 == 0 ? 10 : 5)
-                    .offset(y: -55).rotationEffect(.degrees(Double(i) * 30))
+    // Corners around a dial (as on Infograph, California or Wayfinder). On the watch the system bends each
+    // corner's label along the curved edge of the screen; here the same curve is drawn so the result can be
+    // judged. Screens 3 and 5 swap the complications around so each one is seen at the top and the bottom,
+    // on the left and on the right.
+    private func corners(_ d: FaceData, swapped: Bool) -> some View {
+        let next = "\(d.next.map { d.prayer($0.index) } ?? "") \(d.next.map { d.clock($0.time) } ?? "")"
+        let items: [(FaceKind, String)] = [
+            (.nextPrayer, next), (.hijri, "\(Hijri.month(d.lang, d.hijri.month)) \(d.lang.num(d.hijri.year))"),
+            (.azkar, d.readingTitle), (.tasbih, "\(d.texts.tasbih) \(d.lang.num(d.tasbihToday))"),
+        ]
+        // Top-left, top-right, bottom-left, bottom-right.
+        let order = swapped ? [3, 2, 1, 0] : [0, 1, 2, 3]
+        let spots: [Alignment] = [.topLeading, .topTrailing, .bottomLeading, .bottomTrailing]
+        return GeometryReader { g in
+            let w = g.size.width, h = g.size.height, r = min(w, h) * 0.5
+            ZStack {
+                dial
+                ForEach(0..<4, id: \.self) { i in
+                    let (kind, _) = items[order[i]]
+                    FaceView(kind: kind, family: .accessoryCorner, data: d).foregroundStyle(.white)
+                        .frame(width: 30, height: 30)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: spots[i])
+                }
+                Canvas { ctx, size in
+                    let c = CGPoint(x: size.width / 2, y: size.height / 2)
+                    // Each label runs along the edge from its corner toward the top or bottom of the screen.
+                    let angles: [Double] = [-119, -61, 119, 61]
+                    for i in 0..<4 {
+                        let top = i < 2
+                        CurvedText.draw(items[order[i]].1, in: &ctx, center: c, radius: top ? r : r + 9,
+                                        angle: angles[i], top: top, size: 11.5)
+                    }
+                }
             }
-            Capsule().fill(.white).frame(width: 3, height: 38).offset(y: -19).rotationEffect(.degrees(300))
-            Capsule().fill(.white).frame(width: 2, height: 52).offset(y: -26).rotationEffect(.degrees(54))
-            Circle().fill(Color(red: 0.851, green: 0.714, blue: 0.424)).frame(width: 6, height: 6)
-            corner(.nextPrayer, d, label: "\(d.next.map { d.prayer($0.index) } ?? "") \(d.next.map { d.clock($0.time) } ?? "")", at: .topLeading)
-            corner(.azkar, d, label: d.readingTitle, at: .bottomLeading)
-            corner(.tasbih, d, label: "\(d.texts.tasbih) \(d.lang.num(d.tasbihToday))", at: .bottomTrailing)
-            corner(.hijri, d, label: Hijri.month(d.lang, d.hijri.month), at: .topTrailing)
+            .frame(width: w, height: h)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(.top, 22).padding(8)
+        .padding(.top, 20).padding(.horizontal, 4).padding(.bottom, 4)
+        .environment(\.layoutDirection, .leftToRight)
+    }
+
+    private var dial: some View {
+        ZStack {
+            Circle().stroke(.white.opacity(0.25), lineWidth: 1).frame(width: 104, height: 104)
+            ForEach(0..<12, id: \.self) { i in
+                Capsule().fill(.white.opacity(0.7)).frame(width: 2, height: i % 3 == 0 ? 9 : 4)
+                    .offset(y: -47).rotationEffect(.degrees(Double(i) * 30))
+            }
+            Capsule().fill(.white).frame(width: 3, height: 32).offset(y: -16).rotationEffect(.degrees(300))
+            Capsule().fill(.white).frame(width: 2, height: 44).offset(y: -22).rotationEffect(.degrees(54))
+            Circle().fill(Color(red: 0.851, green: 0.714, blue: 0.424)).frame(width: 6, height: 6)
+        }
     }
 
     // The Smart Stack: rectangular complications one under the other.
@@ -102,15 +136,39 @@ struct FaceGallery: View {
         c().padding(8).frame(width: 190, height: 70)
             .background(.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 16))
     }
+}
 
-    private func corner(_ kind: FaceKind, _ d: FaceData, label: String, at a: Alignment) -> some View {
-        let top = a == .topLeading || a == .topTrailing, lead = a == .topLeading || a == .bottomLeading
-        return VStack(alignment: lead ? .leading : .trailing, spacing: 2) {
-            if !top { Text(label).font(.system(size: 11, weight: .semibold)).foregroundStyle(.white).lineLimit(1) }
-            FaceView(kind: kind, family: .accessoryCorner, data: d).foregroundStyle(.white).frame(width: 30, height: 30)
-            if top { Text(label).font(.system(size: 11, weight: .semibold)).foregroundStyle(.white).lineLimit(1) }
+/// Draws text along a circle the way watchOS bends a corner label: upright and read left to right, with
+/// the tops of the letters toward the edge at the top of the screen and toward the centre at the bottom.
+/// Uses Core Text glyph runs so Arabic keeps its joined letter forms.
+enum CurvedText {
+    static func draw(_ text: String, in ctx: inout GraphicsContext, center c: CGPoint, radius r: CGFloat,
+                     angle: Double, top: Bool, size: CGFloat) {
+        guard let font = CTFontCreateUIFontForLanguage(.emphasizedSystem, size, nil) else { return }
+        let attr = NSAttributedString(string: text, attributes: [NSAttributedString.Key(kCTFontAttributeName as String): font])
+        let line = CTLineCreateWithAttributedString(attr)
+        let width = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+        let mid = CGFloat(angle) * .pi / 180
+        for run in CTLineGetGlyphRuns(line) as! [CTRun] {
+            let n = CTRunGetGlyphCount(run)
+            let attrs = CTRunGetAttributes(run) as NSDictionary
+            let runFont = attrs[kCTFontAttributeName as String] as! CTFont
+            var glyphs = [CGGlyph](repeating: 0, count: n), pos = [CGPoint](repeating: .zero, count: n)
+            var adv = [CGSize](repeating: .zero, count: n)
+            CTRunGetGlyphs(run, CFRange(), &glyphs)
+            CTRunGetPositions(run, CFRange(), &pos)
+            CTRunGetAdvances(run, CFRange(), &adv)
+            for i in 0..<n {
+                guard let gp = CTFontCreatePathForGlyph(runFont, glyphs[i], nil) else { continue }
+                let s = pos[i].x + adv[i].width / 2 - width / 2
+                let a = top ? mid + s / r : mid - s / r
+                let p = CGPoint(x: c.x + r * cos(a), y: c.y + r * sin(a))
+                let t = CGAffineTransform(translationX: -adv[i].width / 2, y: -pos[i].y)
+                    .concatenating(CGAffineTransform(scaleX: 1, y: -1))
+                    .concatenating(CGAffineTransform(rotationAngle: top ? a + .pi / 2 : a - .pi / 2))
+                    .concatenating(CGAffineTransform(translationX: p.x, y: p.y))
+                ctx.fill(Path(gp).applying(t), with: .color(.white))
+            }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: a)
-        .environment(\.layoutDirection, .leftToRight)
     }
 }

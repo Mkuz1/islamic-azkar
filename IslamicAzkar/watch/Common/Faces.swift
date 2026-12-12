@@ -163,6 +163,7 @@ private struct NextPrayerFace: View {
                     }
                 }
                 .progressViewStyle(.circular).tint(green)
+                .widgetLabel { Text(name) }
             }
         } else {
             NoPlace(family: family, d: d)
@@ -251,6 +252,7 @@ private struct AzkarFace: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                 }
             }
+            .widgetLabel { Text("\(d.readingTitle) · \(status)") }
         }
     }
 }
@@ -308,6 +310,7 @@ private struct TasbihFace: View {
                 Beads().foregroundStyle(gold).padding(3).widgetAccentable()
                 Text(n).font(.system(size: 13, weight: .bold, design: .rounded).monospacedDigit()).minimumScaleFactor(0.5).padding(11)
             }
+            .widgetLabel { Text("\(d.texts.tasbih) · \(d.texts.today)") }
         }
     }
 }
@@ -325,7 +328,7 @@ private struct HijriFace: View {
             Text(Hijri.format(d.lang, h))
         case .accessoryCorner:
             Text(d.lang.num(h.day)).font(.system(size: 20, weight: .semibold, design: .rounded)).widgetAccentable()
-                .widgetLabel { Text(month) }
+                .widgetLabel { Text("\(month) \(d.lang.num(h.year))") }
         case .accessoryRectangular:
             HStack(spacing: 8) {
                 VStack(spacing: -2) {
@@ -349,6 +352,7 @@ private struct HijriFace: View {
                     Text(month).font(.system(size: 9, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.5).padding(.horizontal, 6)
                 }
             }
+            .widgetLabel { Text(Hijri.format(d.lang, h)) }
         }
     }
 }
