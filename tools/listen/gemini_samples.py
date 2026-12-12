@@ -66,9 +66,17 @@ for voice in VOICES:
         else:
             continue
         part = d["candidates"][0]["content"]["parts"][0]["inlineData"]
-        pcm = base64.b64decode(part["data"])
-        rate = int(part.get("mimeType", "rate=24000").split("rate=")[-1].split(";")[0] or 24000)
-        with wave.open(f"{out}/gemini-{voice}-{name}.wav", "wb") as w:
-            w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate); w.writeframes(pcm)
-        print(voice, name, f"{len(pcm) / 2 / rate:.1f}s", flush=True)
+        raw, mime = base64.b64decode(part["data"]), part.get("mimeType", "")
+        path = f"{out}/gemini-{voice}-{name}.wav"
+        if raw[:4] == b"RIFF" or "wav" in mime:     # a whole WAV file
+            open(path, "wb").write(raw)
+            with wave.open(path) as w: secs = w.getnframes() / w.getframerate()
+        else:                                        # raw 16-bit PCM, e.g. audio/L16;codec=pcm;rate=24000
+            rate = 24000
+            for p in mime.split(";"):
+                if p.strip().startswith("rate="): rate = int(p.split("=")[1])
+            with wave.open(path, "wb") as w:
+                w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate); w.writeframes(raw)
+            secs = len(raw) / 2 / rate
+        print(voice, name, f"{secs:.1f}s", flush=True)
         time.sleep(7)   # stay under the per-minute limit
