@@ -143,7 +143,12 @@ jobs:
           xcodebuild archive -project IslamicAzkarWatch.xcodeproj -scheme IslamicAzkarWatch -configuration Release \
             -destination 'generic/platform=watchOS' -archivePath build/Watch.xcarchive \
             MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD" \
-            OTHER_CODE_SIGN_FLAGS="--keychain $RUNNER_TEMP/sign/signing.keychain-db" | xcbeautify --renderer github-actions
+            OTHER_CODE_SIGN_FLAGS="--keychain $RUNNER_TEMP/sign/signing.keychain-db" > watch-archive.log 2>&1; rc=$?
+          xcbeautify --renderer github-actions < watch-archive.log || true
+          echo "watch archive exit code $rc"; grep -E "error|ERROR|FAILED" watch-archive.log | tail -20 || true
+          [ $rc -eq 0 ] || exit 1
+          set -x
+          find build/Watch.xcarchive -maxdepth 5 | head -40
           W=$(ls -d build/Watch.xcarchive/Products/Applications/*.app)
           P=$(ls -d ../ios/build/IslamicAzkar.xcarchive/Products/Applications/*.app)
           mkdir -p "$P/Watch" && cp -R "$W" "$P/Watch/"
