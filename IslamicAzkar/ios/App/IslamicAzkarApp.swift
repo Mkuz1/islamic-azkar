@@ -359,6 +359,7 @@ struct IslamicAzkarApp: App {
                 #endif
                 #if os(iOS)
                 delegate.model = model
+                WatchLink.shared.start()
                 #endif
                 Reminders.reschedule(model)
                 Task { await AzkarSync.syncNow() }

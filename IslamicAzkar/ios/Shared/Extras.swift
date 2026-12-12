@@ -390,18 +390,63 @@ enum TasbihHistory {
         Int((date.timeIntervalSince1970 + Double(TimeZone.current.secondsFromGMT(for: date))) / 86_400)
     }
 
+    /// "2026-12-12" for a day number (the day as the person lived it, as everywhere in sync).
+    private static func dayString(_ n: Int) -> String {
+        let f = DateFormatter()
+        f.calendar = Calendar(identifier: .gregorian); f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = TimeZone(identifier: "UTC"); f.dateFormat = "yyyy-MM-dd"
+        return f.string(from: Date(timeIntervalSince1970: Double(n) * 86_400))
+    }
+
     static func add(_ n: Int = 1) {
         let d = SharedStore.defaults, k = "tasbih_day_\(day())"
         d.set(d.integer(forKey: k) + n, forKey: k)
+        AzkarSync.syncSoon()   // to the other devices, once the counting pauses
+    }
+
+    /// Today's count on all the person's devices.
+    static var today: Int { count(day()) }
+
+    /// A day's count: this device's plus the other devices' (when sync is on).
+    private static func count(_ n: Int) -> Int {
+        SharedStore.defaults.integer(forKey: "tasbih_day_\(n)") + remote().values.reduce(0) { $0 + ($1[dayString(n)] ?? 0) }
     }
 
     /// The last seven days, oldest first, ending today: (weekday index Sunday = 0, count).
     static func lastWeek(_ now: Date = .now) -> [(weekday: Int, count: Int)] {
-        let d = SharedStore.defaults, t = day(now)
+        let t = day(now)
         return (0..<7).reversed().map { back in
             let date = now.addingTimeInterval(-Double(back) * 86_400)
-            return (Hijri.weekdayIndex(date), d.integer(forKey: "tasbih_day_\(t - back)"))
+            return (Hijri.weekdayIndex(date), count(t - back))
         }
+    }
+
+    // MARK: Sync (AzkarSync): each device sends its own daily counts and keeps the others'.
+
+    /// This device's counts of the last 400 days, by "yyyy-MM-dd".
+    static func ownByDay() -> [String: Int] {
+        let d = SharedStore.defaults, t = day()
+        var out: [String: Int] = [:]
+        for n in (t - 399)...t {
+            let c = d.integer(forKey: "tasbih_day_\(n)")
+            if c > 0 { out[dayString(n)] = c }
+        }
+        return out
+    }
+
+    private static let remoteKey = "tasbih_remote"
+
+    static func remote() -> [String: [String: Int]] {
+        guard let data = SharedStore.defaults.data(forKey: remoteKey),
+              let r = try? JSONDecoder().decode([String: [String: Int]].self, from: data) else { return [:] }
+        return r
+    }
+
+    /// The other devices' counts, as the server has them (it only ever keeps the larger).
+    static func setRemote(_ all: [String: [String: Int]], device: String) {
+        var r = all
+        r[device] = nil
+        if let data = try? JSONEncoder().encode(r) { SharedStore.defaults.set(data, forKey: remoteKey) }
     }
 }
 

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Syncs the azkar record (AzkarHistory) between a person's devices — iPhone, iPad, Mac, Android and
+/// Syncs the azkar record (AzkarHistory) and the tasbih counts (TasbihHistory) between a person's devices — iPhone, iPad, Mac, Android and
 /// the website — through islamicazkar.net. No account: the devices share a private 12-character sync
 /// code; the server keeps only the record (days → completed readings) under a hash of it.
 /// Once a device has a code, syncing is automatic: when a reading is completed, when the app comes
@@ -11,6 +11,7 @@ enum AzkarSync {
     private static let base = URL(string: "https://islamicazkar.net/")!
     private static let codeKey = "sync_code"
     private static let lastKey = "sync_last"
+    private static let deviceKey = "sync_device"
     private static var d: UserDefaults { SharedStore.defaults }
 
     /// The sync code (12 characters, no separators), or nil when sync is off on this device.
@@ -34,13 +35,39 @@ enum AzkarSync {
 
     enum Failure: Error { case unknownCode, network }
 
+    /// A random name for this device's tasbih counts (no information about the device).
+    static var device: String {
+        if let id = d.string(forKey: deviceKey) { return id }
+        let id = UUID().uuidString
+        d.set(id, forKey: deviceKey)
+        return id
+    }
+
+    /// What this device sends: its azkar record and its tasbih counts.
+    private static func record() -> [String: Any] {
+        ["days": AzkarHistory.readingsByDay(), "tasbih": [device: TasbihHistory.ownByDay()]]
+    }
+
+    private static var pending: DispatchWorkItem?
+
+    /// Syncs a few seconds after the last call (the tasbih calls it on every count).
+    static func syncSoon() {
+        guard code != nil else { return }
+        DispatchQueue.main.async {
+            pending?.cancel()
+            let work = DispatchWorkItem { Task { await syncNow() } }
+            pending = work
+            DispatchQueue.main.asyncAfter(deadline: .now() + 8, execute: work)
+        }
+    }
+
     /// Turns sync on with a new code, uploading this device's record.
     @discardableResult
     static func start() async throws -> String {
-        let result = try await post("sync/new", ["days": AzkarHistory.readingsByDay()])
+        let result = try await post("sync/new", record())
         guard let code = result.code else { throw Failure.network }
         d.set(code, forKey: codeKey)
-        apply(result.days)
+        apply(result)
         return code
     }
 
@@ -48,17 +75,18 @@ enum AzkarSync {
     static func link(_ typed: String) async throws {
         let c = normalize(typed)
         guard c.count == 12 else { throw Failure.unknownCode }
-        let result = try await post("sync", ["code": c, "days": AzkarHistory.readingsByDay()])
+        var body = record(); body["code"] = c
+        let result = try await post("sync", body)
         d.set(c, forKey: codeKey)
-        apply(result.days)
+        apply(result)
     }
 
     /// Sends this device's record and takes in the other devices'. Quietly does nothing offline.
     static func syncNow() async {
         guard let c = code else { return }
         do {
-            let result = try await post("sync", ["code": c, "days": AzkarHistory.readingsByDay()])
-            apply(result.days)
+            var body = record(); body["code"] = c
+            apply(try await post("sync", body))
         } catch Failure.unknownCode {
             stop()   // the code no longer exists on the server
         } catch {}
@@ -71,13 +99,14 @@ enum AzkarSync {
         NotificationCenter.default.post(name: changed, object: nil)
     }
 
-    private static func apply(_ days: [String: [String]]) {
-        AzkarHistory.merge(days)
+    private static func apply(_ result: Result) {
+        AzkarHistory.merge(result.days)
+        if let t = result.tasbih { TasbihHistory.setRemote(t, device: device) }
         d.set(Date(), forKey: lastKey)
         DispatchQueue.main.async { NotificationCenter.default.post(name: changed, object: nil) }
     }
 
-    private struct Result: Decodable { let code: String?; let days: [String: [String]] }
+    private struct Result: Decodable { let code: String?; let days: [String: [String]]; let tasbih: [String: [String: Int]]? }
 
     private static func post(_ path: String, _ body: [String: Any]) async throws -> Result {
         var req = URLRequest(url: base.appendingPathComponent(path), timeoutInterval: 15)

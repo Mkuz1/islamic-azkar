@@ -24,7 +24,18 @@ final class WatchModel {
     var sleepAfter: Int { didSet { d.set(sleepAfter, forKey: Keys.sleepAfter); rescheduleSoon() } }
     var prayerAlerts: Bool { didSet { d.set(prayerAlerts, forKey: Keys.prayerAlerts); rescheduleSoon() } }
 
-    /// The page shown (Now, Today, Azkar, Settings) and the reading opened, if any.
+    // Tasbih: the dhikr (TasbihPhrases), the count of a round (0 = unlimited) and the current count.
+    var tasbihPhrase: Int { didSet { d.set(tasbihPhrase, forKey: Keys.tasbihPhrase) } }
+    var tasbihTarget: Int { didSet { d.set(tasbihTarget, forKey: Keys.tasbihTarget); if oldValue != tasbihTarget { tasbihCount = 0 } } }
+    var tasbihCount: Int { didSet { d.set(tasbihCount, forKey: Keys.tasbihCount) } }
+
+    // Sync with the person's other devices (AzkarSync, the same as in the other apps).
+    var syncCode: String? = AzkarSync.code
+    var lastSync: Date? = AzkarSync.lastSync
+    var linking = false
+    var linkFailed = false
+
+    /// The page shown (Now, Today, Azkar, Tasbih, Settings) and the reading opened, if any.
     var page = 0
     var path: [Reading] = []
     /// Bumped when a reading is completed, so the lists refresh.
@@ -35,6 +46,7 @@ final class WatchModel {
     var s: L10n { L10n.of(lang) }
     var m: More { More.of(lang) }
     var t: WatchTexts { WatchTexts.of(lang) }
+    var tt: TasbihTexts { TasbihTexts.of(lang) }
     var calcMethod: CalcMethod { CalcMethod(rawValue: method) ?? .dubai }
 
     enum Keys {
@@ -42,6 +54,9 @@ final class WatchModel {
         static let eveningOn = "watch_evening_on", eveningAfter = "watch_evening_after"
         static let sleepOn = "watch_sleep_on", sleepAfter = "watch_sleep_after"
         static let prayerAlerts = "watch_prayer_alerts"
+        static let tasbihPhrase = "watch_tasbih_phrase", tasbihTarget = "watch_tasbih_target", tasbihCount = "watch_tasbih_count"
+        /// A code the person stopped syncing on the watch: not linked again from the iPhone.
+        static let syncDeclined = "watch_sync_declined"
     }
 
     @ObservationIgnored private lazy var locator = Locator { [weak self] result in self?.located(result) }
@@ -58,7 +73,13 @@ final class WatchModel {
         eveningOn = bool(Keys.eveningOn, true); eveningAfter = int(Keys.eveningAfter, 20)
         sleepOn = bool(Keys.sleepOn, false); sleepAfter = int(Keys.sleepAfter, 60)
         prayerAlerts = bool(Keys.prayerAlerts, false)
+        tasbihPhrase = min(max(int(Keys.tasbihPhrase, 0), 0), TasbihPhrases.ar.count - 1)
+        tasbihTarget = int(Keys.tasbihTarget, 33)
+        tasbihCount = int(Keys.tasbihCount, 0)
         applyCI()
+        NotificationCenter.default.addObserver(forName: AzkarSync.changed, object: nil, queue: .main) { [weak self] _ in
+            self?.syncChanged()
+        }
     }
 
     // MARK: Prayer times
@@ -110,6 +131,52 @@ final class WatchModel {
 
     func open(_ r: Reading) { page = 2; path = [r] }
 
+    // MARK: Tasbih
+
+    /// One more: a light tap each time, a stronger one at the end of each round.
+    func count() {
+        tasbihCount += 1
+        TasbihHistory.add()
+        historyVersion += 1
+        let round = tasbihTarget > 0 && tasbihCount % tasbihTarget == 0
+        WKInterfaceDevice.current().play(round ? .success : .click)
+    }
+
+    func choose(_ phrase: Int) {
+        if phrase != tasbihPhrase { tasbihCount = 0 }
+        tasbihPhrase = phrase
+    }
+
+    var tasbihToday: Int { _ = historyVersion; return TasbihHistory.today }
+
+    // MARK: Sync
+
+    func link(_ typed: String) {
+        linking = true; linkFailed = false
+        Task { @MainActor in
+            do {
+                try await AzkarSync.link(typed)
+                d.removeObject(forKey: Keys.syncDeclined)
+            } catch { linkFailed = true }
+            linking = false
+            syncChanged()
+        }
+    }
+
+    func syncNow() { Task { @MainActor in await AzkarSync.syncNow(); syncChanged() } }
+
+    func stopSync() {
+        if let c = AzkarSync.code { d.set(c, forKey: Keys.syncDeclined) }
+        AzkarSync.stop()
+    }
+
+    private func syncChanged() {
+        syncCode = AzkarSync.code
+        lastSync = AzkarSync.lastSync
+        historyVersion += 1
+        rescheduleSoon()   // today's reminders skip the azkar already read on another device
+    }
+
     // MARK: Changes
 
     private func changed() {
@@ -127,7 +194,7 @@ final class WatchModel {
         }
     }
 
-    /// CI screenshots: `-ciScreen now|times|azkar|reader|done|settings -ciLang ar|en|fr`.
+    /// CI screenshots: `-ciScreen now|times|azkar|reader|done|tasbih|settings -ciLang ar|en|fr`.
     private func applyCI() {
         let args = UserDefaults.standard
         guard let screen = args.string(forKey: "ciScreen") else { return }
@@ -140,7 +207,8 @@ final class WatchModel {
             page = 2
             for i in 0..<6 { AzkarHistory.markReading("morning", at: Date(timeIntervalSinceNow: Double(-i) * 86_400)) }
         case "reader", "done": page = 2; path = [.morning]
-        case "settings": page = 3
+        case "tasbih": page = 3; tasbihCount = 21; tasbihPhrase = 0
+        case "settings": page = 4
         default: page = 0
         }
     }

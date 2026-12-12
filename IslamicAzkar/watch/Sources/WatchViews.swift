@@ -193,6 +193,7 @@ struct ReaderView: View {
 
 struct SettingsPage: View {
     @Environment(WatchModel.self) private var model
+    @State private var typed = ""
 
     var body: some View {
         @Bindable var m = model
@@ -222,8 +223,37 @@ struct SettingsPage: View {
                     VStack(alignment: .leading) { Text(t.prayerAlerts); Text(t.prayerAlertsNote).font(.caption2).foregroundStyle(.secondary) }
                 }
             }
+            syncSection
         }
         .containerBackground(Brand.mushafNight.gradient, for: .tabView)
+    }
+
+    /// Linked: the code, the last sync and "Sync now". Not linked: how to link, and the code field.
+    @ViewBuilder
+    private var syncSection: some View {
+        let tt = model.tt, lang = model.lang
+        Section(tt.sync) {
+            if let code = model.syncCode {
+                Label(tt.syncOn, systemImage: "checkmark.icloud.fill").foregroundStyle(Brand.emeraldBright)
+                Text(AzkarSync.display(code)).font(.system(.footnote, design: .monospaced))
+                if let last = model.lastSync {
+                    Text("\(tt.lastSync): \(last.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(lang.locale)))")
+                        .font(.caption2).foregroundStyle(.secondary)
+                }
+                Button { model.syncNow() } label: { Label(tt.syncNow, systemImage: "arrow.triangle.2.circlepath") }
+                Button(role: .destructive) { model.stopSync() } label: { Text(tt.stopSync).font(.footnote) }
+            } else {
+                Text(tt.syncIntro).font(.caption2).foregroundStyle(.secondary)
+                TextField(tt.enterCode, text: $typed)
+                    .textInputAutocapitalization(.characters).autocorrectionDisabled()
+                Button {
+                    model.link(typed)
+                } label: { Label(model.linking ? tt.linking : tt.link, systemImage: "link") }
+                .disabled(model.linking || AzkarSync.normalize(typed).count != 12)
+                if model.linkFailed { Text(tt.linkFailed).font(.caption2).foregroundStyle(.orange) }
+                Text(tt.fromPhone).font(.caption2).foregroundStyle(.secondary)
+            }
+        }
     }
 
     @ViewBuilder

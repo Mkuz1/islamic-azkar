@@ -19,11 +19,13 @@ struct IslamicAzkarWatchApp: App {
                 .tint(Brand.mushafGold)
                 .task {
                     delegate.model = model
+                    WatchSync.shared.start()
+                    model.syncNow()
                     await Reminders.schedule(model)
                     WatchDelegate.scheduleRefresh()
                 }
         }
-        .onChange(of: phase) { _, p in if p == .active { Task { await Reminders.schedule(model) } } }
+        .onChange(of: phase) { _, p in if p == .active { model.syncNow(); Task { await Reminders.schedule(model) } } }
         .backgroundTask(.appRefresh(WatchDelegate.refreshID)) {
             await Reminders.schedule(model)
             await WatchDelegate.scheduleRefresh()
@@ -55,7 +57,7 @@ final class WatchDelegate: NSObject, WKApplicationDelegate, UNUserNotificationCe
     }
 }
 
-/// Four pages, scrolled with the Digital Crown: Now, Today's times, the azkar and Settings.
+/// Five pages, scrolled with the Digital Crown: Now, Today's times, the azkar, the tasbih and Settings.
 struct WatchRootView: View {
     @Environment(WatchModel.self) private var model
 
@@ -66,7 +68,8 @@ struct WatchRootView: View {
                 NowPage().tag(0)
                 TimesPage().tag(1)
                 AzkarPage().tag(2)
-                SettingsPage().tag(3)
+                TasbihPage().tag(3)
+                SettingsPage().tag(4)
             }
             .tabViewStyle(.verticalPage)
             .navigationDestination(for: Reading.self) { ReaderView(reading: $0) }
