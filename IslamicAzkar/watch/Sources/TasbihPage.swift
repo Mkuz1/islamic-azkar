@@ -22,15 +22,15 @@ struct TasbihPage: View {
                     .rotationEffect(.degrees(-90))
                     .animation(.snappy, value: progress)
                 VStack(spacing: 0) {
-                    Text(lang.num(inRound)).font(.system(size: 40, weight: .bold, design: .rounded).monospacedDigit())
+                    Text(lang.num(inRound)).font(.system(size: 38, weight: .bold, design: .rounded).monospacedDigit())
                         .contentTransition(.numericText())
-                    Text(target > 0 ? "\(tt.rounds(count / target + 1)) · \(lang.num(target))" : tt.unlimited)
-                        .font(.caption2).foregroundStyle(.secondary)
+                    Text(target > 0 ? "/ \(lang.num(target))" : "∞").font(.caption2).foregroundStyle(.secondary)
                 }
             }
-            .padding(.horizontal, 22)
+            .padding(.horizontal, 30)
+            Text(target > 0 ? tt.rounds(count / target + 1) : tt.unlimited).font(.caption2).foregroundStyle(Brand.mushafGold)
             Text("\(tt.todayAll): \(lang.num(model.tasbihToday))").font(.system(size: 11)).foregroundStyle(.secondary)
-                .lineLimit(1).minimumScaleFactor(0.7)
+                .lineLimit(1).minimumScaleFactor(0.6)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .contentShape(Rectangle())
@@ -39,10 +39,10 @@ struct TasbihPage: View {
         .accessibilityLabel("\(TasbihPhrases.ar[model.tasbihPhrase]), \(inRound)")
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                Button { choosing = true } label: { Image(systemName: "list.bullet") }.accessibilityLabel(tt.choose)
+                Button { choosing = true } label: { Image(systemName: "list.bullet").foregroundStyle(Brand.mushafNight) }.accessibilityLabel(tt.choose)
             }
             ToolbarItem(placement: .topBarTrailing) {
-                Button { model.tasbihCount = 0 } label: { Image(systemName: "arrow.counterclockwise") }.accessibilityLabel(tt.reset)
+                Button { model.tasbihCount = 0 } label: { Image(systemName: "arrow.counterclockwise").foregroundStyle(Brand.mushafNight) }.accessibilityLabel(tt.reset)
             }
         }
         .sheet(isPresented: $choosing) { TasbihChooser() }
