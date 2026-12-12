@@ -77,6 +77,7 @@ final class WatchModel {
         tasbihTarget = int(Keys.tasbihTarget, 33)
         tasbihCount = int(Keys.tasbihCount, 0)
         applyCI()
+        changed()   // the complications' copy of the settings
         NotificationCenter.default.addObserver(forName: AzkarSync.changed, object: nil, queue: .main) { [weak self] _ in
             self?.syncChanged()
         }
@@ -180,6 +181,8 @@ final class WatchModel {
     // MARK: Changes
 
     private func changed() {
+        WatchSettings(nameAr: place?.nameAr ?? "", name: place?.name ?? "", lat: place?.lat ?? 0, lng: place?.lng ?? 0,
+                      tz: place?.tz ?? "", hasPlace: place != nil, method: method, hanafi: hanafi, lang: lang.rawValue).save()
         WidgetCenter.shared.reloadAllTimelines()
         rescheduleSoon()
     }

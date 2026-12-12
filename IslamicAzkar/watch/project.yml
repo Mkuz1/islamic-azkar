@@ -17,14 +17,11 @@ targets:
   IslamicAzkarWatch:
     type: application
     platform: watchOS
-    attributes:
-      SystemCapabilities:
-        com.apple.ApplicationGroups.iOS:
-          enabled: 1
     sources:
       - path: ../ios/Shared
         excludes: ["WidgetViews.swift", "TasbihIntents.swift", "Fonts/Nastaliq.ttf", "Fonts/ReemKufi.ttf"]
       - path: Sources
+      - path: Common
       - path: Assets.xcassets
     dependencies:
       - target: IslamicAzkarWatchComplications
@@ -59,14 +56,11 @@ targets:
   IslamicAzkarWatchComplications:
     type: app-extension
     platform: watchOS
-    attributes:
-      SystemCapabilities:
-        com.apple.ApplicationGroups.iOS:
-          enabled: 1
     sources:
       - path: ../ios/Shared
         excludes: ["WidgetViews.swift", "TasbihIntents.swift", "Fonts/**", "azkar.json", "library.json", "verses.json"]
       - path: Complications
+      - path: Common
     info:
       path: Complications/Info.plist
       properties:

@@ -2,10 +2,11 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- The app and its complications share the place and settings. -->
-	<key>com.apple.security.application-groups</key>
+	<!-- The app and its complications share the place and settings through this keychain group
+	     (WatchSettings). Every team profile allows TEAMID.*, so no setup on the developer website. -->
+	<key>keychain-access-groups</key>
 	<array>
-		<string>group.com.koussa.IslamicAzkar</string>
+		<string>$(AppIdentifierPrefix)com.koussa.IslamicAzkar.watch</string>
 	</array>
 </dict>
 </plist>

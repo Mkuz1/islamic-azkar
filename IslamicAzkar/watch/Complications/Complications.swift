@@ -2,7 +2,7 @@ import SwiftUI
 import WidgetKit
 
 /// Watch face complications: the next prayer and its time (Dubai · Dulook DXB by default), with the
-/// place and method chosen in the app (shared through the App Group).
+/// place and method chosen in the app (shared through the keychain: WatchSettings).
 @main
 struct IslamicAzkarComplications: Widget {
     var body: some WidgetConfiguration {
@@ -27,15 +27,11 @@ struct PrayerEntry: TimelineEntry {
 }
 
 struct PrayerProvider: TimelineProvider {
-    private func method() -> CalcMethod {
-        let d = SharedStore.defaults
-        return d.object(forKey: SharedStore.Key.method) == nil ? .dubai : (CalcMethod(rawValue: d.integer(forKey: SharedStore.Key.method)) ?? .dubai)
-    }
-
     func entry(at date: Date) -> PrayerEntry {
-        let lang = SharedStore.lang, names = More.of(lang).prayers
-        guard let place = SharedStore.place else { return PrayerEntry(date: date, next: nil, lang: lang, names: names, place: nil) }
-        let hanafi = SharedStore.defaults.bool(forKey: SharedStore.Key.asrHanafi), m = method()
+        let w = WatchSettings.load() ?? WatchSettings()
+        let lang = Lang(rawValue: w.lang) ?? .ar, names = More.of(lang).prayers
+        guard let place = w.place else { return PrayerEntry(date: date, next: nil, lang: lang, names: names, place: nil) }
+        let hanafi = w.hanafi, m = CalcMethod(rawValue: w.method) ?? .dubai
         let today = Prayers.times(place, day: date, method: m, hanafi: hanafi)
         let yesterday = Prayers.times(place, day: date.addingTimeInterval(-86_400), method: m, hanafi: hanafi)
         let tomorrow = Prayers.times(place, day: date.addingTimeInterval(86_400), method: m, hanafi: hanafi)

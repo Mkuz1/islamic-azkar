@@ -23,7 +23,8 @@ BUNDLES = ({"com.koussa.IslamicAzkar": "Islamic Azkar Mac App Store"} if MAC els
            {"com.koussa.IslamicAzkar": "Islamic Azkar App Store", "com.koussa.IslamicAzkar.Widgets": "Islamic Azkar Widgets App Store",
             "com.koussa.IslamicAzkar.watchkitapp": "Islamic Azkar Watch App Store",
             "com.koussa.IslamicAzkar.watchkitapp.Complications": "Islamic Azkar Complications App Store"})
-# Registered here when missing (with App Groups), for the Apple Watch app inside the iPhone app.
+# Registered here when missing, for the Apple Watch app inside the iPhone app (it shares its settings
+# through the keychain, so it needs no App Group).
 REGISTER = {} if (MAC or TV) else {"com.koussa.IslamicAzkar.watchkitapp": "Islamic Azkar Watch",
                                    "com.koussa.IslamicAzkar.watchkitapp.Complications": "Islamic Azkar Watch Complications"}
 # (certificate type, file name): the Mac App Store also needs an installer certificate for the .pkg.
@@ -126,7 +127,7 @@ def setup(work):
     for d in dirs:
         os.makedirs(d, exist_ok=True)
     stamp = time.strftime("%Y%m%d%H%M%S")
-    names, uuids, raws, missing = {}, {}, {}, []
+    names, uuids, raws = {}, {}, {}
     for ident, base in BUNDLES.items():
         st, b = call("GET", f"bundleIds?filter[identifier]={ident}&limit=20")
         need(st, b, f"Looking up {ident}")
@@ -163,18 +164,12 @@ def setup(work):
         xml = raw[raw.find(b"<?xml"):raw.rfind(b"</plist>") + 8]
         ent = plistlib.loads(xml).get("Entitlements", {})
         groups = ent.get("com.apple.security.application-groups")
-        print(f"profile {name}: uuid {uuid}, app groups {groups}")
-        if not groups and not (MAC or TV):
+        print(f"profile {name}: uuid {uuid}, app groups {groups}, keychain {ent.get('keychain-access-groups')}")
+        if not groups and not (MAC or TV) and ident not in REGISTER:
             print(f"::warning::{ident} has no App Groups in its profile: enable App Groups on it at developer.apple.com and add group.com.koussa.IslamicAzkar")
-            if ident in REGISTER:
-                missing.append(ident)
         names[ident] = name
     json.dump(state, open(f"{work}/state.json", "w"))
     json.dump(names, open(f"{work}/profiles.json", "w"))
-    if missing:   # Apple's API turns App Groups on but cannot pick the group: done once on the website
-        print("::error::Assign the app group to " + " and ".join(missing) + ": developer.apple.com → Certificates, Identifiers & "
-              "Profiles → Identifiers → each one → App Groups → Configure → tick group.com.koussa.IslamicAzkar → Save.")
-        sys.exit(1)
     if MAC:   # keep them (see the top of this file)
         data = {"certificates": [{"id": cid, "file": f, "p12": base64.b64encode(open(f"{work}/{f}.p12", "rb").read()).decode()}
                                  for cid, (_, f) in zip(state["certificates"], CERTS)],
