@@ -1,0 +1,68 @@
+# Listen voice samples: records a few azkar with the voices the apps use — Apple's built-in voices
+# (iPhone, iPad, Mac, Apple TV, Apple Watch) and Microsoft's natural voices (Edge and Windows) —
+# and saves them as .m4a/.mp3 files to the "tts-samples" branch so they can be listened to.
+name: Voice samples
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main-*"]
+    paths: [".github/workflows/tts-samples.yml", "tools/tts_sample*"]
+
+permissions:
+  contents: write
+
+jobs:
+  apple:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record with Apple voices
+        run: |
+          python3 tools/tts_samples.py texts
+          mkdir -p out/apple
+          for f in texts/*.txt; do
+            n=$(basename "$f" .txt); l=${n%%-*}
+            swift tools/tts_sample.swift "$l" "$f" "out/apple/$n.caf" | tee -a out/apple/voices.txt
+            afconvert -f m4af -d aac "out/apple/$n.caf" "out/apple/$n.m4a" && rm "out/apple/$n.caf"
+          done
+          echo "--- installed voices" >> out/apple/voices.txt
+          say -v '?' | grep -E 'ar_|en_US|fr_FR' >> out/apple/voices.txt || true
+          ls -la out/apple
+      - uses: actions/upload-artifact@v4
+        with: { name: apple, path: out/apple }
+
+  microsoft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record with Microsoft natural voices
+        run: |
+          pip install -q edge-tts
+          python3 tools/tts_samples.py texts
+          mkdir -p out/microsoft
+          declare -A V=([ar]=ar-SA-HamedNeural [en]=en-US-AndrewNeural [fr]=fr-FR-HenriNeural)
+          for f in texts/*.txt; do
+            n=$(basename "$f" .txt); l=${n%%-*}
+            edge-tts --voice "${V[$l]}" --rate=-10% -f "$f" --write-media "out/microsoft/$n.mp3"
+            echo "$n: ${V[$l]}" >> out/microsoft/voices.txt
+          done
+          ls -la out/microsoft
+      - uses: actions/upload-artifact@v4
+        with: { name: microsoft, path: out/microsoft }
+
+  publish:
+    needs: [apple, microsoft]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: samples }
+      - name: Push to tts-samples
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cd samples && git init -q && git checkout -q -b tts-samples && git add . \
+            && git -c user.name=ci -c user.email=ci@localhost commit -qm "Voice samples ${GITHUB_SHA::7}" \
+            && git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" tts-samples
