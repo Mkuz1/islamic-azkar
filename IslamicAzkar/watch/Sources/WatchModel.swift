@@ -202,9 +202,10 @@ enum Reminders {
     static func schedule(_ model: WatchModel) async {
         let center = UNUserNotificationCenter.current()
         let anyOn = model.morningOn || model.eveningOn || model.sleepOn || model.prayerAlerts
-        if anyOn { _ = try? await center.requestAuthorization(options: [.alert, .sound]) }
         center.removeAllPendingNotificationRequests()
-        guard anyOn, model.place != nil else { return }
+        // Asked once a place is set (the reminders need the prayer times); never in CI screenshots.
+        guard anyOn, model.place != nil, UserDefaults.standard.string(forKey: "ciScreen") == nil else { return }
+        _ = try? await center.requestAuthorization(options: [.alert, .sound])
         let s = model.s, m = model.m, t = model.t, now = Date.now
         for dayOffset in 0..<7 {
             let day = Calendar.current.date(byAdding: .day, value: dayOffset, to: now) ?? now

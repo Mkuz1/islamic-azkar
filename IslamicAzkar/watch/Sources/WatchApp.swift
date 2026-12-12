@@ -26,7 +26,7 @@ struct IslamicAzkarWatchApp: App {
         .onChange(of: phase) { _, p in if p == .active { Task { await Reminders.schedule(model) } } }
         .backgroundTask(.appRefresh(WatchDelegate.refreshID)) {
             await Reminders.schedule(model)
-            WatchDelegate.scheduleRefresh()
+            await WatchDelegate.scheduleRefresh()
         }
     }
 }
@@ -40,7 +40,7 @@ final class WatchDelegate: NSObject, WKApplicationDelegate, UNUserNotificationCe
         UNUserNotificationCenter.current().delegate = self
     }
 
-    static func scheduleRefresh() {
+    @MainActor static func scheduleRefresh() {
         let date = Calendar.current.date(byAdding: .hour, value: 12, to: .now) ?? .now
         WKApplication.shared().scheduleBackgroundRefresh(withPreferredDate: date, userInfo: refreshID as NSString) { _ in }
     }
