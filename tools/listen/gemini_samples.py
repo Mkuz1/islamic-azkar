@@ -3,7 +3,7 @@
 GEMINI_API_KEY environment variable (a GitHub secret). Picks the newest Gemini TTS model the key can use,
 and reads the same texts as the Voice B samples with a few male voices. Writes WAV files to <out dir>.
 Usage: gemini_samples.py <out dir>"""
-import base64, json, os, sys, time, urllib.request, wave
+import base64, json, os, sys, time, urllib.error, urllib.request, wave
 
 KEY = os.environ["GEMINI_API_KEY"]
 API = "https://generativelanguage.googleapis.com/v1beta"
@@ -24,8 +24,12 @@ while True:
     page = d.get("nextPageToken")
     if not page: break
 print("TTS models:", models)
-# Prefer pro over flash, and the newest version.
-model = sorted(models, key=lambda n: ("pro" in n, n))[-1]
+# The newest version; a full model before a "lite" one, a release before a preview.
+import re
+def rank(n):
+    v = tuple(int(x) for x in re.findall(r"gemini-(\d+)\.(\d+)", n)[0]) if re.search(r"gemini-\d+\.\d+", n) else (0, 0)
+    return (v, "lite" not in n, "preview" not in n, "pro" in n)
+model = os.environ.get("GEMINI_TTS_MODEL") or sorted(models, key=rank)[-1]
 print("using", model)
 
 STYLE = {
@@ -51,11 +55,14 @@ for voice in VOICES:
                 "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}},
             },
         }
-        for attempt in range(4):
+        for attempt in range(5):
             try:
                 d = call(f"{model}:generateContent", body); break
+            except urllib.error.HTTPError as e:
+                print(voice, name, "retry", e, e.read().decode()[:300].replace("\n", " "), flush=True)
+                time.sleep(25 * (attempt + 1))
             except Exception as e:
-                print(voice, name, "retry", e, flush=True); time.sleep(10 * (attempt + 1))
+                print(voice, name, "retry", e, flush=True); time.sleep(15)
         else:
             continue
         part = d["candidates"][0]["content"]["parts"][0]["inlineData"]
@@ -64,3 +71,4 @@ for voice in VOICES:
         with wave.open(f"{out}/gemini-{voice}-{name}.wav", "wb") as w:
             w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate); w.writeframes(pcm)
         print(voice, name, f"{len(pcm) / 2 / rate:.1f}s", flush=True)
+        time.sleep(7)   # stay under the per-minute limit
