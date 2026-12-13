@@ -287,6 +287,63 @@ final class AudioDownloads {
 }
 #endif
 
+/// One reading's recordings kept on the device (the Apple Watch downloads each reading on its own).
+@Observable
+final class ReadingDownloads {
+    static let shared = ReadingDownloads()
+
+    struct State: Equatable { var done = 0, total = 0, running = false, failed = false
+        var complete: Bool { total > 0 && done == total } }
+    private(set) var states: [String: State] = [:]
+    @ObservationIgnored private var tasks: [String: Task<Void, Never>] = [:]
+
+    private static func list(_ r: Reading, _ lang: Lang) -> [(Int, Lang)] {
+        AzkarData.shared.items(r).map { ($0.id, AzkarSpeaker.text($0, lang).1) }
+    }
+
+    func state(_ r: Reading) -> State { states[r.key] ?? State() }
+
+    /// CI screenshots: one reading downloaded, one downloading.
+    @ObservationIgnored private var previewing = false
+    func preview() {
+        previewing = true
+        states = ["morning": State(done: 23, total: 23), "evening": State(done: 9, total: 22, running: true),
+                  "c28": State(done: 0, total: AzkarData.shared.items(.chapter(28)).count)]
+    }
+
+    func refresh(_ r: Reading, _ lang: Lang) {
+        guard !previewing, states[r.key]?.running != true else { return }
+        let l = Self.list(r, lang)
+        states[r.key] = State(done: l.filter { RecordedAudio.isSaved(id: $0.0, lang: $0.1) }.count, total: l.count)
+    }
+
+    func start(_ r: Reading, _ lang: Lang) {
+        guard states[r.key]?.running != true else { return }
+        let l = Self.list(r, lang)
+        let todo = l.filter { !RecordedAudio.isSaved(id: $0.0, lang: $0.1) }
+        states[r.key] = State(done: l.count - todo.count, total: l.count, running: true)
+        tasks[r.key] = Task { @MainActor in
+            var streak = 0
+            for (id, lang) in todo {
+                if Task.isCancelled { break }
+                if await RecordedAudio.file(id: id, lang: lang) != nil { states[r.key]?.done += 1; streak = 0 } else { streak += 1 }
+                if streak >= 4 { break }   // offline, or not on the server
+            }
+            states[r.key]?.running = false
+            if let s = states[r.key] { states[r.key]?.failed = !s.complete && !Task.isCancelled }
+        }
+    }
+
+    func cancel(_ r: Reading) { tasks[r.key]?.cancel(); states[r.key]?.running = false }
+
+    /// Deletes every downloaded recording, then counts again.
+    func removeAll(_ readings: [Reading], _ lang: Lang) {
+        readings.forEach(cancel)
+        RecordedAudio.removeAll()
+        readings.forEach { refresh($0, lang) }
+    }
+}
+
 /// The listen controls' texts.
 struct ListenTexts {
     let listen, listenThis, listenAll, pause, resume, stop, next, previous, noVoice: String

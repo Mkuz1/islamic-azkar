@@ -255,6 +255,7 @@ final class WatchModel {
         case "reader", "done", "listen": page = 2; path = [.morning]
         case "tasbih": page = 3; tasbihCount = 21; tasbihPhrase = 0
         case "settings": page = 4
+        case "downloads": page = 4; ReadingDownloads.shared.preview()
         default: page = 0
         }
     }

@@ -265,6 +265,48 @@ struct ReaderView: View {
 
 // MARK: - Settings
 
+/// Each reading's audio kept on the watch, to listen without a connection.
+struct DownloadSection: View {
+    @Environment(WatchModel.self) private var model
+    private var dl: ReadingDownloads { ReadingDownloads.shared }
+    private let readings: [Reading] = [.morning, .evening, .chapter(28)]
+
+    var body: some View {
+        let lang = model.lang, lt = ListenTexts.of(lang)
+        Section {
+            ForEach(readings, id: \.self) { r in
+                let st = dl.state(r)
+                Button {
+                    if st.running { dl.cancel(r) } else if !st.complete { dl.start(r, lang) }
+                } label: {
+                    HStack(spacing: 8) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(AzkarData.shared.title(r, model.s, lang)).font(.footnote.weight(.semibold)).lineLimit(1)
+                            if st.running {
+                                ProgressView(value: Double(st.done), total: Double(max(st.total, 1))).tint(Brand.mushafGold)
+                            }
+                            Text(st.complete ? lt.downloaded : st.running ? "\(lt.downloading) \(lang.num(st.done)) / \(lang.num(st.total))"
+                                 : st.failed ? lt.downloadFailed : "\(lang.num(st.done)) / \(lang.num(st.total))")
+                                .font(.caption2).foregroundStyle(st.failed && !st.complete ? .orange : .secondary).lineLimit(2)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        Image(systemName: st.complete ? "checkmark.circle.fill" : st.running ? "xmark.circle" : "arrow.down.circle")
+                            .font(.title3).foregroundStyle(st.complete ? Brand.emeraldBright : Brand.mushafGold)
+                    }
+                }
+                .accessibilityLabel(st.running ? lt.cancel : lt.download)
+            }
+            if readings.contains(where: { dl.state($0).done > 0 && !dl.state($0).running }) {
+                Button(lt.remove, role: .destructive) { dl.removeAll(readings, lang) }
+            }
+        } header: {
+            Text(lt.download)
+        }
+        .onAppear { readings.forEach { dl.refresh($0, lang) } }
+        .onChange(of: model.lang) { _, l in readings.forEach { dl.refresh($0, l) } }
+    }
+}
+
 struct SettingsPage: View {
     @Environment(WatchModel.self) private var model
     @State private var typed = ""
@@ -272,12 +314,14 @@ struct SettingsPage: View {
     var body: some View {
         @Bindable var m = model
         let t = model.t, lang = model.lang
+        ScrollViewReader { proxy in
         List {
             Section(t.language) {
                 Picker(t.language, selection: $m.lang) {
                     Text("العربية").tag(Lang.ar); Text("English").tag(Lang.en); Text("Français").tag(Lang.fr)
                 }
             }
+            DownloadSection().id("downloads")
             Section(model.place?.label(lang) ?? t.setPlace) {
                 Button { model.useLocation() } label: { Label(model.locating ? t.locating : t.useLocation, systemImage: "location.fill") }
                 if model.locationFailed { Text(t.locationFailed).font(.footnote).foregroundStyle(.secondary) }
@@ -298,6 +342,12 @@ struct SettingsPage: View {
                 }
             }
             syncSection
+        }
+        .onAppear {
+            if UserDefaults.standard.string(forKey: "ciScreen") == "downloads" {
+                Task { try? await Task.sleep(for: .milliseconds(500)); proxy.scrollTo("downloads", anchor: .top) }
+            }
+        }
         }
         .containerBackground(Brand.mushafNight.gradient, for: .tabView)
     }
