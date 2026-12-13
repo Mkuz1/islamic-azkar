@@ -285,7 +285,7 @@ struct DownloadSection: View {
                             if st.running {
                                 ProgressView(value: Double(st.done), total: Double(max(st.total, 1))).tint(Brand.mushafGold)
                             }
-                            Text(st.complete ? lt.downloaded : st.running ? "\(lt.downloading) \(lang.num(st.done)) / \(lang.num(st.total))"
+                            Text(st.running ? "\(lt.downloading) \(lang.num(st.done)) / \(lang.num(st.total))"
                                  : st.failed ? lt.downloadFailed : "\(lang.num(st.done)) / \(lang.num(st.total))")
                                 .font(.caption2).foregroundStyle(st.failed && !st.complete ? .orange : .secondary).lineLimit(2)
                         }
