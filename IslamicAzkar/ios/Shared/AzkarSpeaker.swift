@@ -5,8 +5,8 @@ import Observation
 /// Reads the azkar aloud in the app's language: the Arabic text in Arabic, the English or French meaning
 /// in English or French (the Arabic text when a dhikr has no meaning in that language). One dhikr, or all
 /// of them one after another from a given one. Plays the app's recorded audio (Quran verses recited by
-/// Salah Bukhatir), downloaded once and kept; without a connection, or on the Apple Watch, the device's
-/// own voice reads instead. Shared by the iPhone, iPad, Mac, Apple TV and Apple Watch apps.
+/// Salah Bukhatir), downloaded once and kept; without a connection the device's own voice reads instead.
+/// Shared by the iPhone, iPad, Mac, Apple TV and Apple Watch apps.
 @Observable
 final class AzkarSpeaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate {
     static let shared = AzkarSpeaker()
@@ -42,10 +42,8 @@ final class AzkarSpeaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDe
         isActive = true; isPaused = false
         activateAudio()
         speakCurrent()
-        #if !os(watchOS)
         // "Listen to all": fetch the rest of the reading now, so each one starts at once.
         if all { RecordedAudio.prefetch(items.dropFirst(from + 1).map { ($0.id, Self.text($0, lang).1) }) }
-        #endif
     }
 
     /// CI screenshots: the player as it looks while reading `items[at]`, without speaking.
@@ -96,9 +94,6 @@ final class AzkarSpeaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDe
         spoken += 1
         synth.stopSpeaking(at: .immediate)
         player?.stop(); player = nil
-        #if os(watchOS)
-        speakWithVoice(z)
-        #else
         let token = spoken
         let (_, l) = Self.text(z, lang)
         Task { @MainActor in
@@ -112,7 +107,6 @@ final class AzkarSpeaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDe
                 speakWithVoice(z)
             }
         }
-        #endif
     }
 
     /// The device's own voice, when the recording can't be had.

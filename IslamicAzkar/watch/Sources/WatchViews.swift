@@ -90,32 +90,77 @@ struct TimesPage: View {
 
 struct AzkarPage: View {
     @Environment(WatchModel.self) private var model
+    private var speaker: AzkarSpeaker { AzkarSpeaker.shared }
 
     var body: some View {
         let lang = model.lang, t = model.t
         ScrollView {
             VStack(spacing: 8) {
                 Text(t.azkar).font(.headline).foregroundStyle(Brand.mushafGold).frame(maxWidth: .infinity, alignment: .leading)
+                if speaker.isActive, let r = Reading(key: speaker.source) { nowPlaying(r) }
                 ForEach([Reading.morning, .evening, .chapter(28)], id: \.self) { r in
                     let done = model.doneToday(r), streak = AzkarHistory.streak(r.key)
-                    NavigationLink(value: r) {
-                        HStack(spacing: 10) {
-                            Image(systemName: icon(r)).font(.body).foregroundStyle(.white)
-                                .frame(width: 30, height: 30).background(color(r), in: RoundedRectangle(cornerRadius: 8))
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(AzkarData.shared.title(r, model.s, lang)).font(.body.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.75)
-                                Label(done ? t.doneToday : t.notYet, systemImage: done ? "checkmark.circle.fill" : "circle")
-                                    .font(.caption2).foregroundStyle(done ? Brand.emeraldBright : .secondary).lineLimit(1)
-                                if streak > 1 { Text(t.streak(streak)).font(.caption2).foregroundStyle(Brand.mushafGold).lineLimit(1) }
+                    HStack(spacing: 6) {
+                        NavigationLink(value: r) {
+                            HStack(spacing: 10) {
+                                Image(systemName: icon(r)).font(.body).foregroundStyle(.white)
+                                    .frame(width: 30, height: 30).background(color(r), in: RoundedRectangle(cornerRadius: 8))
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(AzkarData.shared.title(r, model.s, lang)).font(.body.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.75)
+                                    Label(done ? t.doneToday : t.notYet, systemImage: done ? "checkmark.circle.fill" : "circle")
+                                        .font(.caption2).foregroundStyle(done ? Brand.emeraldBright : .secondary).lineLimit(1)
+                                    if streak > 1 { Text(t.streak(streak)).font(.caption2).foregroundStyle(Brand.mushafGold).lineLimit(1) }
+                                }
+                                .multilineTextAlignment(.leading)
+                                .frame(maxWidth: .infinity, alignment: .leading)
                             }
-                            .multilineTextAlignment(.leading)
-                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
+                        playButton(r)
                     }
                 }
             }
         }
         .containerBackground(Brand.mushafNight.gradient, for: .tabView)
+    }
+
+    /// Plays the whole reading from its first dhikr (the recorded audio, streamed); stops when it ends.
+    private func playButton(_ r: Reading) -> some View {
+        let lt = ListenTexts.of(model.lang)
+        let playing = speaker.isActive && speaker.source == r.key
+        return Button {
+            if playing { speaker.stop() } else {
+                speaker.play(AzkarData.shared.items(r), from: 0, all: true, lang: model.lang, source: r.key)
+            }
+        } label: {
+            Image(systemName: playing ? "stop.fill" : "play.fill")
+                .font(.system(size: 15, weight: .bold))
+                .foregroundStyle(playing ? .white : Brand.mushafNight)
+                .frame(width: 38, height: 38)
+                .background(playing ? Brand.emerald : Brand.mushafGold, in: Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(playing ? lt.stop : lt.listenAll)
+    }
+
+    /// What is playing: the reading, which dhikr, and pause / resume.
+    private func nowPlaying(_ r: Reading) -> some View {
+        let lang = model.lang, lt = ListenTexts.of(lang)
+        return HStack(spacing: 8) {
+            Image(systemName: "waveform").foregroundStyle(Brand.mushafGold)
+                .symbolEffect(.variableColor.iterative, isActive: !speaker.isPaused)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(AzkarData.shared.title(r, model.s, lang)).font(.caption.weight(.semibold)).lineLimit(1)
+                Text("\(lang.num(speaker.index + 1)) / \(lang.num(speaker.items.count))").font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Button { speaker.isPaused ? speaker.resume() : speaker.pause() } label: {
+                Image(systemName: speaker.isPaused ? "play.fill" : "pause.fill").frame(width: 30, height: 30)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(speaker.isPaused ? lt.resume : lt.pause)
+        }
+        .padding(8)
+        .background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
     }
 
     private func icon(_ r: Reading) -> String { r == .morning ? "sun.max.fill" : r == .evening ? "moon.stars.fill" : "moon.zzz.fill" }
@@ -177,7 +222,6 @@ struct ReaderView: View {
             if UserDefaults.standard.string(forKey: "ciScreen") == "listen" { index = 1; speaker.preview(items, at: 1, source: reading.key) }
         }
         .onChange(of: speaker.index) { _, i in if mine, items.indices.contains(i) { withAnimation { index = i; count = 0 } } }
-        .onDisappear { if speaker.source == reading.key { speaker.stop() } }
     }
 
     /// Listen to this dhikr or to all from here; while reading: pause or resume, and stop.

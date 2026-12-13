@@ -239,7 +239,7 @@ final class WatchModel {
         }
     }
 
-    /// CI screenshots: `-ciScreen now|times|azkar|reader|done|tasbih|settings -ciLang ar|en|fr`.
+    /// CI screenshots: `-ciScreen now|times|azkar|azkarplay|reader|done|tasbih|settings -ciLang ar|en|fr`.
     private func applyCI() {
         let args = UserDefaults.standard
         guard let screen = args.string(forKey: "ciScreen") else { return }
@@ -248,8 +248,9 @@ final class WatchModel {
         method = CalcMethod.dubai.rawValue
         switch screen {
         case "times": page = 1
-        case "azkar":
+        case "azkar", "azkarplay":
             page = 2
+            if screen == "azkarplay" { AzkarSpeaker.shared.preview(AzkarData.shared.morning, at: 4, source: "morning") }
             for i in 0..<6 { AzkarHistory.markReading("morning", at: Date(timeIntervalSinceNow: Double(-i) * 86_400)) }
         case "reader", "done", "listen": page = 2; path = [.morning]
         case "tasbih": page = 3; tasbihCount = 21; tasbihPhrase = 0
