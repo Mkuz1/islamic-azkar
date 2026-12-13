@@ -22,6 +22,8 @@ todo = [j for j in jobs if (not only or j["lang"] == only)
 print(len(todo), "clips to record", flush=True)
 start = time.time()
 for n, j in enumerate(todo):
+    if os.path.exists(f"{out}/{j['lang']}/{j['key']}.wav"):
+        continue  # another machine recorded it meanwhile
     os.makedirs(f"{out}/{j['lang']}", exist_ok=True)
     ref, ref_text = REF[j["lang"]]
     wav = m.generate(text=j["text"], prompt_wav_path=f"{vdir}/{ref}", prompt_text=ref_text,
