@@ -82,10 +82,30 @@ import java.util.concurrent.Executors
 object RecordedAudio {
     private const val BASE = "https://islamicazkar.net/audio/v1/"
 
+    private val locks = HashMap<String, Any>()
+    private val prefetcher = Executors.newSingleThreadExecutor()
+
+    /** Fetches these recordings one after another in the background; stops at the first that can't
+     *  be had (offline, or not recorded). */
+    fun prefetch(ctx: Context, list: List<Pair<Int, Lang>>, keepGoing: () -> Boolean) = prefetcher.execute {
+        for ((id, lang) in list) {
+            if (!keepGoing() || file(ctx, id, lang) == null) return@execute
+        }
+    }
+
     fun file(ctx: Context, id: Int, lang: Lang): File? {
         val code = lang.code
         val local = File(ctx.cacheDir, "listen-v1/$code/$id.m4a")
         if (local.isFile && local.length() > 0) return local
+        // One download per file, even when playing and prefetching ask for it at once.
+        val lock = synchronized(locks) { locks.getOrPut(local.path) { Any() } }
+        synchronized(lock) {
+            if (local.isFile && local.length() > 0) return local
+            return download(code, id, local)
+        }
+    }
+
+    private fun download(code: String, id: Int, local: File): File? {
         return runCatching {
             val c = URL("$BASE$code/$id.m4a").openConnection() as HttpURLConnection
             c.connectTimeout = 8000; c.readTimeout = 15000
@@ -150,6 +170,11 @@ class ListenPlayer {
         paused = false
         active = true
         startCurrent()
+        // "Listen to all": fetch the rest of the reading now, so each one starts at once.
+        if (all) {
+            val rest = src.items.drop(index + 1).map { it.id to spokenLang(it, src.lang) }
+            RecordedAudio.prefetch(app!!, rest) { active && playing === src }
+        }
     }
 
     fun pause() {
@@ -219,14 +244,12 @@ class ListenPlayer {
         tts?.stop()
         releaseMedia()
         val lang = spokenLang(z, src.lang)
-        val nextZ = if (all) src.items.getOrNull(index + 1) else null
         io.execute {
             val f = RecordedAudio.file(ctx, z.id, lang)
             main.post {
                 if (g != gen || !active) return@post
                 if (f == null || !playFile(f, g)) speakWithVoice(g)
             }
-            nextZ?.let { RecordedAudio.file(ctx, it.id, spokenLang(it, src.lang)) }
         }
     }
 

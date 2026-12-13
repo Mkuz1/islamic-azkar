@@ -54,6 +54,12 @@ jobs:
         working-directory: website
         run: |
           rsync -a --exclude dist --exclude functions --exclude wrangler.toml --exclude node_modules --exclude '.*' ./ dist/
+          # The recorded Listen audio (audio/v1/<lang>/<id>.m4a) is kept on its own branch, out of the
+          # app's history; it is served from the site once it exists.
+          if git fetch -q --depth 1 origin listen-audio 2>/dev/null; then
+            mkdir -p dist/audio/v1 && git archive FETCH_HEAD | tar -x -C dist/audio/v1
+            echo "listen audio: $(find dist/audio -name '*.m4a' | wc -l) files"
+          fi
           npx --yes wrangler@3.114.0 pages deploy dist --project-name islamic-azkar --branch main --commit-dirty=true
       - name: Smoke test
         run: |
@@ -67,6 +73,9 @@ jobs:
           curl -fsS "https://islamicazkar.net/ar/" | grep -q 'dir="rtl"' && echo "landing pages: en, ar, fr"
           curl -fsS "https://islamicazkar.net/landing.css?v=$V" | grep -q "Manrope" && curl -fsSI "https://islamicazkar.net/fonts/manrope-latin.woff2" | grep -qi "200" && echo "landing styles and font served"
           curl -fsS "https://islamicazkar.net/app.js?v=$V" | grep -q "function record()" && echo "live app.js: $V"
+          if [ -d website/dist/audio/v1/ar ]; then
+            curl -fsSI https://islamicazkar.net/audio/v1/ar/75.m4a | grep -qi "immutable" && echo "listen audio served, cached for good"
+          fi
           # Sync between devices: create a code, then sync with it.
           NEW=$(curl -sS -X POST https://islamicazkar.net/sync/new -H 'content-type: application/json' -d '{"days":{}}')
           echo "sync/new: $NEW"

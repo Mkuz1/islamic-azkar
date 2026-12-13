@@ -42,6 +42,10 @@ final class AzkarSpeaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDe
         isActive = true; isPaused = false
         activateAudio()
         speakCurrent()
+        #if !os(watchOS)
+        // "Listen to all": fetch the rest of the reading now, so each one starts at once.
+        if all { RecordedAudio.prefetch(items.dropFirst(from + 1).map { ($0.id, Self.text($0, lang).1) }) }
+        #endif
     }
 
     /// CI screenshots: the player as it looks while reading `items[at]`, without speaking.
@@ -107,11 +111,6 @@ final class AzkarSpeaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDe
             } else {
                 speakWithVoice(z)
             }
-            // Have the next one ready.
-            if all, let n = items[safe: index + 1] {
-                let (_, nl) = Self.text(n, lang)
-                _ = await RecordedAudio.file(id: n.id, lang: nl)
-            }
         }
         #endif
     }
@@ -170,18 +169,47 @@ final class AzkarSpeaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDe
 /// first time it is played and kept for offline use.
 enum RecordedAudio {
     static let base = URL(string: "https://islamicazkar.net/audio/v1/")!
+    /// Downloads under way, so a file asked for twice (playing and prefetching) is fetched once.
+    nonisolated(unsafe) private static var inflight: [String: Task<URL?, Never>] = [:]
+    private static let lock = NSLock()
+
+    private static func local(_ name: String) -> URL? {
+        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("listen-v1/\(name)")
+    }
 
     static func file(id: Int, lang: Lang) async -> URL? {
         let name = "\(lang.rawValue)/\(id).m4a"
-        guard let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else { return nil }
-        let local = caches.appendingPathComponent("listen-v1/\(name)")
+        guard let local = local(name) else { return nil }
         if FileManager.default.fileExists(atPath: local.path) { return local }
+        let task: Task<URL?, Never> = lock.withLock {
+            if let t = inflight[name] { return t }
+            let t = Task { await download(name, to: local) }
+            inflight[name] = t
+            return t
+        }
+        let url = await task.value
+        lock.withLock { inflight[name] = nil }
+        return url
+    }
+
+    /// Fetches these recordings one after another in the background; stops at the first that
+    /// can't be had (offline, or not recorded).
+    static func prefetch(_ list: [(Int, Lang)]) {
+        Task.detached(priority: .utility) {
+            for (id, lang) in list {
+                if await file(id: id, lang: lang) == nil { return }
+            }
+        }
+    }
+
+    private static func download(_ name: String, to local: URL) async -> URL? {
         var req = URLRequest(url: base.appendingPathComponent(name))
         req.timeoutInterval = 8
         guard let (tmp, resp) = try? await URLSession.shared.download(for: req),
               (resp as? HTTPURLResponse)?.statusCode == 200 else { return nil }
         try? FileManager.default.createDirectory(at: local.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try? FileManager.default.removeItem(at: local)
+        if FileManager.default.fileExists(atPath: local.path) { return local }
         return (try? FileManager.default.moveItem(at: tmp, to: local)) != nil ? local : nil
     }
 }

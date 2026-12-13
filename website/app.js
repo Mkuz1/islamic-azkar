@@ -629,9 +629,27 @@
       Object.assign(L, { active: true, paused: false, all, i: cardInView(), ids: cards.map(c => +c.dataset.id), key: document.getElementById("cards").dataset.key, lang });
       renderPlayer();
       speakCurrent();
+      if (all && audio) prefetchReading();
     };
     // Safari only lets a page speak straight from the tap, so don't wait when the voices are there.
     if (audio || (synth().getVoices() || []).length) go(); else voicesReady().then(go);
+  }
+  /** "Listen to all": downloads the rest of the reading's recordings one by one into the browser's
+   *  cache (they are served as never changing), so each one starts at once. Stops when the listening
+   *  stops or a download fails (offline, or no recording yet). */
+  async function prefetchReading() {
+    const key = L.key, start = L.i + 1;
+    for (let i = start; i < L.ids.length; i++) {
+      if (!L.active || L.key !== key) return;
+      const z = index.items.get(L.ids[i])?.z;
+      if (!z) continue;
+      const sp = spoken(z, L.lang);
+      try {
+        const r = await fetch(AUDIO_BASE + sp.lang + "/" + z.id + ".m4a");
+        if (!r.ok) return;
+        await r.arrayBuffer();
+      } catch (e) { return; }
+    }
   }
   function speakCurrent() {
     const gen = ++L.gen, z = index.items.get(L.ids[L.i])?.z;
