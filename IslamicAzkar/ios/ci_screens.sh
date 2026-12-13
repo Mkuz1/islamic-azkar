@@ -24,6 +24,8 @@ shot 06-tasbih-ar tasbih ar 0
 shot 07-widgets-ar widgets ar 0
 shot 08-widgets-en-dark widgets en 1
 shot 09-settings-en settings en 0
+shot 09b-download-ar settings ar 0 download
+shot 09c-download-en-dark settings en 1 download
 shot 10-favorites-fr favorites fr 0
 shot 11-w-clock-en widgets en 0 clock
 shot 12-w-progress-ar widgets ar 1 progress

@@ -13,6 +13,7 @@ struct SettingsView: View {
         let m = model.m
         let lang = model.lang
 
+        ScrollViewReader { proxy in
         Form {
             Section(s.language) {
                 Picker(s.language, selection: $am.lang) {
@@ -130,7 +131,7 @@ struct SettingsView: View {
             }
             #endif
 
-            AudioDownloadSection()
+            AudioDownloadSection().id("download")
 
             SyncSection()
 
@@ -163,6 +164,13 @@ struct SettingsView: View {
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
             }
+        }
+        .onAppear {
+            // CI screenshots: -ciScroll download
+            if UserDefaults.standard.string(forKey: "ciScroll") == "download" {
+                Task { try? await Task.sleep(for: .milliseconds(600)); proxy.scrollTo("download", anchor: .center) }
+            }
+        }
         }
         .pageBackdrop()
         .navigationTitle(s.settings)
