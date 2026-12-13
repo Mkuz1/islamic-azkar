@@ -13,6 +13,15 @@ def clean(t):
     t = re.sub(r"[﴿﴾«»۝*()\[\]]", " ", t).replace("ﷺ", "صلى الله عليه وسلم")
     return re.sub(r"\s+", " ", t).strip(" ،,")
 
+def meaning(t):
+    """A meaning as it is read aloud: without verse numbers ("112 1 Say, ..." or "190 Indeed, ..."),
+    surah numbers or cross-references ("#198"), which the screen shows but a reader would not say."""
+    t = re.sub(r"\s+chapter\s+\d+", "", t)
+    t = re.sub(r"\b(Soorah|Soorat|Sourate|sourate)\s+([^\s,]+(?:\s+[^\s,\d]+)?)\s+\d{1,3}(?:\s*-\s*\d{1,3})?\b", r"\1 \2", t)
+    t = re.sub(r"\b\d{1,3}(?:\s*-\s*\d{1,3})?\s+(?=[A-ZÀ-ÖØ-Þ‘“'\"])", "", t)
+    t = re.sub(r"\s*#\d+", "", t)
+    return re.sub(r"\s+", " ", t).strip(" ,")
+
 def chunks(t, limit=260):
     """Sentences grouped up to `limit` characters."""
     parts = re.split(r"(?<=[.!?؟؛:،,;])\s+", t)
@@ -29,7 +38,7 @@ jobs = []
 for z in items:
     i = z["id"]
     for lang in ("en", "fr"):
-        t = clean(z.get(lang) or "")
+        t = meaning(clean(z.get(lang) or ""))
         if t:
             for k, c in enumerate(chunks(t)):
                 jobs.append({"key": f"{i}-{k}", "lang": lang, "text": c})
