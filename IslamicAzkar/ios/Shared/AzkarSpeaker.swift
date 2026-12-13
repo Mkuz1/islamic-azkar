@@ -166,16 +166,23 @@ final class AzkarSpeaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDe
 }
 
 /// The app's recorded azkar audio: one file per dhikr and language on islamicazkar.net, downloaded the
-/// first time it is played and kept for offline use.
+/// first time it is played (or all at once from Settings) and kept for offline use.
 enum RecordedAudio {
     static let base = URL(string: "https://islamicazkar.net/audio/v1/")!
     /// Downloads under way, so a file asked for twice (playing and prefetching) is fetched once.
     nonisolated(unsafe) private static var inflight: [String: Task<URL?, Never>] = [:]
     private static let lock = NSLock()
 
+    /// Kept in Application Support (not Caches, which the system may empty), left out of backups.
     private static func local(_ name: String) -> URL? {
-        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
-            .appendingPathComponent("listen-v1/\(name)")
+        guard var dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("listen-v1", isDirectory: true) else { return nil }
+        if !FileManager.default.fileExists(atPath: dir.path) {
+            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            var v = URLResourceValues(); v.isExcludedFromBackup = true
+            try? dir.setResourceValues(v)
+        }
+        return name.isEmpty ? dir : dir.appendingPathComponent(name)
     }
 
     static func file(id: Int, lang: Lang) async -> URL? {
@@ -203,6 +210,14 @@ enum RecordedAudio {
         }
     }
 
+    static func isSaved(id: Int, lang: Lang) -> Bool {
+        local("\(lang.rawValue)/\(id).m4a").map { FileManager.default.fileExists(atPath: $0.path) } ?? false
+    }
+
+    static func removeAll() {
+        if let dir = local("") { try? FileManager.default.removeItem(at: dir) }
+    }
+
     private static func download(_ name: String, to local: URL) async -> URL? {
         var req = URLRequest(url: base.appendingPathComponent(name))
         req.timeoutInterval = 8
@@ -214,21 +229,95 @@ enum RecordedAudio {
     }
 }
 
+#if !os(watchOS)
+/// Settings → "Download all azkar audio": every dhikr's recording in the app's language, kept on the
+/// device so listening works without a connection.
+@Observable
+final class AudioDownloads {
+    static let shared = AudioDownloads()
+
+    private(set) var running = false
+    private(set) var done = 0
+    private(set) var total = 0
+    /// The last run stopped early: offline, or the recordings aren't on the server.
+    private(set) var failed = false
+    @ObservationIgnored private var task: Task<Void, Never>?
+
+    /// Each dhikr once, with the language it is read in for the app's language.
+    static func list(_ lang: Lang) -> [(Int, Lang)] {
+        AzkarData.shared.zikrById.values.sorted { $0.id < $1.id }.map { ($0.id, AzkarSpeaker.text($0, lang).1) }
+    }
+
+    /// How many of the app language's recordings are on the device.
+    func refresh(_ lang: Lang) {
+        guard !running else { return }
+        let list = Self.list(lang)
+        total = list.count
+        done = list.filter { RecordedAudio.isSaved(id: $0.0, lang: $0.1) }.count
+    }
+
+    var complete: Bool { total > 0 && done == total }
+
+    func start(_ lang: Lang) {
+        guard !running else { return }
+        let list = Self.list(lang)
+        running = true; failed = false; total = list.count
+        done = list.filter { RecordedAudio.isSaved(id: $0.0, lang: $0.1) }.count
+        let todo = list.filter { !RecordedAudio.isSaved(id: $0.0, lang: $0.1) }
+        task = Task { @MainActor in
+            var streak = 0   // misses in a row
+            await withTaskGroup(of: Bool.self) { group in
+                var next = todo.makeIterator()
+                for _ in 0..<4 { if let (id, l) = next.next() { group.addTask { await RecordedAudio.file(id: id, lang: l) != nil } } }
+                for await ok in group {
+                    if Task.isCancelled { group.cancelAll(); break }
+                    if ok { done += 1; streak = 0 } else { streak += 1 }
+                    // Many misses in a row: offline, or not on the server, so stop.
+                    if streak >= 8 { group.cancelAll(); break }
+                    if let (id, l) = next.next() { group.addTask { await RecordedAudio.file(id: id, lang: l) != nil } }
+                }
+            }
+            failed = done < total
+            running = false
+        }
+    }
+
+    func cancel() { task?.cancel(); task = nil; running = false }
+
+    /// Deletes the downloaded recordings (all languages).
+    func remove(_ lang: Lang) {
+        cancel()
+        RecordedAudio.removeAll()
+        refresh(lang)
+    }
+}
+#endif
+
 /// The listen controls' texts.
 struct ListenTexts {
     let listen, listenThis, listenAll, pause, resume, stop, next, previous, noVoice: String
+    var download = "", downloadHint = "", downloading = "", downloaded = "", cancel = "", remove = "", downloadFailed = ""
 
     static func of(_ lang: Lang) -> ListenTexts {
         switch lang {
         case .ar: ListenTexts(listen: "استمع", listenThis: "استمع لهذا الذكر", listenAll: "استمع للكل", pause: "إيقاف مؤقت",
                               resume: "متابعة", stop: "إيقاف", next: "التالي", previous: "السابق",
-                              noVoice: "لا يوجد صوت لهذه اللغة على هذا الجهاز")
+                              noVoice: "لا يوجد صوت لهذه اللغة على هذا الجهاز",
+                              download: "تنزيل صوت الأذكار", downloadHint: "للاستماع إلى كل الأذكار دون إنترنت",
+                              downloading: "جارٍ التنزيل", downloaded: "تم التنزيل، الاستماع يعمل دون إنترنت",
+                              cancel: "إلغاء", remove: "حذف الملفات", downloadFailed: "تعذّر تنزيل بعض الملفات، حاول مرة أخرى")
         case .en: ListenTexts(listen: "Listen", listenThis: "Listen to this dhikr", listenAll: "Listen to all", pause: "Pause",
                               resume: "Resume", stop: "Stop", next: "Next", previous: "Previous",
-                              noVoice: "No voice for this language on this device")
+                              noVoice: "No voice for this language on this device",
+                              download: "Download azkar audio", downloadHint: "Listen to all the azkar without internet",
+                              downloading: "Downloading", downloaded: "Downloaded: listening works offline",
+                              cancel: "Cancel", remove: "Remove downloads", downloadFailed: "Some files couldn't be downloaded. Try again.")
         case .fr: ListenTexts(listen: "Écouter", listenThis: "Écouter ce dhikr", listenAll: "Tout écouter", pause: "Pause",
                               resume: "Reprendre", stop: "Arrêter", next: "Suivant", previous: "Précédent",
-                              noVoice: "Aucune voix pour cette langue sur cet appareil")
+                              noVoice: "Aucune voix pour cette langue sur cet appareil",
+                              download: "Télécharger l'audio des azkar", downloadHint: "Écouter tous les azkar sans internet",
+                              downloading: "Téléchargement", downloaded: "Téléchargé : l'écoute fonctionne hors ligne",
+                              cancel: "Annuler", remove: "Supprimer les fichiers", downloadFailed: "Certains fichiers n'ont pas pu être téléchargés. Réessayez.")
         }
     }
 }

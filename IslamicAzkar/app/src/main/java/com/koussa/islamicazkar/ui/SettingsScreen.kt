@@ -27,6 +27,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccessTime
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.FormatSize
 import androidx.compose.material.icons.rounded.Info
@@ -211,6 +214,8 @@ fun SettingsScreen() {
         item { PrayerSettings() }
 
 
+        item { AudioDownloadSection() }
+
         item { SyncSection() }
 
         // Widgets (their own page; the tab bar holds the Record tab).
@@ -321,5 +326,56 @@ private fun TimeDialog(initial: Int, onDismiss: () -> Unit, onPick: (Int) -> Uni
                 TextButton({ onPick(state.hour * 60 + state.minute) }) { Text(s.ok, color = g.accent, fontWeight = FontWeight.SemiBold) }
             }
         }
+    }
+}
+
+/** Settings → download every dhikr's recording in the app's language, for listening offline. */
+@Composable
+private fun AudioDownloadSection() {
+    val ctx = LocalContext.current
+    val g = Glass.colors
+    val lang = Glass.lang
+    val t = com.koussa.islamicazkar.i18n.listenTexts(lang)
+    val dl = AudioDownloads
+    androidx.compose.runtime.LaunchedEffect(lang) { dl.refresh(ctx, lang) }
+    Column {
+    Spacer(Modifier.height(22.dp))
+    InsetGroup {
+        val status = when {
+            dl.running -> "${t.downloading} · ${lang.num(dl.done)} / ${lang.num(dl.total)}"
+            dl.complete -> t.downloaded
+            dl.failed -> t.downloadFailed
+            else -> t.downloadHint
+        }
+        ListRow(
+            t.download,
+            icon = if (dl.complete) Icons.Rounded.CheckCircle else Icons.Rounded.Download,
+            iconColor = if (dl.complete) Color(0xFF34C759) else Color(0xFF30B0C7),
+            subtitle = status,
+            onClick = when {
+                dl.running -> ({ dl.cancel() })
+                dl.complete -> null
+                else -> ({ dl.start(ctx, lang) })
+            },
+            trailing = {
+                when {
+                    dl.running -> Text(t.cancel, color = g.accent, fontSize = 15.sp)
+                    !dl.complete -> Icon(Icons.Rounded.Download, contentDescription = t.download, tint = g.accent)
+                    else -> {}
+                }
+            },
+        )
+        if (dl.running) {
+            androidx.compose.material3.LinearProgressIndicator(
+                progress = { dl.done.toFloat() / maxOf(dl.total, 1) },
+                modifier = Modifier.fillMaxWidth().padding(start = 58.dp, end = 16.dp, bottom = 12.dp),
+                color = g.accent, trackColor = g.separator,
+            )
+        }
+        if (!dl.running && dl.done > 0) {
+            RowDivider()
+            ListRow(t.remove, icon = Icons.Rounded.Delete, iconColor = Color(0xFFFF3B30), onClick = { dl.remove(ctx, lang) })
+        }
+    }
     }
 }

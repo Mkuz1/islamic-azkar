@@ -120,7 +120,9 @@ private struct HijriEntryView: View {
 struct ClockWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "ClockWidget", provider: SteppedProvider(step: 1, count: 60)) { e in
-            IslamicClockFace(date: e.date).padding(-6).containerBackground(for: .widget) { Color.clear }
+            IslamicClockFace(date: e.date).padding(-6)
+                // The theme's colour behind the round dial, so the widget's corners match it (not black).
+                .containerBackground(for: .widget) { SharedStore.palette.gradient.overlay(Color.black.opacity(0.12)) }
         }
         .configurationDisplayName("الساعة الإسلامية · Islamic clock")
         .description("An analog clock with an eight-pointed star and Arabic numerals.")

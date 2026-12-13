@@ -130,6 +130,8 @@ struct SettingsView: View {
             }
             #endif
 
+            AudioDownloadSection()
+
             SyncSection()
 
             Section(m.ourApps) {
@@ -213,5 +215,47 @@ struct SettingsView: View {
         ), displayedComponents: .hourAndMinute)
         // Same digits as the prayer times (Arabic-Indic in Arabic).
         .environment(\.locale, model.lang == .ar ? Locale(identifier: "ar@numbers=arab") : model.lang.locale)
+    }
+}
+
+/// Settings → download every dhikr's recording in the app's language, for listening offline.
+struct AudioDownloadSection: View {
+    @Environment(AppModel.self) private var model
+    private var dl: AudioDownloads { AudioDownloads.shared }
+
+    var body: some View {
+        let t = ListenTexts.of(model.lang), lang = model.lang
+        Section {
+            HStack(spacing: 12) {
+                SymbolSquare(symbol: dl.complete ? "checkmark.circle.fill" : "arrow.down.circle.fill",
+                             color: dl.complete ? .green : .teal, size: 30)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(t.download).foregroundStyle(.primary)
+                    if dl.running {
+                        ProgressView(value: Double(dl.done), total: Double(max(dl.total, 1)))
+                        Text("\(t.downloading) · \(lang.num(dl.done)) / \(lang.num(dl.total))")
+                            .font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                    } else {
+                        Text(dl.complete ? t.downloaded : dl.failed ? t.downloadFailed : t.downloadHint)
+                            .font(.caption).foregroundStyle(dl.failed && !dl.complete ? .orange : .secondary).lineLimit(2)
+                    }
+                }
+                Spacer()
+                if dl.running {
+                    Button(t.cancel) { dl.cancel() }.buttonStyle(.borderless)
+                } else if !dl.complete {
+                    Button { dl.start(lang) } label: {
+                        Image(systemName: "arrow.down.to.line").font(.body.weight(.semibold))
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel(t.download)
+                }
+            }
+            if dl.complete || (!dl.running && dl.done > 0) {
+                Button(t.remove, role: .destructive) { dl.remove(lang) }
+            }
+        }
+        .onAppear { dl.refresh(lang) }
+        .onChange(of: model.lang) { _, l in dl.refresh(l) }
     }
 }

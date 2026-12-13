@@ -195,7 +195,7 @@ struct ReaderView: View {
                     Image(systemName: "speaker.wave.2.fill")
                 }
                 .accessibilityLabel(lt.listenThis)
-                Button { speaker.play(items, from: index, all: true, lang: model.lang, source: reading.key) } label: {
+                Button { speaker.play(items, from: 0, all: true, lang: model.lang, source: reading.key) } label: {
                     Label(lt.listenAll, systemImage: "speaker.wave.3.fill").labelStyle(.titleAndIcon).font(.caption2).lineLimit(1)
                 }
             }

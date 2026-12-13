@@ -62,6 +62,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.koussa.islamicazkar.data.AzkarRepository
 import com.koussa.islamicazkar.data.Lang
 import com.koussa.islamicazkar.data.Zikr
 import com.koussa.islamicazkar.i18n.listenTexts
@@ -95,7 +96,7 @@ object RecordedAudio {
 
     fun file(ctx: Context, id: Int, lang: Lang): File? {
         val code = lang.code
-        val local = File(ctx.cacheDir, "listen-v1/$code/$id.m4a")
+        val local = local(ctx, id, lang)
         if (local.isFile && local.length() > 0) return local
         // One download per file, even when playing and prefetching ask for it at once.
         val lock = synchronized(locks) { locks.getOrPut(local.path) { Any() } }
@@ -104,6 +105,12 @@ object RecordedAudio {
             return download(code, id, local)
         }
     }
+
+    /** Kept with the app's files (not its cache), so downloads stay for offline listening. */
+    private fun dir(ctx: Context) = File(ctx.filesDir, "listen-v1")
+    private fun local(ctx: Context, id: Int, lang: Lang) = File(dir(ctx), "${lang.code}/$id.m4a")
+    fun isSaved(ctx: Context, id: Int, lang: Lang) = local(ctx, id, lang).let { it.isFile && it.length() > 0 }
+    fun removeAll(ctx: Context) { dir(ctx).deleteRecursively() }
 
     private fun download(code: String, id: Int, local: File): File? {
         return runCatching {
@@ -117,6 +124,70 @@ object RecordedAudio {
                 if (tmp.renameTo(local)) local else null
             } finally { c.disconnect() }
         }.getOrNull()
+    }
+}
+
+/** Settings → "Download azkar audio": every dhikr's recording in the app's language, kept on the
+ *  device so listening works without a connection. */
+object AudioDownloads {
+    var running by mutableStateOf(false); private set
+    var done by mutableIntStateOf(0); private set
+    var total by mutableIntStateOf(0); private set
+    /** The last run stopped early: offline, or the recordings aren't on the server. */
+    var failed by mutableStateOf(false); private set
+    val complete get() = total > 0 && done == total
+
+    @Volatile private var stop = false
+    private val main = Handler(Looper.getMainLooper())
+
+    /** Each dhikr once, with the language it is read in for the app's language. */
+    private fun list(ctx: Context, lang: Lang) = AzkarRepository.get(ctx).zikrById.values.sortedBy { it.id }
+        .map { it.id to ListenPlayer.spokenLang(it, lang) }
+
+    fun refresh(ctx: Context, lang: Lang) {
+        if (running) return
+        val l = list(ctx, lang)
+        total = l.size
+        done = l.count { RecordedAudio.isSaved(ctx, it.first, it.second) }
+    }
+
+    fun start(ctx: Context, lang: Lang) {
+        if (running) return
+        val app = ctx.applicationContext
+        val l = list(app, lang)
+        val todo = l.filterNot { RecordedAudio.isSaved(app, it.first, it.second) }
+        stop = false; failed = false; running = true
+        total = l.size; done = l.size - todo.size
+        val next = java.util.concurrent.atomic.AtomicInteger(0)
+        val streak = java.util.concurrent.atomic.AtomicInteger(0)
+        val left = java.util.concurrent.atomic.AtomicInteger(4)
+        val pool = Executors.newFixedThreadPool(4)
+        repeat(4) {
+            pool.execute {
+                while (!stop && streak.get() < 8) {
+                    val i = next.getAndIncrement()
+                    if (i >= todo.size) break
+                    val ok = RecordedAudio.file(app, todo[i].first, todo[i].second) != null
+                    if (ok) streak.set(0) else streak.incrementAndGet()
+                    main.post { if (ok) done++ }
+                }
+                if (left.decrementAndGet() == 0) main.post {
+                    running = false
+                    failed = !stop && done < total
+                    pool.shutdown()
+                }
+            }
+        }
+    }
+
+    fun cancel() { stop = true }
+
+    fun remove(ctx: Context, lang: Lang) {
+        stop = true
+        RecordedAudio.removeAll(ctx)
+        failed = false
+        running = false
+        refresh(ctx, lang)
     }
 }
 
@@ -383,7 +454,7 @@ fun ListenMenu(player: ListenPlayer, tv: Boolean) {
                 Hairline(Modifier.padding(start = 52.dp))
                 MenuRow(Icons.Rounded.KeyboardDoubleArrowDown, t.listenAll) {
                     val src = player.source ?: return@MenuRow
-                    player.play(ctx, src.focused(), all = true)
+                    player.play(ctx, 0, all = true)
                 }
                 if (player.active) {
                     Hairline(Modifier.padding(start = 52.dp))

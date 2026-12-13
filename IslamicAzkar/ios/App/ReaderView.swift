@@ -89,7 +89,7 @@ struct ReaderView: View {
                     let mine = speaker.isActive && speaker.source == reading.key
                     Button {
                         if mine { speaker.stop() } else {
-                            listen(items, from: items.firstIndex { left($0) > 0 } ?? 0, all: true)
+                            listen(items, from: 0, all: true)
                         }
                     } label: {
                         Label(mine ? listenTexts.stop : listenTexts.listenAll, systemImage: mine ? "stop.circle.fill" : "speaker.wave.2.fill")

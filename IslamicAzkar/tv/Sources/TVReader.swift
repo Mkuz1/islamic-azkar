@@ -52,7 +52,7 @@ struct TVReaderView: View {
                 Button { speaker.play(items, from: index, all: false, lang: lang, source: reading.key) } label: {
                     Label(t.listenThis, systemImage: "speaker.wave.2.fill")
                 }
-                Button { speaker.play(items, from: index, all: true, lang: lang, source: reading.key) } label: {
+                Button { speaker.play(items, from: 0, all: true, lang: lang, source: reading.key) } label: {
                     Label(t.listenAll, systemImage: "speaker.wave.3.fill")
                 }
                 if speaker.missingVoice { Text(t.noVoice).font(.caption).foregroundStyle(.secondary) }

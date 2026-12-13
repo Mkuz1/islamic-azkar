@@ -30,7 +30,7 @@
       thanks: "جزاك الله خيرًا! وصلنا بريدك وسنضيفك إلى المختبِرين قريبًا إن شاء الله.", failed: "تعذّر الإرسال، حاول مرة أخرى.",
       mushaf: "تطبيق المصحف", mushafText: "اقرأ القرآن الكريم بخط المصحف الشريف، صدقة جارية من فريقنا.", mushafCta: "حمّله من mushafapp.com",
       privacy: "سياسة الخصوصية", sunnahSrc: "من كتب السنة", quranSrc: "من القرآن الكريم", guide: "الدليل", guideCta: "خطوات العمرة من الإحرام إلى التقصير", readDuas: "أذكار هذه الخطوة", sources: "المصادر", dedication: "صدقة جارية عن محمد الكوسا وديمة غنوم وعائلاتهم",
-      listen: "استمع", listenThis: "استمع لهذا الذكر", listenAll: "استمع للكل", pause: "إيقاف مؤقت", resume: "متابعة", stop: "إيقاف", prev: "السابق", next: "التالي", noVoice: "لا يوجد صوت لهذه اللغة على هذا الجهاز",
+      download: "تنزيل صوت الأذكار", downloadHint: "للاستماع إلى كل الأذكار دون إنترنت", downloading: "جارٍ التنزيل", downloaded: "تم التنزيل، الاستماع يعمل دون إنترنت", cancel: "إلغاء", removeDl: "حذف الملفات", downloadFailed: "تعذّر تنزيل بعض الملفات، حاول مرة أخرى", listen: "استمع", listenThis: "استمع لهذا الذكر", listenAll: "استمع للكل", pause: "إيقاف مؤقت", resume: "متابعة", stop: "إيقاف", prev: "السابق", next: "التالي", noVoice: "لا يوجد صوت لهذه اللغة على هذا الجهاز",
       cat: { prayer: "الصلاة والمسجد", sleep: "النوم والاستيقاظ", home: "البيت والطهارة", hardship: "الكرب والحماية", illness: "المرض والجنائز", food: "الطعام والصيام", family: "الأسرة والمعاملات", travel: "السفر", nature: "الطبيعة والأحوال", hajj: "الحج والعمرة", quran: "أدعية من القرآن", sunnah: "أدعية من السنة", ruqyah: "الرقية الشرعية", names: "أسماء الله الحسنى", praise: "الذكر والاستغفار" },
     },
     en: {
@@ -59,7 +59,7 @@
       thanks: "Jazak Allah khayran! We got your address and will add you to the testers soon, in sha Allah.", failed: "Couldn’t send it. Please try again.",
       mushaf: "Mushaf app", mushafText: "Read the Holy Quran in the script of the printed Mushaf, a sadaqa jariyah from our team.", mushafCta: "Download from mushafapp.com",
       privacy: "Privacy policy", sunnahSrc: "From the hadith collections", quranSrc: "From the Holy Quran", guide: "Guide", guideCta: "Every step from iḥrām to the haircut", readDuas: "Words to say", sources: "Sources", dedication: "On behalf of Mohamad Al-Koussa, Dima Ghannoum and their families",
-      listen: "Listen", listenThis: "Listen to this dhikr", listenAll: "Listen to all", pause: "Pause", resume: "Resume", stop: "Stop", prev: "Previous", next: "Next", noVoice: "No voice for this language on this device",
+      download: "Download azkar audio", downloadHint: "Listen to all the azkar without internet", downloading: "Downloading", downloaded: "Downloaded: listening works offline", cancel: "Cancel", removeDl: "Remove downloads", downloadFailed: "Some files couldn't be downloaded. Try again.", listen: "Listen", listenThis: "Listen to this dhikr", listenAll: "Listen to all", pause: "Pause", resume: "Resume", stop: "Stop", prev: "Previous", next: "Next", noVoice: "No voice for this language on this device",
       cat: { prayer: "Prayer & Mosque", sleep: "Sleep & Waking", home: "Home & Purity", hardship: "Distress & Protection", illness: "Illness & Funerals", food: "Food & Fasting", family: "Family & Social", travel: "Travel", nature: "Nature & Weather", hajj: "Hajj & Umrah", quran: "Duas from the Quran", sunnah: "Duas from the Sunnah", ruqyah: "Ruqyah", names: "The 99 Names of Allah", praise: "Praise & Forgiveness" },
     },
     fr: {
@@ -88,7 +88,7 @@
       thanks: "Jazak Allah khayran ! Nous avons bien reçu votre adresse et vous ajouterons aux testeurs très bientôt, in shâ Allah.", failed: "Échec de l’envoi. Réessayez.",
       mushaf: "Application Mushaf", mushafText: "Lisez le Saint Coran dans l’écriture du Mushaf imprimé, une sadaqa jariya de notre équipe.", mushafCta: "Télécharger sur mushafapp.com",
       privacy: "Confidentialité", sunnahSrc: "Des recueils de hadiths", quranSrc: "Du Saint Coran", guide: "Guide", guideCta: "Chaque étape, de l’iḥrām à la coupe des cheveux", readDuas: "Paroles à dire", sources: "Sources", dedication: "Au nom de Mohamad Al-Koussa, Dima Ghannoum et de leurs familles",
-      listen: "Écouter", listenThis: "Écouter ce dhikr", listenAll: "Tout écouter", pause: "Pause", resume: "Reprendre", stop: "Arrêter", prev: "Précédent", next: "Suivant", noVoice: "Aucune voix pour cette langue sur cet appareil",
+      download: "Télécharger l'audio des azkar", downloadHint: "Écouter tous les azkar sans internet", downloading: "Téléchargement", downloaded: "Téléchargé : l'écoute fonctionne hors ligne", cancel: "Annuler", removeDl: "Supprimer les fichiers", downloadFailed: "Certains fichiers n'ont pas pu être téléchargés. Réessayez.", listen: "Écouter", listenThis: "Écouter ce dhikr", listenAll: "Tout écouter", pause: "Pause", resume: "Reprendre", stop: "Arrêter", prev: "Précédent", next: "Suivant", noVoice: "Aucune voix pour cette langue sur cet appareil",
       cat: { prayer: "Prière & mosquée", sleep: "Sommeil & réveil", home: "Maison & purification", hardship: "Détresse & protection", illness: "Maladie & funérailles", food: "Repas & jeûne", family: "Famille & société", travel: "Voyage", nature: "Nature & météo", hajj: "Hajj & Omra", quran: "Invocations du Coran", sunnah: "Invocations de la Sunna", ruqyah: "La roqya", names: "Les 99 noms d'Allah", praise: "Louange & pardon" },
     },
   };
@@ -568,6 +568,62 @@
   const AUDIO_BASE = "https://islamicazkar.net/audio/v1/";
   const audio = typeof Audio === "function" ? new Audio() : null;
   if (audio) { audio.preload = "auto"; audio.addEventListener("ended", () => finished(L.gen)); }
+  // Settings → "Download azkar audio": every dhikr's recording in the chosen language, kept in the
+  // browser's Cache Storage so listening works offline.
+  const AUDIO_CACHE = "listen-v1";
+  const hasCache = !!window.caches;
+  const saved = new Set();   // recordings in the cache (their URLs)
+  const ADL = { running: false, done: 0, total: 0, failed: false, stop: false };
+  function audioURL(z, l) { return AUDIO_BASE + l + "/" + z.id + ".m4a"; }
+  function allSpoken() { return [...index.items.values()].map(({ z }) => audioURL(z, spoken(z, lang).lang)).filter((u, i, a) => a.indexOf(u) === i); }
+  async function loadSaved() {
+    if (!hasCache) return;
+    try { (await (await caches.open(AUDIO_CACHE)).keys()).forEach(r => saved.add(r.url)); } catch (e) { /* no storage */ }
+  }
+  function dlCount() { const all = allSpoken(); return { total: all.length, done: all.filter(u => saved.has(u)).length }; }
+  async function downloadAll(update) {
+    if (ADL.running || !hasCache) return;
+    const all = allSpoken(), todo = all.filter(u => !saved.has(u));
+    Object.assign(ADL, { running: true, failed: false, stop: false, total: all.length, done: all.length - todo.length });
+    update();
+    let cache;
+    try { cache = await caches.open(AUDIO_CACHE); } catch (e) { Object.assign(ADL, { running: false, failed: true }); return update(); }
+    let streak = 0, k = 0;
+    const worker = async () => {
+      while (!ADL.stop && k < todo.length && streak < 8) {
+        const u = todo[k++];
+        try {
+          const r = await fetch(u);
+          if (!r.ok) throw new Error(r.status);
+          await cache.put(u, r);
+          saved.add(u); ADL.done++; streak = 0;
+        } catch (e) { streak++; }
+        update();
+      }
+    };
+    await Promise.all([worker(), worker(), worker(), worker()]);
+    ADL.running = false; ADL.failed = !ADL.stop && ADL.done < ADL.total;
+    update();
+  }
+  async function removeDownloads() {
+    ADL.stop = true;
+    try { await caches.delete(AUDIO_CACHE); } catch (e) { /* nothing saved */ }
+    saved.clear(); Object.assign(ADL, { done: 0, failed: false });
+  }
+  loadSaved();
+  function downloadRow() {
+    if (!hasCache || !audio) return "";
+    const t = s(), c = ADL.running ? ADL : Object.assign(dlCount(), { failed: ADL.failed });
+    const complete = c.total > 0 && c.done === c.total;
+    const status = ADL.running ? `${t.downloading} · ${num(c.done)} / ${num(c.total)}` : complete ? t.downloaded : c.failed ? t.downloadFailed : t.downloadHint;
+    return `<div class="row dl-row" style="display:block"><b>${t.download}</b>
+      ${ADL.running ? `<progress max="${c.total}" value="${c.done}" style="width:100%;margin-top:8px"></progress>` : ""}
+      <small style="display:block;color:${c.failed && !complete && !ADL.running ? "#c77700" : "var(--text2)"};margin-top:6px">${status}</small>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        ${ADL.running ? `<button class="pill press" id="dl-cancel">${t.cancel}</button>` : complete ? "" : `<button class="pill press" id="dl-start">${svg("all")}${t.download}</button>`}
+        ${!ADL.running && c.done > 0 ? `<button class="pill press" id="dl-remove">${t.removeDl}</button>` : ""}
+      </div></div>`;
+  }
   function listenButton() {
     if (!canSpeak() && !audio) return "";
     const t = s();
@@ -626,7 +682,7 @@
     const cards = cardsInOrder();
     if (!cards.length || (!canSpeak() && !audio)) return;
     const go = () => {
-      Object.assign(L, { active: true, paused: false, all, i: cardInView(), ids: cards.map(c => +c.dataset.id), key: document.getElementById("cards").dataset.key, lang });
+      Object.assign(L, { active: true, paused: false, all, i: all ? 0 : cardInView(), ids: cards.map(c => +c.dataset.id), key: document.getElementById("cards").dataset.key, lang });
       renderPlayer();
       speakCurrent();
       if (all && audio) prefetchReading();
@@ -659,8 +715,18 @@
     const sp = spoken(z, L.lang);
     if (!audio) return speakWithVoice(gen, sp);
     audio.onerror = () => { if (gen === L.gen) speakWithVoice(gen, sp); };
-    audio.src = AUDIO_BASE + sp.lang + "/" + z.id + ".m4a";
-    audio.play().catch(e => { if (gen === L.gen && e && e.name !== "AbortError") speakWithVoice(gen, sp); });
+    const url = audioURL(z, sp.lang);
+    const play = src => {
+      if (gen !== L.gen) return;
+      audio.src = src;
+      audio.play().catch(e => { if (gen === L.gen && e && e.name !== "AbortError") speakWithVoice(gen, sp); });
+    };
+    // Offline: the downloaded copy. (Online the network copy plays at once, from the browser's cache.)
+    if (!navigator.onLine && saved.has(url)) {
+      caches.open(AUDIO_CACHE).then(c => c.match(url)).then(r => r ? r.blob() : null)
+        .then(b => { if (audio._blob) URL.revokeObjectURL(audio._blob); audio._blob = b ? URL.createObjectURL(b) : null; play(audio._blob || url); })
+        .catch(() => play(url));
+    } else play(url);
   }
   /** The browser's own voice, when the recording can't be played. */
   function speakWithVoice(gen, sp) {
@@ -824,6 +890,7 @@
           <label class="pick"><span>${t.orCity}</span><select id="city"><option value="">—</option>${P ? P.CITIES.map((c, i) => `<option value="${i}" ${prefs.place && !prefs.place.mine && prefs.place.name === c.name ? "selected" : ""}>${esc(lang === "ar" ? c.ar : c.name)}</option>`).join("") : ""}</select></label>
           <label class="pick"><span>${t.method}</span><select id="method">${t.methods.map((m, i) => `<option value="${i}" ${prefs.method === i ? "selected" : ""}>${esc(m)}</option>`).join("")}</select></label>
           <button class="row" data-toggle="hanafi" style="width:100%;padding-inline:0"><span class="t"><b style="font-weight:500">${t.hanafi}</b></span><span class="switch ${prefs.hanafi ? "on" : ""}"></span></button></div>
+        <div class="dl-slot">${downloadRow()}</div>
         <div class="row" style="display:block"><b>${t.theme}</b><div class="seg" style="margin-top:8px;display:flex">${["system", "light", "dark"].map(k => `<button style="flex:1" data-theme-set="${k}" class="${prefs.theme === k ? "on" : ""}">${t[k]}</button>`).join("")}</div></div>
         <button class="btn press" style="width:100%;margin-top:12px" id="close-sheet">${t.close}</button></div>`;
     };
@@ -847,6 +914,10 @@
         return;
       }
       if (!el) return;
+      const dlUpdate = () => { const slot = scrim.querySelector(".dl-slot"); if (slot) slot.innerHTML = downloadRow(); };
+      if (el.id === "dl-start") { downloadAll(dlUpdate); return; }
+      if (el.id === "dl-cancel") { ADL.stop = true; return; }
+      if (el.id === "dl-remove") { removeDownloads().then(dlUpdate); return; }
       if (el.dataset.toggle) { prefs[el.dataset.toggle] = !prefs[el.dataset.toggle]; applyPrefs(); render(); }
       if (el.dataset.themeSet) { prefs.theme = el.dataset.themeSet; applyPrefs(); render(); }
     });
