@@ -190,6 +190,10 @@ final class AppModel {
         case "guide": homePath = [.guide("umrah")]
         case "sunnah": homePath = [.reader(.chapter(134), focus: nil)]
         case "quran": homePath = [.reader(.chapter(137), focus: nil)]
+        case "nowplaying":   // Home while the morning azkar play (the player bar on every page)
+            tab = .home
+            AzkarSpeaker.shared.preview(AzkarData.shared.items(.morning), at: 3, source: "morning",
+                                        title: AzkarData.shared.title(.morning, self.s, lang))
         default: tab = .home
         }
         // `-ciTap dedication|home`: 2 s after launch, open the morning azkar the way a tap does

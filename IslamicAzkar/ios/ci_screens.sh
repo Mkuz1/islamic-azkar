@@ -19,6 +19,8 @@ shot 04-reader-fr-dark reader fr 1
 shot 04b-listen-ar listen ar 0
 shot 04c-listen-en-dark listen en 1
 shot 04d-listen-fr listen fr 0
+shot 04e-nowplaying-ar nowplaying ar 0
+shot 04f-nowplaying-en-dark nowplaying en 1
 shot 05-done-ar celebration ar 0
 shot 06-tasbih-ar tasbih ar 0
 shot 07-widgets-ar widgets ar 0

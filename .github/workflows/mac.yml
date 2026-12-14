@@ -83,6 +83,9 @@ jobs:
           check reader-en reader en
           check listen-ar listen ar
           check listen-en listen en
+          check reader-ar reader ar
+          check nowplaying-en nowplaying en
+          check nowplaying-ar nowplaying ar
           check guide-fr guide fr
           check tap-dedication-en dedication en -ciTap dedication
           check tap-home-ar home ar -ciTap home
