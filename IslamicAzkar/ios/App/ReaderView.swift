@@ -196,7 +196,10 @@ struct ListenBar: View {
             control("xmark", t.stop) { speaker.stop() }
         }
         .padding(.horizontal, 12).padding(.vertical, 10)
+        // Over the page's content wherever it shows: a solid base under the card, so the list doesn't show through.
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         .glassCard()
+        .shadow(color: .black.opacity(0.12), radius: 14, y: 4)
     }
 
     private func control(_ symbol: String, _ label: String, big: Bool = false, _ action: @escaping () -> Void) -> some View {
