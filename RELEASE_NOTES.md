@@ -1,14 +1,8 @@
-- New: the 99 Names of Allah, each with its meaning in English, French and Arabic.
-- New: Ruqyah, the verses and supplications for healing taught in the authentic Sunnah.
-- New: the authentic wordings of the salawat on the Prophet ﷺ, and more duas from al-Bukhari, Muslim and other sahih sources.
-- The round prayer widget on the Lock Screen shows the prayer's name; iPad tabs follow the app's language.
+- New: listen to the azkar, read aloud in the app's language (Arabic, English or French), with the Quran verses recited. Play one dhikr, or a whole reading such as the morning or evening azkar from start to end.
+- New: download all the azkar audio in Settings to listen offline.
 
-- جديد: أسماء الله الحسنى مع معانيها بالعربية والإنجليزية والفرنسية.
-- جديد: الرقية الشرعية من القرآن والسنة الصحيحة.
-- جديد: صيغ الصلاة على النبي ﷺ الثابتة، وأدعية أخرى من البخاري ومسلم وغيرهما من الصحاح.
-- أداة الصلاة الدائرية تُظهر اسم الصلاة، وتبويبات الآيباد تتبع لغة التطبيق.
+- جديد: استمع إلى الأذكار مقروءة بلغة التطبيق (العربية أو الإنجليزية أو الفرنسية)، والآيات مرتّلة. شغّل ذكرًا واحدًا، أو وردًا كاملًا كأذكار الصباح أو المساء من أوله إلى آخره.
+- جديد: نزّل صوت الأذكار كلها من الإعدادات للاستماع دون اتصال.
 
-- Nouveau : les 99 Noms d'Allah, avec leur sens en français, en anglais et en arabe.
-- Nouveau : la Roqya, les versets et invocations de guérison enseignés par la Sunna authentique.
-- Nouveau : les formules authentiques de la prière sur le Prophète ﷺ, et d'autres invocations d'al-Bukhari, Muslim et d'autres sources authentiques.
-- Le widget rond de prière affiche le nom de la prière ; les onglets de l'iPad suivent la langue de l'application.
+- Nouveau : écoutez les adhkar, lus dans la langue de l'application (arabe, anglais ou français), avec les versets du Coran récités. Écoutez un seul dhikr, ou une lecture entière comme les adhkar du matin ou du soir, du début à la fin.
+- Nouveau : téléchargez l'audio de tous les adhkar dans les Réglages pour l'écouter hors connexion.
