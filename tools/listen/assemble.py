@@ -3,12 +3,13 @@
 the voice's clips in order, and in Arabic the Quran verses from Salah Bukhatir's recitation (cut where a
 dhikr quotes only part of a verse, see align.py). Every part is brought to the same loudness, with short
 pauses between parts. Runs on a Mac (afconvert encodes the AAC files).
-Usage: assemble.py <plan.json> <jobs.json> <cuts.json> <clips dir> <verse mp3 dir> <out dir>"""
+Usage: assemble.py <plan.json> <jobs.json> <cuts.json> <clips dir> <verse mp3 dir> <out dir> [langs, e.g. ar]"""
 import json, os, subprocess, sys
 import numpy as np, soundfile as sf
 
 plan, jobs, cuts = (json.load(open(p)) for p in sys.argv[1:4])
 clips, verses, out = sys.argv[4:7]
+LANGS = sys.argv[7].split(",") if len(sys.argv) > 7 else ["ar", "en", "fr"]
 SR = 44100
 
 def load(path):
@@ -64,11 +65,12 @@ def write(lang, zid, a):
 
 missing, made = [], 0
 for zid, segs in plan.items():
-    for lang in ("en", "fr"):
+    for lang in [x for x in ("en", "fr") if x in LANGS]:
         if (lang, zid) in keys:
             a = voice(lang, zid)
             if a is None: missing.append(f"{lang}/{zid}"); continue
             write(lang, zid, a); made += 1
+    if "ar" not in LANGS: continue
     parts, ok = [], True
     for i, g in enumerate(segs):
         if "tts" in g:

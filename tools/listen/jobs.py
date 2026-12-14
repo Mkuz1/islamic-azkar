@@ -34,6 +34,17 @@ def chunks(t, limit=260):
     if cur: out.append(cur)
     return out
 
+_AR_MARKS = re.compile(r"[ؐ-ًؚ-ٰٟـ]")
+_NOTE = re.compile(r"مر|ثلاث|اربع|أربع|سبع|عشر|مائه|مائة|ماية|مئة|إذا أصبح|إذا أمسى|اذا اصبح|يبدأ|يفعل|الكسل")
+
+def drop_notes(t):
+    """The count and instruction notes in brackets («(ثلاثَ مرَّاتٍ)», «(إذا أصبحَ)»), which the screen shows
+    but a reader does not say (the voice also tends to make up words after them)."""
+    t = re.sub(r"\(([^)]*)\)", lambda m: " " if _NOTE.search(_AR_MARKS.sub("", m.group(1))) else m.group(0), t)
+    t = re.sub(r"\[([^\]]*)\]", lambda m: " " if re.search(r"وإذا|إذا أمسى|إذا أصبح", _AR_MARKS.sub("", m.group(1))) else m.group(0), t)
+    t = re.sub(r"[،,]?\s*أَوْ\s*(?=[،,.]?\s*$)", "", t.strip())       # «… (عشر مرات)، أَوْ (مرة واحدة)»
+    return re.sub(r"\s+([،,.])", r"\1", t)
+
 jobs = []
 for z in items:
     i = z["id"]
@@ -44,7 +55,9 @@ for z in items:
                 jobs.append({"key": f"{i}-{k}", "lang": lang, "text": c})
     for s, seg in enumerate(plan[str(i)]):
         if "tts" in seg:
-            t = clean(seg["tts"])
+            t = clean(drop_notes(seg["tts"]))
+            if not re.search(r"[ء-ي]", t):
+                continue
             for k, c in enumerate(chunks(t)):
                 jobs.append({"key": f"{i}-s{s}-{k}", "lang": "ar", "text": c})
 json.dump(jobs, open(sys.argv[2], "w"), ensure_ascii=False)
