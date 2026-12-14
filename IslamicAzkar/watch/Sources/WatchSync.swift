@@ -20,7 +20,16 @@ final class WatchSync: NSObject, WCSessionDelegate {
 
     func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {
         take(session.receivedApplicationContext)
+        DispatchQueue.main.async { self.sendTasbih() }
     }
 
     func session(_ session: WCSession, didReceiveApplicationContext context: [String: Any]) { take(context) }
+
+    /// Hands the iPhone this watch's tasbih counts (no sync code needed); the newest replaces any not
+    /// yet delivered, and it arrives when the iPhone app next runs.
+    func sendTasbih() {
+        let s = WCSession.default
+        guard WCSession.isSupported(), s.activationState == .activated else { return }
+        try? s.updateApplicationContext(["tasbih": TasbihHistory.ownByDay(), "tasbih_device": AzkarSync.device])
+    }
 }

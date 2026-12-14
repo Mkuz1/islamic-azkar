@@ -45,7 +45,9 @@ enum AzkarSync {
 
     /// What this device sends: its azkar record and its tasbih counts.
     private static func record() -> [String: Any] {
-        ["days": AzkarHistory.readingsByDay(), "tasbih": [device: TasbihHistory.ownByDay()]]
+        // Also the Apple Watch's counts that came through this iPhone (the server keeps the larger per day).
+        var tasbih = TasbihHistory.linked(); tasbih[device] = TasbihHistory.ownByDay()
+        return ["days": AzkarHistory.readingsByDay(), "tasbih": tasbih]
     }
 
     private static var pending: DispatchWorkItem?

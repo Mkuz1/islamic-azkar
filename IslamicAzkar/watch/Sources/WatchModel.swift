@@ -141,6 +141,7 @@ final class WatchModel {
         TasbihHistory.add()
         historyVersion += 1
         shareSoon()
+        WatchSync.shared.sendTasbih()   // to the iPhone at once (the newest replaces the last)
         let round = tasbihTarget > 0 && tasbihCount % tasbihTarget == 0
         WKInterfaceDevice.current().play(round ? .success : .click)
     }

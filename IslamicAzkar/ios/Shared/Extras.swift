@@ -442,11 +442,37 @@ enum TasbihHistory {
         return r
     }
 
-    /// The other devices' counts, as the server has them (it only ever keeps the larger).
+    /// The other devices' counts, as the server has them (it only ever keeps the larger). Counts that
+    /// arrived straight from the Apple Watch are kept too, the larger of the two for each day.
     static func setRemote(_ all: [String: [String: Int]], device: String) {
         var r = all
+        for (dev, days) in linked() { r[dev] = maxMerge(r[dev] ?? [:], days) }
         r[device] = nil
         if let data = try? JSONEncoder().encode(r) { SharedStore.defaults.set(data, forKey: remoteKey) }
+    }
+
+    // MARK: The paired Apple Watch's counts, sent straight to the iPhone (no sync code needed)
+
+    private static let linkedKey = "tasbih_linked"
+
+    /// The counts other devices handed this one directly (the watch, through the iPhone).
+    static func linked() -> [String: [String: Int]] {
+        guard let data = SharedStore.defaults.data(forKey: linkedKey),
+              let r = try? JSONDecoder().decode([String: [String: Int]].self, from: data) else { return [:] }
+        return r
+    }
+
+    /// Takes the watch's own daily counts: shown with this device's, and passed on by sync.
+    static func addLinked(_ days: [String: Int], device: String) {
+        guard !device.isEmpty, device != AzkarSync.device else { return }
+        var l = linked(); l[device] = maxMerge(l[device] ?? [:], days)
+        if let data = try? JSONEncoder().encode(l) { SharedStore.defaults.set(data, forKey: linkedKey) }
+        var r = remote(); r[device] = maxMerge(r[device] ?? [:], days)
+        if let data = try? JSONEncoder().encode(r) { SharedStore.defaults.set(data, forKey: remoteKey) }
+    }
+
+    private static func maxMerge(_ a: [String: Int], _ b: [String: Int]) -> [String: Int] {
+        a.merging(b) { max($0, $1) }
     }
 }
 

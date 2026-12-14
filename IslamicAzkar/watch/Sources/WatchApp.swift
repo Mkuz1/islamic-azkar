@@ -26,8 +26,23 @@ struct IslamicAzkarWatchApp: App {
                     WatchDelegate.scheduleRefresh()
                 }
         }
-        .onChange(of: phase) { _, p in if p == .active { model.share(); model.syncNow(); Task { await Reminders.schedule(model) } } }
+        .onChange(of: phase) { _, p in
+            if p == .active { model.share(); model.syncNow(); Task { await Reminders.schedule(model) } }
+            // Leaving the app (wrist down): send the tasbih counts now, not after the pause the
+            // counting waits for, which the app doesn't live to see.
+            if p == .background || p == .inactive {
+                WatchSync.shared.sendTasbih()
+                ProcessInfo.processInfo.performExpiringActivity(withReason: "sync") { expired in
+                    guard !expired else { return }
+                    let done = DispatchSemaphore(value: 0)
+                    Task { await AzkarSync.syncNow(); done.signal() }
+                    _ = done.wait(timeout: .now() + 20)
+                }
+            }
+        }
         .backgroundTask(.appRefresh(WatchDelegate.refreshID)) {
+            WatchSync.shared.sendTasbih()
+            await AzkarSync.syncNow()
             await Reminders.schedule(model)
             await WatchDelegate.scheduleRefresh()
         }
