@@ -188,11 +188,16 @@ struct ListenBar: View {
                     .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
             }
             Spacer(minLength: 4)
-            control("backward.fill", t.previous) { speaker.previous() }.disabled(speaker.index == 0)
-            control(speaker.isPaused ? "play.fill" : "pause.fill", speaker.isPaused ? t.resume : t.pause, big: true) {
-                speaker.isPaused ? speaker.resume() : speaker.pause()
+            // Previous, play, next stay left to right in Arabic too, as on the Lock Screen and in every player
+            // (a right-to-left row put "previous" on the right with its arrow still pointing left).
+            HStack(spacing: 6) {
+                control("backward.fill", t.previous) { speaker.previous() }.disabled(speaker.index == 0)
+                control(speaker.isPaused ? "play.fill" : "pause.fill", speaker.isPaused ? t.resume : t.pause, big: true) {
+                    speaker.isPaused ? speaker.resume() : speaker.pause()
+                }
+                control("forward.fill", t.next) { speaker.next() }.disabled(speaker.index + 1 >= speaker.items.count)
             }
-            control("forward.fill", t.next) { speaker.next() }.disabled(speaker.index + 1 >= speaker.items.count)
+            .environment(\.layoutDirection, .leftToRight)
             control("xmark", t.stop) { speaker.stop() }
         }
         .padding(.horizontal, 12).padding(.vertical, 10)
