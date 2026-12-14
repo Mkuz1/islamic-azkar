@@ -30,7 +30,7 @@
       thanks: "جزاك الله خيرًا! وصلنا بريدك وسنضيفك إلى المختبِرين قريبًا إن شاء الله.", failed: "تعذّر الإرسال، حاول مرة أخرى.",
       mushaf: "تطبيق المصحف", mushafText: "اقرأ القرآن الكريم بخط المصحف الشريف، صدقة جارية من فريقنا.", mushafCta: "حمّله من mushafapp.com",
       privacy: "سياسة الخصوصية", sunnahSrc: "من كتب السنة", quranSrc: "من القرآن الكريم", guide: "الدليل", guideCta: "خطوات العمرة من الإحرام إلى التقصير", readDuas: "أذكار هذه الخطوة", sources: "المصادر", dedication: "صدقة جارية عن محمد الكوسا وديمة غنوم وعائلاتهم",
-      download: "تنزيل صوت الأذكار", downloadHint: "للاستماع إلى كل الأذكار دون إنترنت", downloading: "جارٍ التنزيل", downloaded: "تم التنزيل، الاستماع يعمل دون إنترنت", cancel: "إلغاء", removeDl: "حذف الملفات", downloadFailed: "تعذّر تنزيل بعض الملفات، حاول مرة أخرى", listen: "استمع", listenThis: "استمع لهذا الذكر", listenAll: "استمع للكل", pause: "إيقاف مؤقت", resume: "متابعة", stop: "إيقاف", prev: "السابق", next: "التالي", noVoice: "لا يوجد صوت لهذه اللغة على هذا الجهاز",
+      download: "تنزيل صوت الأذكار", downloadHint: "للاستماع إلى كل الأذكار دون إنترنت", downloading: "جارٍ التنزيل", downloaded: "تم التنزيل، الاستماع يعمل دون إنترنت", cancel: "إلغاء", removeDl: "حذف الملفات", downloadFailed: "تعذّر تنزيل بعض الملفات، حاول مرة أخرى", listen: "استمع", listenThis: "استمع لهذا الذكر", listenAll: "تشغيل الكل", pause: "إيقاف مؤقت", resume: "متابعة", stop: "إيقاف", prev: "السابق", next: "التالي", noVoice: "لا يوجد صوت لهذه اللغة على هذا الجهاز",
       cat: { prayer: "الصلاة والمسجد", sleep: "النوم والاستيقاظ", home: "البيت والطهارة", hardship: "الكرب والحماية", illness: "المرض والجنائز", food: "الطعام والصيام", family: "الأسرة والمعاملات", travel: "السفر", nature: "الطبيعة والأحوال", hajj: "الحج والعمرة", quran: "أدعية من القرآن", sunnah: "أدعية من السنة", ruqyah: "الرقية الشرعية", names: "أسماء الله الحسنى", praise: "الذكر والاستغفار" },
     },
     en: {
@@ -59,7 +59,7 @@
       thanks: "Jazak Allah khayran! We got your address and will add you to the testers soon, in sha Allah.", failed: "Couldn’t send it. Please try again.",
       mushaf: "Mushaf app", mushafText: "Read the Holy Quran in the script of the printed Mushaf, a sadaqa jariyah from our team.", mushafCta: "Download from mushafapp.com",
       privacy: "Privacy policy", sunnahSrc: "From the hadith collections", quranSrc: "From the Holy Quran", guide: "Guide", guideCta: "Every step from iḥrām to the haircut", readDuas: "Words to say", sources: "Sources", dedication: "On behalf of Mohamad Al-Koussa, Dima Ghannoum and their families",
-      download: "Download azkar audio", downloadHint: "Listen to all the azkar without internet", downloading: "Downloading", downloaded: "Downloaded: listening works offline", cancel: "Cancel", removeDl: "Remove downloads", downloadFailed: "Some files couldn't be downloaded. Try again.", listen: "Listen", listenThis: "Listen to this dhikr", listenAll: "Listen to all", pause: "Pause", resume: "Resume", stop: "Stop", prev: "Previous", next: "Next", noVoice: "No voice for this language on this device",
+      download: "Download azkar audio", downloadHint: "Listen to all the azkar without internet", downloading: "Downloading", downloaded: "Downloaded: listening works offline", cancel: "Cancel", removeDl: "Remove downloads", downloadFailed: "Some files couldn't be downloaded. Try again.", listen: "Listen", listenThis: "Listen to this dhikr", listenAll: "Play all", pause: "Pause", resume: "Resume", stop: "Stop", prev: "Previous", next: "Next", noVoice: "No voice for this language on this device",
       cat: { prayer: "Prayer & Mosque", sleep: "Sleep & Waking", home: "Home & Purity", hardship: "Distress & Protection", illness: "Illness & Funerals", food: "Food & Fasting", family: "Family & Social", travel: "Travel", nature: "Nature & Weather", hajj: "Hajj & Umrah", quran: "Duas from the Quran", sunnah: "Duas from the Sunnah", ruqyah: "Ruqyah", names: "The 99 Names of Allah", praise: "Praise & Forgiveness" },
     },
     fr: {
@@ -88,7 +88,7 @@
       thanks: "Jazak Allah khayran ! Nous avons bien reçu votre adresse et vous ajouterons aux testeurs très bientôt, in shâ Allah.", failed: "Échec de l’envoi. Réessayez.",
       mushaf: "Application Mushaf", mushafText: "Lisez le Saint Coran dans l’écriture du Mushaf imprimé, une sadaqa jariya de notre équipe.", mushafCta: "Télécharger sur mushafapp.com",
       privacy: "Confidentialité", sunnahSrc: "Des recueils de hadiths", quranSrc: "Du Saint Coran", guide: "Guide", guideCta: "Chaque étape, de l’iḥrām à la coupe des cheveux", readDuas: "Paroles à dire", sources: "Sources", dedication: "Au nom de Mohamad Al-Koussa, Dima Ghannoum et de leurs familles",
-      download: "Télécharger l'audio des azkar", downloadHint: "Écouter tous les azkar sans internet", downloading: "Téléchargement", downloaded: "Téléchargé : l'écoute fonctionne hors ligne", cancel: "Annuler", removeDl: "Supprimer les fichiers", downloadFailed: "Certains fichiers n'ont pas pu être téléchargés. Réessayez.", listen: "Écouter", listenThis: "Écouter ce dhikr", listenAll: "Tout écouter", pause: "Pause", resume: "Reprendre", stop: "Arrêter", prev: "Précédent", next: "Suivant", noVoice: "Aucune voix pour cette langue sur cet appareil",
+      download: "Télécharger l'audio des azkar", downloadHint: "Écouter tous les azkar sans internet", downloading: "Téléchargement", downloaded: "Téléchargé : l'écoute fonctionne hors ligne", cancel: "Annuler", removeDl: "Supprimer les fichiers", downloadFailed: "Certains fichiers n'ont pas pu être téléchargés. Réessayez.", listen: "Écouter", listenThis: "Écouter ce dhikr", listenAll: "Tout lire", pause: "Pause", resume: "Reprendre", stop: "Arrêter", prev: "Précédent", next: "Suivant", noVoice: "Aucune voix pour cette langue sur cet appareil",
       cat: { prayer: "Prière & mosquée", sleep: "Sommeil & réveil", home: "Maison & purification", hardship: "Détresse & protection", illness: "Maladie & funérailles", food: "Repas & jeûne", family: "Famille & société", travel: "Voyage", nature: "Nature & météo", hajj: "Hajj & Omra", quran: "Invocations du Coran", sunnah: "Invocations de la Sunna", ruqyah: "La roqya", names: "Les 99 noms d'Allah", praise: "Louange & pardon" },
     },
   };
@@ -361,7 +361,7 @@
     }).join("");
     const nav = g.steps.map((st, si) => `<a class="press" href="#/umrah" data-step="${si + 1}">${num(si + 1)}</a>`).join("");
     return shell("read", `
-      <div class="reader-head glass"><a class="back" href="#/cat/hajj">${svg("back")}${t.back}</a><span class="progress"><i id="prog"></i></span><span class="prog-label" id="prog-label"></span>${listenButton()}</div>
+      <div class="reader-head glass"><a class="back" href="#/cat/hajj">${svg("back")}${t.back}</a><span class="progress"><i id="prog"></i></span><span class="prog-label" id="prog-label"></span>${listenButton("umrah")}</div>
       <h1 class="large">${esc(g.title[lang])}</h1><p class="sub">${esc(g.intro[lang])}</p>
       <nav class="step-nav glass">${nav}</nav>
       <div id="cards" data-key="umrah">${steps}</div>
@@ -398,7 +398,7 @@
     const cards = r.items.map((z, i) => zikrCard(z, i, r.items.length, counts)).join("");
     const backHref = r.chapter ? `#/cat/${(data.categories.find(c => c.chapters.includes(r.chapter.id)) || {}).key}` : "#/";
     return shell("read", `
-      <div class="reader-head glass"><a class="back" href="${backHref}">${svg("back")}${t.back}</a><span class="progress"><i id="prog"></i></span><span class="prog-label" id="prog-label"></span>${listenButton()}</div>
+      <div class="reader-head glass"><a class="back" href="${backHref}">${svg("back")}${t.back}</a><span class="progress"><i id="prog"></i></span><span class="prog-label" id="prog-label"></span>${listenButton(key)}</div>
       <h1 class="large">${esc(r.title)}</h1><p class="sub">${r.items.length && r.items.every(z => z.ref && /^Quran/.test(z.ref.en)) ? t.quranSrc : r.items.some(z => z.ref) ? t.sunnahSrc : t.hisn} · ${t.azkar(r.items.length)}</p>
       <div id="cards" data-key="${key}" data-focus="${focus || ""}">${cards}</div>`);
   }
@@ -624,14 +624,26 @@
         ${!ADL.running && c.done > 0 ? `<button class="pill press" id="dl-remove">${t.removeDl}</button>` : ""}
       </div></div>`;
   }
-  function listenButton() {
+  /** The reader's listening controls, at the end of its header row: a small button for the dhikr in
+   *  view, and a labelled "Play all" button that becomes "Stop" while this reading plays. */
+  function listenButton(key) {
     if (!canSpeak() && !audio) return "";
+    const t = s(), here = L.active && L.key === key;
+    return `<button class="icon-btn press listen-btn ${here ? "on" : ""}" id="listen-btn" data-listen="one" aria-label="${t.listenThis}" title="${t.listenThis}">${svg("play", true)}</button>
+      <button class="pill primary press listen-all${here ? " on" : ""}" id="listen-all" data-key="${esc(key)}" aria-pressed="${here}">${listenAllInner(here)}</button>`;
+  }
+  function listenAllInner(playing) {
     const t = s();
-    return `<span class="listen-wrap"><button class="icon-btn press listen-btn ${L.active ? "on" : ""}" id="listen-btn" aria-label="${t.listen}" title="${t.listen}" aria-haspopup="menu" aria-expanded="false">${svg("play", true)}</button>
-      <div class="listen-menu glass" id="listen-menu" role="menu" hidden>
-        <button role="menuitem" class="press" data-listen="one">${svg("play", true)}<span>${t.listenThis}</span></button>
-        <button role="menuitem" class="press" data-listen="all">${svg("all")}<span>${t.listenAll}</span></button>
-      </div></span>`;
+    return playing ? `${svg("stop", true)}<span>${t.stop}</span>` : `${svg("play", true)}<span>${t.listenAll}</span>`;
+  }
+  /** Keeps the reader's listen buttons in step with the playback. */
+  function updateListenUI() {
+    const b = document.getElementById("listen-all");
+    if (!b) return;
+    const here = L.active && L.key === b.dataset.key;
+    if (b.classList.contains("on") !== here || !b.innerHTML) { b.innerHTML = listenAllInner(here); b.classList.toggle("on", here); }
+    b.setAttribute("aria-pressed", here ? "true" : "false");
+    document.getElementById("listen-btn")?.classList.toggle("on", here);
   }
   /** What is read for a dhikr, and in which voice. */
   function spoken(z, l) {
@@ -664,7 +676,7 @@
       setTimeout(done, 1200);
     });
   }
-  const L = { active: false, paused: false, all: false, i: 0, ids: [], key: "", lang: "", gen: 0 };
+  const L = { active: false, paused: false, all: false, i: 0, ids: [], key: "", lang: "", title: "", gen: 0 };
   function cardsInOrder() { return [...document.querySelectorAll("#cards .zikr")]; }
   /** The card under the middle of the visible area (below the sticky header, above the tab bar). */
   function cardInView() {
@@ -678,11 +690,12 @@
     return best;
   }
   function listenStart(all) {
-    closeListenMenu();
     const cards = cardsInOrder();
     if (!cards.length || (!canSpeak() && !audio)) return;
     const go = () => {
-      Object.assign(L, { active: true, paused: false, all, i: all ? 0 : cardInView(), ids: cards.map(c => +c.dataset.id), key: document.getElementById("cards").dataset.key, lang });
+      const key = document.getElementById("cards").dataset.key;
+      Object.assign(L, { active: true, paused: false, all, i: all ? 0 : cardInView(), ids: cards.map(c => +c.dataset.id), key, lang,
+        title: readingOf(key)?.title || document.querySelector("h1.large")?.textContent || "" });
       renderPlayer();
       speakCurrent();
       if (all && audio) prefetchReading();
@@ -749,7 +762,9 @@
   function finished(gen) {
     if (gen !== L.gen || !L.active || L.paused) return;
     const next = () => { if (gen !== L.gen || !L.active || L.paused) return; if (L.all && L.i + 1 < L.ids.length) { L.i++; renderPlayer(); speakCurrent(); } else listenStop(); };
-    audio && audio.getAttribute("src") ? setTimeout(next, 600) : next();
+    // A short pause between recordings, but none while the page is hidden: background timers are
+    // throttled, and the 'ended' event itself still fires there.
+    audio && audio.getAttribute("src") && !document.hidden ? setTimeout(next, 600) : next();
   }
   function listenJump(i) {
     if (!L.active || i < 0 || i >= L.ids.length) return;
@@ -771,31 +786,40 @@
     if (canSpeak()) synth().cancel();
     if (audio) { audio.onerror = null; audio.pause(); audio.removeAttribute("src"); audio.load(); }
     document.querySelectorAll(".zikr.reading").forEach(c => c.classList.remove("reading"));
-    document.getElementById("listen-btn")?.classList.remove("on");
     renderPlayer();
   }
   /** Highlights the card being read and brings it into view. */
   function markReading(scroll = true) {
-    const cards = cardsInOrder();
-    cards.forEach((c, i) => c.classList.toggle("reading", L.active && i === L.i));
-    document.getElementById("listen-btn")?.classList.toggle("on", L.active);
-    if (scroll && L.active && cards[L.i]) cards[L.i].scrollIntoView({ behavior: "smooth", block: "start" });
+    const here = L.active && document.getElementById("cards")?.dataset.key === L.key;
+    const cur = here ? document.getElementById(`z-${L.ids[L.i]}`) : null;
+    cardsInOrder().forEach(c => c.classList.toggle("reading", c === cur));
+    updateListenUI();
+    if (scroll && cur && !document.hidden) cur.scrollIntoView({ behavior: "smooth", block: "start" });
   }
   function renderPlayer() {
     let bar = document.getElementById("player");
+    updateListenUI(); updateMediaSession();
     if (!L.active) { bar?.remove(); document.body.classList.remove("listening"); return; }
     const t = s();
     if (!bar) { bar = document.createElement("div"); bar.id = "player"; bar.className = "player glass"; bar.setAttribute("role", "region"); document.body.appendChild(bar); }
     bar.setAttribute("aria-label", t.listen);
-    const title = document.querySelector("h1.large")?.textContent || "";
+    const title = readingTitle();
     bar.innerHTML = `<button class="pl-btn press" data-pl="stop" aria-label="${t.stop}" title="${t.stop}">${svg("stop", true)}</button>
-      <div class="pl-info"><b>${t.of(L.i + 1, L.ids.length)}</b><small>${esc(title)}</small></div>
+      <a class="pl-info" href="${readingHref()}" title="${esc(title)}"><b>${t.of(L.i + 1, L.ids.length)}</b><small>${esc(title)}</small></a>
       <span class="pl-ctrl" dir="ltr"><button class="pl-btn press" data-pl="prev" aria-label="${t.prev}" title="${t.prev}" ${L.i > 0 ? "" : "disabled"}>${svg("prev", true)}</button>
       <button class="pl-main press" data-pl="toggle" aria-label="${L.paused ? t.resume : t.pause}" title="${L.paused ? t.resume : t.pause}">${svg(L.paused ? "play" : "pause", true)}</button>
       <button class="pl-btn press" data-pl="next" aria-label="${t.next}" title="${t.next}" ${L.i + 1 < L.ids.length ? "" : "disabled"}>${svg("next", true)}</button></span>`;
     document.body.classList.add("listening");
   }
   document.addEventListener("click", ev => {
+    // The title: back to the reading, at the dhikr being read.
+    const back = ev.target.closest("#player a.pl-info");
+    if (back) {
+      ev.preventDefault();
+      const h = readingHref();
+      if (location.hash !== h) { location.hash = h; addEventListener("hashchange", () => setTimeout(() => markReading(true), 60), { once: true }); } else markReading(true);
+      return;
+    }
     const b = ev.target.closest("#player [data-pl]");
     if (!b) return;
     const a = b.dataset.pl;
@@ -804,17 +828,37 @@
     else if (a === "next") listenJump(L.i + 1);
     else if (a === "toggle") L.paused ? listenResume() : listenPause();
   });
-  function closeListenMenu() {
-    const m = document.getElementById("listen-menu"); if (m) m.hidden = true;
-    document.getElementById("listen-btn")?.setAttribute("aria-expanded", "false");
-  }
-  document.addEventListener("click", ev => { if (!ev.target.closest(".listen-wrap")) closeListenMenu(); });
-  document.addEventListener("keydown", ev => { if (ev.key === "Escape") closeListenMenu(); });
-  // Leaving the reader (or changing the language) stops the reading.
-  function listenAfterRoute(key) {
+  // Leaving the reader keeps the listening going: the player stays at the bottom of every page, and
+  // coming back to the reading highlights the dhikr being read.
+  function listenAfterRoute() {
     if (!L.active) return;
-    if (key !== L.key || lang !== L.lang) listenStop();
-    else { markReading(false); renderPlayer(); }
+    markReading(false); renderPlayer();
+  }
+  /** The playing reading's title, in the current language when it can be found again. */
+  function readingTitle() { try { return readingOf(L.key)?.title || L.title; } catch (e) { return L.title; } }
+  const readingHref = () => L.key === "umrah" ? "#/umrah" : `#/read/${L.key}`;
+
+  // Media Session: the reading on the lock screen, in the system's media controls and on media keys.
+  const MS = "mediaSession" in navigator ? navigator.mediaSession : null;
+  function updateMediaSession() {
+    if (!MS) return;
+    try {
+      if (!L.active) { MS.metadata = null; MS.playbackState = "none"; return; }
+      const title = readingTitle(), icon = new URL("img/icon-512.png", document.baseURI).href;
+      if (typeof MediaMetadata === "function") {
+        MS.metadata = new MediaMetadata({ title: `${s().of(L.i + 1, L.ids.length)} · ${title}`, artist: "Islamic Azkar", album: title,
+          artwork: [{ src: new URL("img/icon-192.png", document.baseURI).href, sizes: "192x192", type: "image/png" }, { src: icon, sizes: "512x512", type: "image/png" }] });
+      }
+      MS.playbackState = L.paused ? "paused" : "playing";
+    } catch (e) { /* not supported here */ }
+  }
+  if (MS) {
+    const on = (action, fn) => { try { MS.setActionHandler(action, fn); } catch (e) { /* action not supported */ } };
+    on("play", () => listenResume());
+    on("pause", () => listenPause());
+    on("stop", () => listenStop());
+    on("previoustrack", () => listenJump(L.i - 1));
+    on("nexttrack", () => listenJump(L.i + 1));
   }
   window.AzkarListen = { state: L, start: listenStart, stop: listenStop, spoken: (z, l) => spoken(z, l || lang), pieces };
 
@@ -962,7 +1006,7 @@
     app.innerHTML = html;
     if (!parts[2]) window.scrollTo(0, 0);
     after();
-    listenAfterRoute(parts[0] === "read" ? parts[1] : parts[0] === "umrah" ? "umrah" : null);
+    listenAfterRoute();
   }
 
   app.addEventListener("click", ev => {
@@ -981,12 +1025,7 @@
         .catch(() => { btn.disabled = false; document.querySelector(".sync-msg").textContent = s().syncOff; });
       return;
     }
-    if (btn && btn.id === "listen-btn") {
-      const m = document.getElementById("listen-menu"), open = m.hidden;
-      m.hidden = !open; btn.setAttribute("aria-expanded", open);
-      if (open) m.querySelector("button")?.focus({ preventScroll: true });
-      return;
-    }
+    if (btn && btn.id === "listen-all") { L.active && L.key === btn.dataset.key ? listenStop() : listenStart(true); return; }
     if (btn && btn.dataset.listen) { listenStart(btn.dataset.listen === "all"); return; }
     const stepLink = ev.target.closest("[data-step]");
     if (stepLink) { ev.preventDefault(); document.getElementById(`step-${stepLink.dataset.step}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
@@ -1056,6 +1095,17 @@
     } catch {
       msg.textContent = t.failed; msg.className = "join-msg err"; send.disabled = false; send.textContent = t.send;
     }
+  });
+  // In-app links ("#/fav", "#/read/…") stay in this page. With <base href="/"> the browser would resolve
+  // them to "/#/…" and load the page again (through the landing page's redirect), which would end the
+  // listening and lose the player; so they only change the hash here.
+  document.addEventListener("click", ev => {
+    if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    const a = ev.target.closest && ev.target.closest('a[href^="#"]');
+    if (!a || (a.target && a.target !== "_self")) return;
+    ev.preventDefault();
+    const h = a.getAttribute("href");
+    if (location.hash !== h && !(h === "#/" && !location.hash)) location.hash = h;
   });
   window.addEventListener("hashchange", route);
   document.addEventListener("visibilitychange", () => {

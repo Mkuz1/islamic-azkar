@@ -82,7 +82,10 @@ const webPreferences = { contextIsolation: true, sandbox: true, nodeIntegration:
 function createWindow(show) {
   win = new BrowserWindow({
     width: 1240, height: 860, minWidth: 860, minHeight: 600,
-    backgroundColor: "#151716", title: "Islamic Azkar", autoHideMenuBar: true, show: false, icon: ICON, webPreferences,
+    backgroundColor: "#151716", title: "Islamic Azkar", autoHideMenuBar: true, show: false, icon: ICON,
+    // backgroundThrottling off: "Play all" goes on to the next dhikr while the window is minimised or
+    // hidden in the notification area (Chromium would otherwise throttle the page there).
+    webPreferences: { ...webPreferences, backgroundThrottling: false },
   });
   if (show) win.once("ready-to-show", () => win.show());
   win.on("close", e => {
