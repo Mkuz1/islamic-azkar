@@ -110,6 +110,7 @@ final class AzkarSpeaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDe
                 p.delegate = self
                 player = p
                 if !isPaused { p.play() }
+                updateNowPlaying()   // now with the recording's length
             } else {
                 speakWithVoice(z)
             }
@@ -150,7 +151,9 @@ final class AzkarSpeaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDe
 
     private func activateAudio() {
         #if os(iOS) || os(tvOS) || os(watchOS)
-        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+        // No mixing options (.duckOthers mixes with other audio): only an app that does not mix becomes the
+        // "now playing" app, with its controls on the Lock Screen and in Control Center.
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [])
         try? AVAudioSession.sharedInstance().setActive(true)
         #endif
     }
@@ -168,6 +171,14 @@ final class AzkarSpeaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDe
         c.nextTrackCommand.addTarget { [weak self] _ in self?.next(); return .success }
         c.previousTrackCommand.addTarget { [weak self] _ in self?.previous(); return .success }
         c.stopCommand.addTarget { [weak self] _ in self?.stop(); return .success }
+        #if os(iOS) || os(macOS)
+        c.changePlaybackPositionCommand.addTarget { [weak self] e in
+            guard let self, let player = self.player, let e = e as? MPChangePlaybackPositionCommandEvent else { return .commandFailed }
+            player.currentTime = e.positionTime
+            self.updateNowPlaying()
+            return .success
+        }
+        #endif
     }
 
     /// What the system shows while the azkar play: the reading and which dhikr of it.
@@ -180,12 +191,18 @@ final class AzkarSpeaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDe
             #endif
             return
         }
-        center.nowPlayingInfo = [
+        var info: [String: Any] = [
             MPMediaItemPropertyTitle: title.isEmpty ? "Islamic Azkar" : title,
             MPMediaItemPropertyArtist: "\(lang.num(index + 1)) / \(lang.num(items.count))",
             MPMediaItemPropertyAlbumTitle: "Islamic Azkar",
             MPNowPlayingInfoPropertyPlaybackRate: isPaused ? 0.0 : 1.0,
         ]
+        // The recording's length and position: the Lock Screen's progress bar (and dragging it).
+        if let player {
+            info[MPMediaItemPropertyPlaybackDuration] = player.duration
+            info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = player.currentTime
+        }
+        center.nowPlayingInfo = info
         #if os(macOS)
         center.playbackState = isPaused ? .paused : .playing
         #endif
