@@ -21,12 +21,14 @@ class ListenTexts(
     val cancel: String,
     val remove: String,
     val downloadFailed: String,
+    /** The notification channel of the player (shown in the system settings). */
+    val channel: String,
 )
 
 private val LISTEN_AR = ListenTexts(
     listen = "استمع",
     listenThis = "استمع لهذا الذكر",
-    listenAll = "استمع للكل",
+    listenAll = "تشغيل الكل",
     pause = "إيقاف مؤقت",
     resume = "متابعة",
     stop = "إيقاف",
@@ -41,12 +43,13 @@ private val LISTEN_AR = ListenTexts(
     cancel = "إلغاء",
     remove = "حذف الملفات",
     downloadFailed = "تعذّر تنزيل بعض الملفات، حاول مرة أخرى",
+    channel = "الاستماع إلى الأذكار",
 )
 
 private val LISTEN_EN = ListenTexts(
     listen = "Listen",
     listenThis = "Listen to this dhikr",
-    listenAll = "Listen to all",
+    listenAll = "Play all",
     pause = "Pause",
     resume = "Resume",
     stop = "Stop",
@@ -61,12 +64,13 @@ private val LISTEN_EN = ListenTexts(
     cancel = "Cancel",
     remove = "Remove downloads",
     downloadFailed = "Some files couldn't be downloaded. Try again.",
+    channel = "Listening to the azkar",
 )
 
 private val LISTEN_FR = ListenTexts(
     listen = "Écouter",
     listenThis = "Écouter ce dhikr",
-    listenAll = "Tout écouter",
+    listenAll = "Tout lire",
     pause = "Pause",
     resume = "Reprendre",
     stop = "Arrêter",
@@ -81,6 +85,7 @@ private val LISTEN_FR = ListenTexts(
     cancel = "Annuler",
     remove = "Supprimer les fichiers",
     downloadFailed = "Certains fichiers n'ont pas pu être téléchargés. Réessayez.",
+    channel = "Écoute des azkar",
 )
 
 fun listenTexts(lang: Lang): ListenTexts = when (lang) { Lang.AR -> LISTEN_AR; Lang.EN -> LISTEN_EN; Lang.FR -> LISTEN_FR }

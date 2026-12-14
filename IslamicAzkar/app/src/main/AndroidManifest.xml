@@ -8,6 +8,10 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Listening: the azkar keep playing with the app in the background or the screen off. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <!-- Google TV / Android TV (Chromecast with Google TV, Google TV Streamer, smart TVs): no
          touch screen and no GPS are needed; the TV launcher shows the banner below. -->
@@ -54,6 +58,12 @@
                 <data android:scheme="islamicazkar" android:host="sync" />
             </intent-filter>
         </activity>
+
+        <!-- Plays the azkar read aloud in the background, with its media notification. -->
+        <service
+            android:name=".ui.ListenService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
 
         <receiver android:name=".notify.ReminderReceiver" android:exported="false" />
         <receiver android:name=".notify.RescheduleReceiver" android:exported="true">

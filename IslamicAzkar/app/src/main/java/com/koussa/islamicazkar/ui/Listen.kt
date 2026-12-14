@@ -3,9 +3,12 @@ package com.koussa.islamicazkar.ui
 import android.content.Context
 import android.content.Intent
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.media.MediaPlayer
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import androidx.compose.animation.AnimatedVisibility
@@ -191,8 +194,9 @@ object AudioDownloads {
     }
 }
 
-/** What the open reader offers to the player: its azkar, its language, and the dhikr in view. */
-class ListenSource(val items: List<Zikr>, val lang: Lang, val title: String, val focused: () -> Int)
+/** What the open reader offers to the player: its azkar, its language, and the dhikr in view.
+ *  [key] names the reading, so reopening it finds the one that is playing. */
+class ListenSource(val key: String, val items: List<Zikr>, val lang: Lang, val title: String, val focused: () -> Int)
 
 /** The text read aloud for a dhikr, and the voice to read it with. */
 data class Spoken(val text: String, val locale: Locale)
@@ -201,7 +205,9 @@ data class Spoken(val text: String, val locale: Locale)
  * Reads the reader's azkar aloud: the Arabic text in Arabic, otherwise the meaning in the app's
  * language (the Arabic when there is none). Plays the app's recorded audio (Quran verses recited by
  * Salah Bukhatir), downloaded once and kept; when it can't be had, the system text-to-speech reads.
- * Each dhikr is read once; "listen to all" goes on to the next one by itself.
+ * Each dhikr is read once; "play all" goes on to the next one by itself.
+ * One player for the whole app ([shared]): it keeps playing when the reader closes or the app goes
+ * to the background ([ListenService] holds it in the foreground with a notification).
  */
 @Stable
 class ListenPlayer {
@@ -218,7 +224,15 @@ class ListenPlayer {
     /** "Listen to all": go on to the next dhikr when one ends. */
     var all by mutableStateOf(false); private set
     /** The reader that is being read aloud. */
-    var playing: ListenSource? = null; private set
+    var playing by mutableStateOf<ListenSource?>(null); private set
+    /** The title of the reading being read aloud (the player bar and the notification show it). */
+    var title by mutableStateOf(""); private set
+
+    /** Called after each change of what plays (the notification follows it). */
+    var onChange: (() -> Unit)? = null
+
+    /** True while the reading named [key] is being read aloud. */
+    fun isPlaying(key: String) = active && playing?.key == key
 
     private var app: Context? = null
     private var tts: TextToSpeech? = null
@@ -228,20 +242,25 @@ class ListenPlayer {
     private var gen = 0
     private val main = Handler(Looper.getMainLooper())
     private val io = Executors.newSingleThreadExecutor()
+    private var focus: AudioFocusRequest? = null
+    /** Paused for a call or another app's sound: go on when it is over. */
+    private var resumeOnGain = false
 
-    fun play(ctx: Context, from: Int, all: Boolean) {
-        val src = source ?: return
-        if (src.items.isEmpty()) return
+    fun play(ctx: Context, from: Int, all: Boolean, src: ListenSource? = source) {
+        if (src == null || src.items.isEmpty()) return
         app = ctx.applicationContext
         menuOpen = false
         playing = src
+        title = src.title
         this.all = all
         total = src.items.size
         index = from.coerceIn(0, total - 1)
         paused = false
         active = true
+        requestFocus()
         startCurrent()
-        // "Listen to all": fetch the rest of the reading now, so each one starts at once.
+        ListenService.start(app!!)
+        // "Play all": fetch the rest of the reading now, so each one starts at once.
         if (all) {
             val rest = src.items.drop(index + 1).map { it.id to spokenLang(it, src.lang) }
             RecordedAudio.prefetch(app!!, rest) { active && playing === src }
@@ -250,17 +269,24 @@ class ListenPlayer {
 
     fun pause() {
         if (!active) return
+        resumeOnGain = false
         paused = true
         val m = media
         if (m != null) { runCatching { m.pause() } } else { gen++; tts?.stop() }
+        changed()
     }
 
     fun resume() {
         if (!active) return
+        resumeOnGain = false
         paused = false
+        requestFocus()
         val m = media
         if (m != null) runCatching { m.start() }.onFailure { startCurrent() } else startCurrent()
+        changed()
     }
+
+    fun toggle() = if (paused) resume() else pause()
 
     fun next() = jump(index + 1)
     fun previous() = jump(index - 1)
@@ -278,14 +304,22 @@ class ListenPlayer {
         paused = false
         playing = null
         pendingSpeak = null
+        resumeOnGain = false
         tts?.stop()
         releaseMedia()
+        abandonFocus()
+        changed()
     }
 
-    /** Stops if [src] (a reader that is closing) is the one being read. */
+    /** A reader is closing: it no longer offers its azkar. What is playing goes on. */
     fun release(src: ListenSource) {
-        if (playing === src) stop()
         if (source === src) { source = null; menuOpen = false }
+    }
+
+    /** Back to nothing playing and nothing showing (screenshot tests share the one player). */
+    fun reset() {
+        stop()
+        source = null; menuOpen = false; noVoice = false; title = ""
     }
 
     fun shutdown() {
@@ -298,6 +332,37 @@ class ListenPlayer {
     /** Shows the player as if reading dhikr [index] (screenshots; no speech). */
     fun preview(index: Int, total: Int, all: Boolean = true, paused: Boolean = false) {
         this.index = index; this.total = total; this.all = all; this.paused = paused; active = true
+    }
+
+    private fun changed() { onChange?.invoke() }
+
+    /** Other apps' sound pauses for the azkar; a call or another player pauses them. */
+    private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
+        main.post {
+            when (change) {
+                AudioManager.AUDIOFOCUS_LOSS -> pause()
+                AudioManager.AUDIOFOCUS_LOSS_TRANSIENT, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK ->
+                    if (active && !paused) { pause(); resumeOnGain = true }
+                AudioManager.AUDIOFOCUS_GAIN -> if (resumeOnGain && active && paused) resume()
+            }
+        }
+    }
+
+    private fun requestFocus() {
+        val am = app?.getSystemService(AudioManager::class.java) ?: return
+        val req = focus ?: AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+            .setAudioAttributes(
+                AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
+            )
+            .setOnAudioFocusChangeListener(focusListener, main)
+            .build().also { focus = it }
+        runCatching { am.requestAudioFocus(req) }
+    }
+
+    private fun abandonFocus() {
+        val req = focus ?: return
+        runCatching { app?.getSystemService(AudioManager::class.java)?.abandonAudioFocusRequest(req) }
     }
 
     private fun releaseMedia() {
@@ -314,6 +379,7 @@ class ListenPlayer {
         val g = gen
         tts?.stop()
         releaseMedia()
+        changed()
         val lang = spokenLang(z, src.lang)
         io.execute {
             val f = RecordedAudio.file(ctx, z.id, lang)
@@ -330,6 +396,8 @@ class ListenPlayer {
             AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
         )
+        // Keeps the CPU awake while a dhikr plays with the screen off.
+        app?.let { m.setWakeMode(it, PowerManager.PARTIAL_WAKE_LOCK) }
         m.setDataSource(f.path)
         m.setOnCompletionListener { main.postDelayed({ finished("zikr-$g") }, 600) }
         m.prepare()
@@ -385,6 +453,9 @@ class ListenPlayer {
     }
 
     companion object {
+        /** The app's one player: it outlives the screens and the activity. */
+        val shared by lazy { ListenPlayer() }
+
         private val AR_VOICE: Locale = Locale("ar", "SA")
 
         fun locale(lang: Lang): Locale = when (lang) {
@@ -453,7 +524,6 @@ fun ListenMenu(player: ListenPlayer, tv: Boolean) {
                 }
                 Hairline(Modifier.padding(start = 52.dp))
                 MenuRow(Icons.Rounded.KeyboardDoubleArrowDown, t.listenAll) {
-                    val src = player.source ?: return@MenuRow
                     player.play(ctx, 0, all = true)
                 }
                 if (player.active) {
@@ -478,7 +548,7 @@ private fun MenuRow(icon: ImageVector, label: String, tint: Color = Glass.colors
     }
 }
 
-/** The small player that stays above the tab bar while azkar are being read aloud. */
+/** The small player that stays above the tab bar, on every screen, while azkar are being read aloud. */
 @Composable
 fun ListenBar(player: ListenPlayer, modifier: Modifier) {
     val g = Glass.colors
@@ -486,7 +556,7 @@ fun ListenBar(player: ListenPlayer, modifier: Modifier) {
     val s = Glass.s
     val t = listenTexts(lang)
     var lastTitle by remember { mutableStateOf("") }
-    (player.playing ?: player.source)?.title?.let { lastTitle = it }
+    player.title.ifEmpty { player.source?.title.orEmpty() }.takeIf { it.isNotEmpty() }?.let { lastTitle = it }
     AnimatedVisibility(
         player.active, modifier = modifier,
         enter = fadeIn() + slideInVertically { it / 2 } + scaleIn(initialScale = 0.96f),
@@ -591,5 +661,27 @@ private fun openVoiceSettings(ctx: Context) {
     }
 }
 
-/** Space the reader leaves under its last card while the player bar shows. */
+/** "Play all" at the top of a reading, with its text; "Stop" while that reading is playing. */
+@Composable
+fun PlayAllButton(player: ListenPlayer, source: ListenSource, modifier: Modifier = Modifier) {
+    val ctx = LocalContext.current
+    val g = Glass.colors
+    val t = listenTexts(Glass.lang)
+    val on = player.isPlaying(source.key)
+    Row(
+        modifier
+            .pressable({ if (on) player.stop() else player.play(ctx, 0, all = true, src = source) }, squish = true)
+            .clip(RoundedCornerShape(50))
+            .background(if (on) g.fillGray else g.accent)
+            .padding(start = 12.dp, end = 16.dp, top = 9.dp, bottom = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val tint = if (on) g.text else g.onAccent
+        Icon(if (on) Icons.Rounded.Stop else Icons.Rounded.PlayArrow, null, tint = tint, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(if (on) t.stop else t.listenAll, color = tint, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+    }
+}
+
+/** Space the screens leave under their content while the player bar shows. */
 val ListenBarSpace: Dp = 72.dp

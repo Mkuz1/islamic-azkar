@@ -21,6 +21,7 @@ import com.koussa.islamicazkar.ui.AppState
 import com.koussa.islamicazkar.ui.AzkarApp
 import com.koussa.islamicazkar.ui.DedicationScreen
 import com.koussa.islamicazkar.ui.Hinge
+import com.koussa.islamicazkar.ui.ListenPlayer
 import com.koussa.islamicazkar.ui.LocalHinge
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.unit.dp
@@ -47,9 +48,13 @@ class ScreenshotTest {
     private val ctx get() = ApplicationProvider.getApplicationContext<android.content.Context>()
     private val out = File("build/shots").apply { mkdirs() }
 
+    /** The player is the app's one object: leave nothing playing for the next test class. */
+    @org.junit.After fun clearPlayer() = ListenPlayer.shared.reset()
+
     private fun shot(name: String, lang: Lang, theme: ThemeMode, content: @Composable (AppState) -> Unit, hinge: Hinge? = null, setup: (AppState) -> Unit = {}) {
         val st = Settings.get(ctx)
         st.updateLang(lang); st.updateTheme(theme)
+        ListenPlayer.shared.reset()   // one player for the app: nothing left playing from the last shot
         val app = AppState(st).also(setup)
         rule.mainClock.autoAdvance = false
         rule.setContent { AzkarTheme(st.theme, st.lang) { CompositionLocalProvider(LocalHinge provides hinge) { content(app) } } }
@@ -161,6 +166,7 @@ class ScreenshotTest {
     private fun tvShot(name: String, lang: Lang, keys: List<Key>, setup: (AppState) -> Unit) {
         val st = Settings.get(ctx)
         st.updateLang(lang); st.updateTheme(ThemeMode.DARK)
+        ListenPlayer.shared.reset()   // one player for the app: nothing left playing from the last shot
         val app = AppState(st).also(setup)
         rule.mainClock.autoAdvance = false
         rule.setContent {

@@ -132,8 +132,8 @@ class AppState(val settings: Settings) {
     var celebration by mutableStateOf<Celebration?>(null)
     var toast by mutableStateOf<String?>(null)
 
-    /** Reading the open reader's azkar aloud. */
-    val listen = ListenPlayer()
+    /** Reading azkar aloud: the app's one player, which outlives this state and the screens. */
+    val listen = ListenPlayer.shared
 
     /** Collapsed inline title shown in the navigation bar once the large title scrolls away (iOS style). */
     var inlineTitle by mutableStateOf<String?>(null)
@@ -169,8 +169,6 @@ fun AzkarApp(state: AppState) {
     val wallpaper = rememberBackdrop()
     val s = Glass.s
     val hinge = LocalHinge.current
-
-    DisposableEffect(Unit) { onDispose { state.listen.shutdown() } }
 
     BackHandler(enabled = state.listen.menuOpen || state.listen.noVoice || state.celebration != null || state.shareTarget != null || state.depth > 0 || state.tab != 0) {
         when {
@@ -248,7 +246,8 @@ fun AzkarApp(state: AppState) {
                         .padding(horizontal = 18.dp, vertical = 10.dp),
                 )
 
-                // The player sits just above the tab bar (at the bottom on TV, where the tab bar is at the top).
+                // The player sits just above the tab bar on every screen while azkar are read aloud
+                // (at the bottom on TV, where the tab bar is at the top).
                 ListenBar(
                     state.listen,
                     Modifier.align(Alignment.BottomCenter).widthIn(max = 520.dp).fillMaxWidth()

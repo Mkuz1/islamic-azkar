@@ -90,10 +90,12 @@ fun isTv(): Boolean =
  *  On TV the tab bar sits at the top and content keeps inside the TV-safe margins. */
 @Composable
 fun screenPadding(hasBack: Boolean = false, horizontal: Dp = 16.dp): PaddingValues {
-    if (isTv()) return PaddingValues(start = horizontal + 32.dp, end = horizontal + 32.dp, top = 8.dp, bottom = 40.dp)
+    // Room for the player bar, which shows on every screen while azkar are read aloud.
+    val player = if (ListenPlayer.shared.active) ListenBarSpace else 0.dp
+    if (isTv()) return PaddingValues(start = horizontal + 32.dp, end = horizontal + 32.dp, top = 8.dp, bottom = 40.dp + player)
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    return PaddingValues(start = horizontal, end = horizontal, top = top + if (hasBack) 60.dp else 12.dp, bottom = bottom + 100.dp)
+    return PaddingValues(start = horizontal, end = horizontal, top = top + if (hasBack) 60.dp else 12.dp, bottom = bottom + 100.dp + player)
 }
 
 /** iOS large title (34pt bold) with an optional secondary line. */

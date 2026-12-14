@@ -6,10 +6,10 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -125,7 +125,7 @@ fun ReaderScreen(reading: Reading, focus: Int?) {
     // Listening: the player reads from the dhikr in view, and the reader follows the one being read.
     val listen = app.listen
     val source = remember(reading, lang, items) {
-        ListenSource(items, lang, title) {
+        ListenSource(reading.key(), items, lang, title) {
             val info = listState.layoutInfo
             // The first card whose middle is still below the top of the list (item 0 is the header).
             info.visibleItemsInfo.firstOrNull { it.index in 1..items.size && it.offset + it.size / 2 > 0 }?.let { it.index - 1 }
@@ -136,7 +136,7 @@ fun ReaderScreen(reading: Reading, focus: Int?) {
         listen.source = source
         onDispose { listen.release(source) }
     }
-    val listening = listen.active && (listen.playing === source || listen.playing == null)
+    val listening = listen.active && (listen.playing?.key == source.key || listen.playing == null)
     LaunchedEffect(listening, listen.index) {
         if (listening && listen.index in items.indices) listState.animateScrollToItem(listen.index + 1)
     }
@@ -161,7 +161,11 @@ fun ReaderScreen(reading: Reading, focus: Int?) {
     ) {
         item {
             Column {
-                LargeTitle(title, "$subtitle · ${s.azkar(items.size)}")
+                // "Play all" at the end of the title row (the left in Arabic, the right in English and French).
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    LargeTitle(title, "$subtitle · ${s.azkar(items.size)}", Modifier.weight(1f))
+                    if (items.isNotEmpty()) PlayAllButton(listen, source, Modifier.padding(start = 8.dp))
+                }
                 ProgressBar(doneReps / totalReps.toFloat())
             }
         }
@@ -196,8 +200,6 @@ fun ReaderScreen(reading: Reading, focus: Int?) {
                 }
             }
         }
-        // Room for the player bar under the last card.
-        if (listen.active) item { Spacer(Modifier.height(ListenBarSpace)) }
     }
 }
 
