@@ -61,6 +61,11 @@ jobs:
             mkdir -p dist/audio/v1 && git -C .. archive FETCH_HEAD | tar -x -C dist/audio/v1
             n=$(find dist/audio -name '*.m4a' | wc -l); echo "listen audio: $n files"
             [ "$n" -gt 0 ] || { echo "::error::the listen-audio branch gave no audio files"; exit 1; }
+            # A short fingerprint of every recording ("ar/10080": "1f3a9c0e"): the apps download a file
+            # again when its fingerprint changes, so a corrected recording reaches the copies already kept.
+            # Served from the root, not /audio/* (whose files are cached as never changing).
+            python3 -c "import hashlib, json, pathlib; r = pathlib.Path('dist/audio/v1'); json.dump({str(p.relative_to(r))[:-4]: hashlib.md5(p.read_bytes()).hexdigest()[:10] for p in sorted(r.rglob('*.m4a'))}, open('dist/audio-index.json', 'w'), separators=(',', ':'))"
+            echo "audio index: $(python3 -c "import json; print(len(json.load(open('dist/audio-index.json'))))") files"
           fi
           npx --yes wrangler@3.114.0 pages deploy dist --project-name islamic-azkar --branch main --commit-dirty=true
       - name: Smoke test
@@ -73,6 +78,9 @@ jobs:
           # The landing page in its three languages, and its script and styles.
           for p in "" ar/ fr/; do curl -fsS "https://islamicazkar.net/$p?check=$GITHUB_RUN_ID" | grep -q "landing.js?v=$V" || { echo "::error::/$p is not this deploy's landing page"; exit 1; }; done
           curl -fsS "https://islamicazkar.net/ar/" | grep -q 'dir="rtl"' && echo "landing pages: en, ar, fr"
+          # The recordings' fingerprints, which the apps check: present, and not cached as never changing.
+          curl -fsS "https://islamicazkar.net/audio-index.json?check=$GITHUB_RUN_ID" | python3 -c "import json,sys; d=json.load(sys.stdin); assert len(d) > 1000, len(d); print('audio index:', len(d), 'files')"
+          curl -fsSI "https://islamicazkar.net/audio-index.json" | grep -qi "cache-control: no-cache" || { echo "::error::audio-index.json must not be cached"; exit 1; }
           curl -fsS "https://islamicazkar.net/landing.css?v=$V" | grep -q "Manrope" && curl -fsSI "https://islamicazkar.net/fonts/manrope-latin.woff2" | grep -qi "200" && echo "landing styles and font served"
           curl -fsS "https://islamicazkar.net/app.js?v=$V" | grep -q "function record()" && echo "live app.js: $V"
           if [ -d website/dist/audio/v1/ar ]; then

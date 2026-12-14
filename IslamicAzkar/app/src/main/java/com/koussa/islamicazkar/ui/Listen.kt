@@ -97,33 +97,93 @@ object RecordedAudio {
         }
     }
 
+    // Corrected recordings: the site lists a fingerprint of every recording (audio-index.json,
+    // "ar/10080": "1f3a9c0e"). A kept copy whose fingerprint differs (or was kept before fingerprints
+    // existed) is downloaded again, so a corrected recording reaches every device. Offline, the kept copy plays.
+    private const val INDEX = "https://islamicazkar.net/audio-index.json"
+    @Volatile private var index: Map<String, String>? = null
+    @Volatile private var indexLoaded = false
+    private var kept: MutableMap<String, String>? = null
+
+    private fun readMap(f: File): MutableMap<String, String>? = runCatching {
+        val o = org.json.JSONObject(f.readText())
+        o.keys().asSequence().associateWith { o.getString(it) }.toMutableMap()
+    }.getOrNull()
+
+    private val prepLock = Any()
+
+    /** The site's fingerprints, fetched once a launch (the last ones are kept for offline use). Off the main thread. */
+    fun prepare(ctx: Context) {
+        synchronized(prepLock) { prepareLocked(ctx) }
+    }
+
+    private fun prepareLocked(ctx: Context) {
+        if (indexLoaded) return
+        val saved = File(dir(ctx), "index.json")
+        index = runCatching {
+            val c = URL(INDEX).openConnection() as HttpURLConnection
+            c.connectTimeout = 6000; c.readTimeout = 10000; c.useCaches = false
+            try {
+                if (c.responseCode != 200) null else {
+                    val text = c.inputStream.bufferedReader().use { it.readText() }
+                    dir(ctx).mkdirs(); saved.writeText(text)
+                    readMap(saved)
+                }
+            } finally { c.disconnect() }
+        }.getOrNull() ?: readMap(saved)
+        indexLoaded = true
+    }
+
+    @Synchronized private fun keptMap(ctx: Context): MutableMap<String, String> =
+        kept ?: (readMap(File(dir(ctx), "kept.json")) ?: mutableMapOf()).also { kept = it }
+
+    /** A kept copy that the site has replaced since it was downloaded. */
+    private fun outdated(ctx: Context, key: String): Boolean {
+        val want = index?.get(key) ?: return false
+        return synchronized(this) { keptMap(ctx)[key] } != want
+    }
+
+    @Synchronized private fun markKept(ctx: Context, key: String) {
+        val m = keptMap(ctx)
+        index?.get(key)?.let { m[key] = it } ?: m.remove(key)
+        runCatching { File(dir(ctx), "kept.json").writeText(org.json.JSONObject(m as Map<*, *>).toString()) }
+    }
+
     fun file(ctx: Context, id: Int, lang: Lang): File? {
         val code = lang.code
+        val key = "$code/$id"
         val local = local(ctx, id, lang)
-        if (local.isFile && local.length() > 0) return local
+        prepare(ctx)
+        val have = local.isFile && local.length() > 0
+        if (have && !outdated(ctx, key)) return local
         // One download per file, even when playing and prefetching ask for it at once.
         val lock = synchronized(locks) { locks.getOrPut(local.path) { Any() } }
         synchronized(lock) {
-            if (local.isFile && local.length() > 0) return local
-            return download(code, id, local)
+            if (local.isFile && local.length() > 0 && !outdated(ctx, key)) return local
+            val got = download(code, id, local)
+            if (got != null) markKept(ctx, key)
+            return got ?: if (have) local else null   // offline: the copy kept before
         }
     }
 
     /** Kept with the app's files (not its cache), so downloads stay for offline listening. */
     private fun dir(ctx: Context) = File(ctx.filesDir, "listen-v1")
     private fun local(ctx: Context, id: Int, lang: Lang) = File(dir(ctx), "${lang.code}/$id.m4a")
-    fun isSaved(ctx: Context, id: Int, lang: Lang) = local(ctx, id, lang).let { it.isFile && it.length() > 0 }
-    fun removeAll(ctx: Context) { dir(ctx).deleteRecursively() }
+    /** Kept on the device, and not replaced on the site since (as far as the last fingerprints know). */
+    fun isSaved(ctx: Context, id: Int, lang: Lang) =
+        local(ctx, id, lang).let { it.isFile && it.length() > 0 } && !outdated(ctx, "${lang.code}/$id")
+    fun removeAll(ctx: Context) { dir(ctx).deleteRecursively(); synchronized(this) { kept = null } }
 
     private fun download(code: String, id: Int, local: File): File? {
         return runCatching {
             val c = URL("$BASE$code/$id.m4a").openConnection() as HttpURLConnection
-            c.connectTimeout = 8000; c.readTimeout = 15000
+            c.connectTimeout = 8000; c.readTimeout = 15000; c.useCaches = false
             try {
                 if (c.responseCode != 200) return null
                 local.parentFile?.mkdirs()
                 val tmp = File(local.path + ".part")
                 c.inputStream.use { i -> tmp.outputStream().use { o -> i.copyTo(o) } }
+                if (local.exists()) local.delete()   // an outdated copy: replaced
                 if (tmp.renameTo(local)) local else null
             } finally { c.disconnect() }
         }.getOrNull()
@@ -156,15 +216,21 @@ object AudioDownloads {
 
     fun start(ctx: Context, lang: Lang) {
         if (running) return
-        val app = ctx.applicationContext
-        val l = list(app, lang)
-        val todo = l.filterNot { RecordedAudio.isSaved(app, it.first, it.second) }
         stop = false; failed = false; running = true
-        total = l.size; done = l.size - todo.size
+        Thread { begin(ctx.applicationContext, lang) }.start()
+    }
+
+    private fun begin(app: Context, lang: Lang) {
+        val l = list(app, lang)
+        main.post { total = l.size; done = 0 }
         val next = java.util.concurrent.atomic.AtomicInteger(0)
         val streak = java.util.concurrent.atomic.AtomicInteger(0)
         val left = java.util.concurrent.atomic.AtomicInteger(4)
         val pool = Executors.newFixedThreadPool(4)
+        // The site's fingerprints first: a kept copy that was corrected since counts as not downloaded.
+        RecordedAudio.prepare(app)
+        val todo = l.filterNot { RecordedAudio.isSaved(app, it.first, it.second) }
+        main.post { done = l.size - todo.size }
         repeat(4) {
             pool.execute {
                 while (!stop && streak.get() < 8) {

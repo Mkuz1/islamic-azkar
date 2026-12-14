@@ -1,7 +1,7 @@
 # Islamic Azkar — Google Play listing
 
 Category: Books & Reference · Free · No ads · No in-app purchases
-Package: com.koussa.islamicazkar · Version 1.0.28 (28)
+Package: com.koussa.islamicazkar · Version 1.0.29 (29)
 
 ---
 

@@ -33,6 +33,7 @@ final class AzkarSpeaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDe
         super.init()
         synth.delegate = self
         setUpRemoteControls()
+        Task.detached(priority: .utility) { await RecordedAudio.prepare() }   // which kept recordings were corrected
     }
 
     var current: Zikr? { isActive ? items[safe: index] : nil }
@@ -239,10 +240,65 @@ enum RecordedAudio {
         return name.isEmpty ? dir : dir.appendingPathComponent(name)
     }
 
+    // MARK: Corrected recordings
+    // The site lists a fingerprint of every recording (audio-index.json, "ar/10080": "1f3a9c0e"). A kept
+    // copy whose fingerprint differs (or was kept before fingerprints existed) is downloaded again, so a
+    // corrected recording reaches every device. Without a connection the kept copy plays as it is.
+
+    /// The site's fingerprints, fetched once a launch (the last ones are kept for offline use).
+    nonisolated(unsafe) private static var index: [String: String]?
+    nonisolated(unsafe) private static var indexTask: Task<Void, Never>?
+    /// The fingerprint of each kept copy, as it was when downloaded.
+    nonisolated(unsafe) private static var kept: [String: String] = {
+        guard let u = local("kept.json"), let d = try? Data(contentsOf: u) else { return [:] }
+        return (try? JSONDecoder().decode([String: String].self, from: d)) ?? [:]
+    }()
+
+    private static func loadIndex() async {
+        let task: Task<Void, Never> = lock.withLock {
+            if let t = indexTask { return t }
+            let t = Task {
+                var req = URLRequest(url: URL(string: "https://islamicazkar.net/audio-index.json")!)
+                req.timeoutInterval = 6
+                req.cachePolicy = .reloadIgnoringLocalCacheData
+                var got: [String: String]?
+                if let (d, r) = try? await URLSession.shared.data(for: req), (r as? HTTPURLResponse)?.statusCode == 200,
+                   let i = try? JSONDecoder().decode([String: String].self, from: d) {
+                    got = i
+                    if let u = local("index.json") { try? d.write(to: u) }
+                } else if let u = local("index.json"), let d = try? Data(contentsOf: u) {
+                    got = try? JSONDecoder().decode([String: String].self, from: d)
+                }
+                lock.withLock { index = got }
+            }
+            indexTask = t
+            return t
+        }
+        await task.value
+    }
+
+    /// A kept copy that the site has replaced since it was downloaded.
+    private static func outdated(_ key: String) -> Bool {
+        lock.withLock { index?[key].map { $0 != kept[key] } ?? false }
+    }
+
+    private static func markKept(_ key: String) {
+        let data: Data? = lock.withLock {
+            kept[key] = index?[key]
+            return try? JSONEncoder().encode(kept)
+        }
+        if let data, let u = local("kept.json") { try? data.write(to: u, options: .atomic) }
+    }
+
+    /// Fetches the fingerprints, so `isSaved` knows which kept copies are outdated.
+    static func prepare() async { await loadIndex() }
+
     static func file(id: Int, lang: Lang) async -> URL? {
-        let name = "\(lang.rawValue)/\(id).m4a"
+        let key = "\(lang.rawValue)/\(id)", name = key + ".m4a"
         guard let local = local(name) else { return nil }
-        if FileManager.default.fileExists(atPath: local.path) { return local }
+        await loadIndex()
+        let have = FileManager.default.fileExists(atPath: local.path)
+        if have && !outdated(key) { return local }
         let task: Task<URL?, Never> = lock.withLock {
             if let t = inflight[name] { return t }
             let t = Task { await download(name, to: local) }
@@ -251,7 +307,8 @@ enum RecordedAudio {
         }
         let url = await task.value
         lock.withLock { inflight[name] = nil }
-        return url
+        if url != nil { markKept(key) }
+        return url ?? (have ? local : nil)   // offline: the copy kept before
     }
 
     /// Fetches these recordings one after another in the background; stops at the first that
@@ -264,12 +321,15 @@ enum RecordedAudio {
         }
     }
 
+    /// Kept on the device, and not replaced on the site since (as far as the last fingerprints know).
     static func isSaved(id: Int, lang: Lang) -> Bool {
-        local("\(lang.rawValue)/\(id).m4a").map { FileManager.default.fileExists(atPath: $0.path) } ?? false
+        let key = "\(lang.rawValue)/\(id)"
+        return (local(key + ".m4a").map { FileManager.default.fileExists(atPath: $0.path) } ?? false) && !outdated(key)
     }
 
     static func removeAll() {
         if let dir = local("") { try? FileManager.default.removeItem(at: dir) }
+        lock.withLock { kept = [:] }
     }
 
     private static func download(_ name: String, to local: URL) async -> URL? {
@@ -278,7 +338,9 @@ enum RecordedAudio {
         guard let (tmp, resp) = try? await URLSession.shared.download(for: req),
               (resp as? HTTPURLResponse)?.statusCode == 200 else { return nil }
         try? FileManager.default.createDirectory(at: local.deletingLastPathComponent(), withIntermediateDirectories: true)
-        if FileManager.default.fileExists(atPath: local.path) { return local }
+        if FileManager.default.fileExists(atPath: local.path) {   // an outdated copy: replaced
+            return (try? FileManager.default.replaceItemAt(local, withItemAt: tmp)) != nil ? local : nil
+        }
         return (try? FileManager.default.moveItem(at: tmp, to: local)) != nil ? local : nil
     }
 }
@@ -316,9 +378,10 @@ final class AudioDownloads {
         guard !running else { return }
         let list = Self.list(lang)
         running = true; failed = false; total = list.count
-        done = list.filter { RecordedAudio.isSaved(id: $0.0, lang: $0.1) }.count
-        let todo = list.filter { !RecordedAudio.isSaved(id: $0.0, lang: $0.1) }
         task = Task { @MainActor in
+            await RecordedAudio.prepare()   // outdated copies count as not downloaded
+            done = list.filter { RecordedAudio.isSaved(id: $0.0, lang: $0.1) }.count
+            let todo = list.filter { !RecordedAudio.isSaved(id: $0.0, lang: $0.1) }
             var streak = 0   // misses in a row
             await withTaskGroup(of: Bool.self) { group in
                 var next = todo.makeIterator()
@@ -380,9 +443,11 @@ final class ReadingDownloads {
     func start(_ r: Reading, _ lang: Lang) {
         guard states[r.key]?.running != true else { return }
         let l = Self.list(r, lang)
-        let todo = l.filter { !RecordedAudio.isSaved(id: $0.0, lang: $0.1) }
-        states[r.key] = State(done: l.count - todo.count, total: l.count, running: true)
+        states[r.key] = State(done: 0, total: l.count, running: true)
         tasks[r.key] = Task { @MainActor in
+            await RecordedAudio.prepare()   // outdated copies count as not downloaded
+            let todo = l.filter { !RecordedAudio.isSaved(id: $0.0, lang: $0.1) }
+            states[r.key]?.done = l.count - todo.count
             var streak = 0
             for (id, lang) in todo {
                 if Task.isCancelled { break }

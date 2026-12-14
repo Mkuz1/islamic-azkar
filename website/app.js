@@ -574,7 +574,20 @@
   const hasCache = !!window.caches;
   const saved = new Set();   // recordings in the cache (their URLs)
   const ADL = { running: false, done: 0, total: 0, failed: false, stop: false };
-  function audioURL(z, l) { return AUDIO_BASE + l + "/" + z.id + ".m4a"; }
+  // Corrected recordings: the site lists a fingerprint of every recording (audio-index.json). It goes in
+  // the file's address (?r=…), so a corrected recording is fetched again instead of the copy the browser
+  // keeps (the files are served as never changing). The last fingerprints are kept for offline use.
+  let AIDX = {};
+  try { AIDX = JSON.parse(localStorage.getItem("audio-index") || "{}") || {}; } catch (e) { AIDX = {}; }
+  fetch("https://islamicazkar.net/audio-index.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => {
+    if (!j) return;
+    AIDX = j;
+    try { localStorage.setItem("audio-index", JSON.stringify(j)); } catch (e) { /* no storage */ }
+  }).catch(() => {});
+  function audioURL(z, l) { const k = l + "/" + z.id, r = AIDX[k]; return AUDIO_BASE + k + ".m4a" + (r ? "?r=" + r : ""); }
+  const baseOf = u => u.split("?")[0];
+  /** The downloaded copy of a recording: this version, or else (offline) an earlier one. */
+  function savedCopy(u) { if (saved.has(u)) return u; const b = baseOf(u); for (const x of saved) if (baseOf(x) === b) return x; return null; }
   function allSpoken() { return [...index.items.values()].map(({ z }) => audioURL(z, spoken(z, lang).lang)).filter((u, i, a) => a.indexOf(u) === i); }
   async function loadSaved() {
     if (!hasCache) return;
@@ -596,6 +609,7 @@
           const r = await fetch(u);
           if (!r.ok) throw new Error(r.status);
           await cache.put(u, r);
+          for (const x of [...saved]) if (x !== u && baseOf(x) === baseOf(u)) { saved.delete(x); cache.delete(x).catch(() => {}); }   // the earlier version
           saved.add(u); ADL.done++; streak = 0;
         } catch (e) { streak++; }
         update();
@@ -714,7 +728,7 @@
       if (!z) continue;
       const sp = spoken(z, L.lang);
       try {
-        const r = await fetch(AUDIO_BASE + sp.lang + "/" + z.id + ".m4a");
+        const r = await fetch(audioURL(z, sp.lang));
         if (!r.ok) return;
         await r.arrayBuffer();
       } catch (e) { return; }
@@ -735,8 +749,9 @@
       audio.play().catch(e => { if (gen === L.gen && e && e.name !== "AbortError") speakWithVoice(gen, sp); });
     };
     // Offline: the downloaded copy. (Online the network copy plays at once, from the browser's cache.)
-    if (!navigator.onLine && saved.has(url)) {
-      caches.open(AUDIO_CACHE).then(c => c.match(url)).then(r => r ? r.blob() : null)
+    const copy = savedCopy(url);
+    if (!navigator.onLine && copy) {
+      caches.open(AUDIO_CACHE).then(c => c.match(copy)).then(r => r ? r.blob() : null)
         .then(b => { if (audio._blob) URL.revokeObjectURL(audio._blob); audio._blob = b ? URL.createObjectURL(b) : null; play(audio._blob || url); })
         .catch(() => play(url));
     } else play(url);

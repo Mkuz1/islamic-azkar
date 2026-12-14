@@ -11,6 +11,9 @@
   Cache-Control: no-cache
 /index.html
   Cache-Control: no-cache
+/audio-index.json
+  Cache-Control: no-cache
+  Access-Control-Allow-Origin: *
 /app/*
   Cache-Control: no-cache
 /ar/*
