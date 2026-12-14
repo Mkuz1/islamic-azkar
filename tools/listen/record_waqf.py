@@ -18,6 +18,7 @@ skip = set(sys.argv[sys.argv.index("--skip") + 1].split(",")) if "--skip" in sys
 REF = ("voiceB-ar-2-allahumma-bika-asbahna.wav",
        "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ.")
 STEPS, TRIES = 20, 6
+GOOD = 0.92   # share of the letters heard (Whisper misspells a few; a missing word costs far more)
 PAUSE = {"،": 0.45, ",": 0.45, "؛": 0.6, ":": 0.6, ".": 0.85, "!": 0.85, "؟": 0.85}
 # Words Whisper makes up on silence ("ترجمة نانسي قنقر", "اشتركوا في القناة"): not something the voice said.
 HALLU = {"ترجمه", "نانسي", "قنقر", "اشتركوا", "القناه", "موسيقي", "شكرا", "للمشاهده"}
@@ -78,15 +79,16 @@ def take(phrase):
         words = [(n1(w["word"]), w["start"], w["end"]) for s in r["segments"] for w in s.get("words", [])]
         words = [x for x in words if x[0] and x[0] not in HALLU]
         got = [w for w, _, _ in words]
-        sm = difflib.SequenceMatcher(a=exp, b=got, autojunk=False)
-        recall = sum(b.size for b in sm.get_matching_blocks()) / len(exp)
+        # Compared letter by letter, without spaces: Whisper joins or splits words («بعدما», «يا أيها»).
+        sm = difflib.SequenceMatcher(a="".join(exp), b="".join(got), autojunk=False)
+        recall = sum(b.size for b in sm.get_matching_blocks()) / len("".join(exp))
         ends = [e for w, _, e in words if difflib.SequenceMatcher(a=w, b=exp[-1]).ratio() > 0.6]
         end_t = max(ends) if ends else 0
         extra = [w for w, s, _ in words if s > end_t + 0.05] if end_t else got
         score = recall - 0.25 * len(extra) - (0 if end_t else 1)
         if best is None or score > best[0]:
             best = (score, wav, end_t, recall, extra, attempt)
-        if recall >= 0.99 and not extra and end_t:
+        if recall >= GOOD and not extra and end_t:
             break
     score, wav, end_t, recall, extra, attempt = best
     if end_t:
@@ -121,7 +123,7 @@ for n, j in enumerate(todo):
     os.replace(tmp, f"{out}/ar/{j['key']}.wav")
     log.write(json.dumps({"key": j["key"], "phrases": notes}, ensure_ascii=False) + "\n"); log.flush()
     el = time.time() - start
-    bad = [x for x in notes if x["recall"] < 0.99 or x["extra"]]
+    bad = [x for x in notes if x["recall"] < GOOD or x["extra"]]
     print(f"{n + 1}/{len(todo)} {j['key']} {len(notes)} phrases{' · CHECK ' + str(len(bad)) if bad else ''}"
           f" · {el / 60:.0f} min, ~{el / (n + 1) * (len(todo) - n - 1) / 3600:.1f} h left", flush=True)
 print("ALL DONE", flush=True)
