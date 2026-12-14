@@ -140,8 +140,9 @@ def main(submit):
 
     print("\n== App information")
     st, _ = call("PATCH", f"apps/{app}", {"data": {"type": "apps", "id": app, "attributes": {
-        "contentRightsDeclaration": "DOES_NOT_USE_THIRD_PARTY_CONTENT"}}})
-    step("Content rights: no third-party content", st < 300)
+        "contentRightsDeclaration": "USES_THIRD_PARTY_CONTENT"}}})
+    # The Quran recitation in the Listen audio is Sheikh Salah Bukhatir's, used with his permission.
+    step("Content rights: third-party content, with the rights to use it", st < 300)
 
     st, b = call("GET", f"apps/{app}/appInfos")
     infos = b.get("data", [])

@@ -1,5 +1,6 @@
 import AVFoundation
 import Foundation
+import MediaPlayer
 import Observation
 
 /// Reads the azkar aloud in the app's language: the Arabic text in Arabic, the English or French meaning
@@ -19,8 +20,9 @@ final class AzkarSpeaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDe
     private(set) var isPaused = false
     /// Set when the device has no voice for the language (cleared on the next play).
     var missingVoice = false
-    /// The reading the list belongs to (to tell readers apart), e.g. "morning".
+    /// The reading the list belongs to (to tell readers apart), e.g. "morning", and its title (the player bar).
     private(set) var source = ""
+    private(set) var title = ""
 
     @ObservationIgnored private let synth = AVSpeechSynthesizer()
     @ObservationIgnored private var lang: Lang = .ar
@@ -30,14 +32,15 @@ final class AzkarSpeaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDe
     override init() {
         super.init()
         synth.delegate = self
+        setUpRemoteControls()
     }
 
     var current: Zikr? { isActive ? items[safe: index] : nil }
 
     /// Starts reading `items[from]`, then (when `all`) the ones after it.
-    func play(_ items: [Zikr], from: Int, all: Bool, lang: Lang, source: String) {
+    func play(_ items: [Zikr], from: Int, all: Bool, lang: Lang, source: String, title: String = "") {
         guard items.indices.contains(from) else { return }
-        self.items = items; self.index = from; self.all = all; self.lang = lang; self.source = source
+        self.items = items; self.index = from; self.all = all; self.lang = lang; self.source = source; self.title = title
         missingVoice = false
         isActive = true; isPaused = false
         activateAudio()
@@ -47,20 +50,22 @@ final class AzkarSpeaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDe
     }
 
     /// CI screenshots: the player as it looks while reading `items[at]`, without speaking.
-    func preview(_ items: [Zikr], at: Int, source: String) {
-        self.items = items; index = at; all = true; self.source = source; isActive = true; isPaused = false
+    func preview(_ items: [Zikr], at: Int, source: String, title: String = "") {
+        self.items = items; index = at; all = true; self.source = source; self.title = title; isActive = true; isPaused = false
     }
 
     func pause() {
         guard isActive, !isPaused else { return }
         if let player { player.pause() } else { synth.pauseSpeaking(at: .word) }
         isPaused = true
+        updateNowPlaying()
     }
 
     func resume() {
         guard isActive, isPaused else { return }
         if let player { player.play() } else if synth.isPaused { synth.continueSpeaking() } else { speakCurrent() }
         isPaused = false
+        updateNowPlaying()
     }
 
     func stop() {
@@ -68,7 +73,8 @@ final class AzkarSpeaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDe
         synth.stopSpeaking(at: .immediate)
         player?.stop(); player = nil
         isActive = false; isPaused = false
-        items = []; index = 0; source = ""
+        items = []; index = 0; source = ""; title = ""
+        updateNowPlaying()
     }
 
     func next() { move(to: index + 1) }
@@ -96,6 +102,7 @@ final class AzkarSpeaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDe
         player?.stop(); player = nil
         let token = spoken
         let (_, l) = Self.text(z, lang)
+        updateNowPlaying()
         Task { @MainActor in
             let file = await RecordedAudio.file(id: z.id, lang: l)
             guard token == spoken, isActive else { return }
@@ -145,6 +152,42 @@ final class AzkarSpeaker: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDe
         #if os(iOS) || os(tvOS) || os(watchOS)
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
         try? AVAudioSession.sharedInstance().setActive(true)
+        #endif
+    }
+
+    // MARK: Lock Screen, Control Center, headphones and the Mac's media keys
+
+    private func setUpRemoteControls() {
+        let c = MPRemoteCommandCenter.shared()
+        c.playCommand.addTarget { [weak self] _ in self?.resume(); return .success }
+        c.pauseCommand.addTarget { [weak self] _ in self?.pause(); return .success }
+        c.togglePlayPauseCommand.addTarget { [weak self] _ in
+            guard let self else { return .commandFailed }
+            isPaused ? resume() : pause(); return .success
+        }
+        c.nextTrackCommand.addTarget { [weak self] _ in self?.next(); return .success }
+        c.previousTrackCommand.addTarget { [weak self] _ in self?.previous(); return .success }
+        c.stopCommand.addTarget { [weak self] _ in self?.stop(); return .success }
+    }
+
+    /// What the system shows while the azkar play: the reading and which dhikr of it.
+    private func updateNowPlaying() {
+        let center = MPNowPlayingInfoCenter.default()
+        guard isActive else {
+            center.nowPlayingInfo = nil
+            #if os(macOS)
+            center.playbackState = .stopped
+            #endif
+            return
+        }
+        center.nowPlayingInfo = [
+            MPMediaItemPropertyTitle: title.isEmpty ? "Islamic Azkar" : title,
+            MPMediaItemPropertyArtist: "\(lang.num(index + 1)) / \(lang.num(items.count))",
+            MPMediaItemPropertyAlbumTitle: "Islamic Azkar",
+            MPNowPlayingInfoPropertyPlaybackRate: isPaused ? 0.0 : 1.0,
+        ]
+        #if os(macOS)
+        center.playbackState = isPaused ? .paused : .playing
         #endif
     }
 
@@ -351,19 +394,19 @@ struct ListenTexts {
 
     static func of(_ lang: Lang) -> ListenTexts {
         switch lang {
-        case .ar: ListenTexts(listen: "استمع", listenThis: "استمع لهذا الذكر", listenAll: "استمع للكل", pause: "إيقاف مؤقت",
+        case .ar: ListenTexts(listen: "استمع", listenThis: "استمع لهذا الذكر", listenAll: "تشغيل الكل", pause: "إيقاف مؤقت",
                               resume: "متابعة", stop: "إيقاف", next: "التالي", previous: "السابق",
                               noVoice: "لا يوجد صوت لهذه اللغة على هذا الجهاز",
                               download: "تنزيل صوت الأذكار", downloadHint: "للاستماع إلى كل الأذكار دون إنترنت",
                               downloading: "جارٍ التنزيل", downloaded: "تم التنزيل، الاستماع يعمل دون إنترنت",
                               cancel: "إلغاء", remove: "حذف الملفات", downloadFailed: "تعذّر تنزيل بعض الملفات، حاول مرة أخرى")
-        case .en: ListenTexts(listen: "Listen", listenThis: "Listen to this dhikr", listenAll: "Listen to all", pause: "Pause",
+        case .en: ListenTexts(listen: "Listen", listenThis: "Listen to this dhikr", listenAll: "Play all", pause: "Pause",
                               resume: "Resume", stop: "Stop", next: "Next", previous: "Previous",
                               noVoice: "No voice for this language on this device",
                               download: "Download azkar audio", downloadHint: "Listen to all the azkar without internet",
                               downloading: "Downloading", downloaded: "Downloaded: listening works offline",
                               cancel: "Cancel", remove: "Remove downloads", downloadFailed: "Some files couldn't be downloaded. Try again.")
-        case .fr: ListenTexts(listen: "Écouter", listenThis: "Écouter ce dhikr", listenAll: "Tout écouter", pause: "Pause",
+        case .fr: ListenTexts(listen: "Écouter", listenThis: "Écouter ce dhikr", listenAll: "Tout lire", pause: "Pause",
                               resume: "Reprendre", stop: "Arrêter", next: "Suivant", previous: "Précédent",
                               noVoice: "Aucune voix pour cette langue sur cet appareil",
                               download: "Télécharger l'audio des azkar", downloadHint: "Écouter tous les azkar sans internet",

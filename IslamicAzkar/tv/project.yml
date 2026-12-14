@@ -33,6 +33,7 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
         UIUserInterfaceStyle: Dark
+        UIBackgroundModes: [audio]   # the azkar keep playing after leaving the app
         UIAppFonts: [Amiri-Regular.ttf, Amiri-Bold.ttf, ArefRuqaa-Bold.ttf, AmiriQuran-Regular.ttf, ReemKufi.ttf, Nastaliq.ttf]
     settings:
       base:

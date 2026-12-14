@@ -25,7 +25,7 @@ Islamic Azkar is a free app for Muslims who want to keep up their daily remembra
 The app works the same in every region. Users can choose the interface language (Arabic, English, French) and the prayer-time calculation method used in their country; the content is otherwise identical everywhere.
 
 6. REGULATED INDUSTRY / THIRD-PARTY MATERIAL
-The app is not in a regulated industry. Its content is classical religious text: verses of the Quran and supplications from the hadith (the Prophet's sayings) as gathered in the widely distributed collection Hisn al-Muslim. These are centuries-old texts in the public domain. The app contains no third-party brands. In the audio, the Quran verses are recited by Sheikh Salah Bukhatir.
+The app is not in a regulated industry. Its content is classical religious text: verses of the Quran and supplications from the hadith (the Prophet's sayings) as gathered in the widely distributed collection Hisn al-Muslim. These are centuries-old texts in the public domain. The app contains no third-party brands. In the audio, the Quran verses are recited by Sheikh Salah Bukhatir, used with his permission.
 
 
 Changes for this review: this version adds listening. In any reading (e.g. "Morning Azkar"), the speaker button at the top plays every dhikr of the reading in order, and the play button on a card plays that dhikr alone. Settings > "Download azkar audio" saves all the audio for listening offline. Apple Watch: the play button by each reading plays it whole; Settings (last page) downloads readings. New complications (tasbih, azkar, Hijri date, prayer times) open the matching page.

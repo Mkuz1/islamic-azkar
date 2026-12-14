@@ -129,7 +129,8 @@ struct AzkarPage: View {
         let playing = speaker.isActive && speaker.source == r.key
         return Button {
             if playing { speaker.stop() } else {
-                speaker.play(AzkarData.shared.items(r), from: 0, all: true, lang: model.lang, source: r.key)
+                speaker.play(AzkarData.shared.items(r), from: 0, all: true, lang: model.lang, source: r.key,
+                             title: AzkarData.shared.title(r, model.s, model.lang))
             }
         } label: {
             Image(systemName: playing ? "stop.fill" : "play.fill")
@@ -235,12 +236,14 @@ struct ReaderView: View {
                 .accessibilityLabel(speaker.isPaused ? lt.resume : lt.pause)
                 Button { speaker.stop() } label: { Image(systemName: "stop.fill") }.accessibilityLabel(lt.stop)
             } else {
-                Button { speaker.play(items, from: index, all: false, lang: model.lang, source: reading.key) } label: {
+                Button { speaker.play(items, from: index, all: false, lang: model.lang, source: reading.key,
+                             title: AzkarData.shared.title(reading, model.s, model.lang)) } label: {
                     Image(systemName: "speaker.wave.2.fill")
                 }
                 .accessibilityLabel(lt.listenThis)
-                Button { speaker.play(items, from: 0, all: true, lang: model.lang, source: reading.key) } label: {
-                    Label(lt.listenAll, systemImage: "speaker.wave.3.fill").labelStyle(.titleAndIcon).font(.caption2).lineLimit(1)
+                Button { speaker.play(items, from: 0, all: true, lang: model.lang, source: reading.key,
+                                       title: AzkarData.shared.title(reading, model.s, model.lang)) } label: {
+                    Label(lt.listenAll, systemImage: "play.fill").labelStyle(.titleAndIcon).font(.caption2).lineLimit(1)
                 }
             }
         }

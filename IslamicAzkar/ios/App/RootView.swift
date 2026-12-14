@@ -31,18 +31,18 @@ struct RootView: View {
         TabView(selection: $m.tab) {
             Tab(s.tabHome, systemImage: "house.fill", value: AppTab.home) { HomeTab() }
             Tab(s.tabFavorites, systemImage: "heart.fill", value: AppTab.favorites) {
-                NavigationStack { FavoritesView() }
+                NavigationStack { FavoritesView().nowPlayingBar() }
             }
             Tab(s.tabTasbih, systemImage: "circle.hexagongrid.fill", value: AppTab.tasbih) {
-                NavigationStack { TasbihView() }
+                NavigationStack { TasbihView().nowPlayingBar() }
             }
             Tab(HistoryTexts.of(model.lang).tab, systemImage: "calendar", value: AppTab.record) {
                 NavigationStack(path: $m.recordPath) {
-                    HistoryView().navigationDestination(for: Route.self) { RouteDestination(route: $0) }
+                    HistoryView().nowPlayingBar().navigationDestination(for: Route.self) { RouteDestination(route: $0) }
                 }
             }
             Tab(s.tabSettings, systemImage: "gearshape.fill", value: AppTab.settings) {
-                NavigationStack { SettingsView() }
+                NavigationStack { SettingsView().nowPlayingBar() }
             }
         }
         .tabViewStyle(.sidebarAdaptable)
@@ -86,6 +86,7 @@ struct HomeTab: View {
         @Bindable var m = model
         NavigationStack(path: $m.homePath) {
             HomeView()
+                .nowPlayingBar()   // on each page: pages pushed on a stack don't inherit its insets
                 .navigationDestination(for: Route.self) { RouteDestination(route: $0) }
         }
     }
@@ -96,11 +97,14 @@ struct RouteDestination: View {
     let route: Route
 
     var body: some View {
-        switch route {
-        case .category(let key): CategoryView(key: key)
-        case .reader(let r, let focus): ReaderView(reading: r, focus: focus)
-        case .history: HistoryView()
-        case .guide(let key): GuideView(key: key)
+        Group {
+            switch route {
+            case .category(let key): CategoryView(key: key)
+            case .reader(let r, let focus): ReaderView(reading: r, focus: focus)
+            case .history: HistoryView()
+            case .guide(let key): GuideView(key: key)
+            }
         }
+        .nowPlayingBar()
     }
 }

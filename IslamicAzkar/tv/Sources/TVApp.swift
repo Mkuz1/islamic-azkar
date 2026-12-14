@@ -106,6 +106,7 @@ struct TVRootView: View {
         TabView(selection: $m.tab) {
             NavigationStack(path: $m.homePath) {
                 TVHomeView()
+                    .safeAreaInset(edge: .bottom) { TVNowPlaying() }
                     .navigationDestination(for: TVRoute.self) { route in
                         switch route {
                         case .reader(let r): TVReaderView(reading: r)
@@ -116,20 +117,45 @@ struct TVRootView: View {
             .tabItem { Label(s.tabHome, systemImage: "house.fill") }
             .tag(TVTab.home)
 
-            NavigationStack { TVTasbihView() }
+            NavigationStack { TVTasbihView().safeAreaInset(edge: .bottom) { TVNowPlaying() } }
                 .tabItem { Label(s.tabTasbih, systemImage: "circle.hexagongrid.fill") }
                 .tag(TVTab.tasbih)
 
-            NavigationStack { TVRecordView() }
+            NavigationStack { TVRecordView().safeAreaInset(edge: .bottom) { TVNowPlaying() } }
                 .tabItem { Label(model.t.record, systemImage: "calendar") }
                 .tag(TVTab.record)
 
-            NavigationStack { TVSettingsView() }
+            NavigationStack { TVSettingsView().safeAreaInset(edge: .bottom) { TVNowPlaying() } }
                 .tabItem { Label(s.tabSettings, systemImage: "gearshape.fill") }
                 .tag(TVTab.settings)
         }
         .background(TVBackdrop())
         .task { await AzkarSync.syncNow() }
         .onReceive(NotificationCenter.default.publisher(for: AzkarSync.changed)) { _ in model.historyVersion += 1 }
+    }
+}
+
+/// While the azkar play after leaving their reading: what plays, with pause and stop.
+struct TVNowPlaying: View {
+    @Environment(TVModel.self) private var model
+    private var speaker: AzkarSpeaker { AzkarSpeaker.shared }
+
+    var body: some View {
+        if speaker.isActive {
+            let t = ListenTexts.of(model.lang), lang = model.lang
+            HStack(spacing: 30) {
+                Image(systemName: "waveform").font(.title2).foregroundStyle(Brand.mushafGold)
+                    .symbolEffect(.variableColor.iterative, isActive: !speaker.isPaused)
+                Text(speaker.title).font(.headline).lineLimit(1)
+                Text("\(lang.num(speaker.index + 1)) / \(lang.num(speaker.items.count))").font(.headline.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                Button { speaker.isPaused ? speaker.resume() : speaker.pause() } label: {
+                    Label(speaker.isPaused ? t.resume : t.pause, systemImage: speaker.isPaused ? "play.fill" : "pause.fill")
+                }
+                Button { speaker.stop() } label: { Label(t.stop, systemImage: "stop.fill") }
+            }
+            .padding(.bottom, 30)
+            .environment(\.layoutDirection, lang.isRTL ? .rightToLeft : .leftToRight)
+        }
     }
 }

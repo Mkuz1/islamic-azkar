@@ -47,10 +47,12 @@ struct MacRootView: View {
                 // an inset set on the stack itself.
                 root
                     .safeAreaInset(edge: .top, spacing: 0) { pageBar }
+                    .nowPlayingBar()
                     .navigationDestination(for: Route.self) { route in
                         destination(route)
                             .navigationBarBackButtonHidden(true)   // one Back control: the page bar's
                             .safeAreaInset(edge: .top, spacing: 0) { pageBar }
+                            .nowPlayingBar()
                     }
             }
             .onExitCommand(perform: back)

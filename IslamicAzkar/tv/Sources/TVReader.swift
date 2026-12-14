@@ -13,6 +13,7 @@ struct TVReaderView: View {
 
     private var items: [Zikr] { AzkarData.shared.items(reading) }
     private var mine: Bool { speaker.isActive && speaker.source == reading.key }
+    private var title: String { AzkarData.shared.title(reading, model.s, model.lang) }
 
     var body: some View {
         ZStack {
@@ -29,11 +30,10 @@ struct TVReaderView: View {
         .onAppear {
             if counts.count != items.count { counts = Array(repeating: 0, count: items.count) }
             if UserDefaults.standard.string(forKey: "ciScreen") == "done" { finish() }
-            if UserDefaults.standard.string(forKey: "ciScreen") == "listen" { index = 1; speaker.preview(items, at: 1, source: reading.key) }
+            if UserDefaults.standard.string(forKey: "ciScreen") == "listen" { index = 1; speaker.preview(items, at: 1, source: reading.key, title: title) }
         }
         // Reading them all: the card follows the dhikr being read.
         .onChange(of: speaker.index) { _, i in if mine, items.indices.contains(i) { withAnimation(.easeInOut(duration: 0.25)) { index = i } } }
-        .onDisappear { if speaker.source == reading.key { speaker.stop() } }
     }
 
     /// Under the card (swipe down to reach it): listen to this dhikr or to all; while reading, pause and stop.
@@ -49,11 +49,11 @@ struct TVReaderView: View {
                 }
                 Button { speaker.stop() } label: { Label(t.stop, systemImage: "stop.fill") }
             } else {
-                Button { speaker.play(items, from: index, all: false, lang: lang, source: reading.key) } label: {
-                    Label(t.listenThis, systemImage: "speaker.wave.2.fill")
+                Button { speaker.play(items, from: 0, all: true, lang: lang, source: reading.key, title: title) } label: {
+                    Label(t.listenAll, systemImage: "play.fill")
                 }
-                Button { speaker.play(items, from: 0, all: true, lang: lang, source: reading.key) } label: {
-                    Label(t.listenAll, systemImage: "speaker.wave.3.fill")
+                Button { speaker.play(items, from: index, all: false, lang: lang, source: reading.key, title: title) } label: {
+                    Label(t.listenThis, systemImage: "speaker.wave.2.fill")
                 }
                 if speaker.missingVoice { Text(t.noVoice).font(.caption).foregroundStyle(.secondary) }
             }

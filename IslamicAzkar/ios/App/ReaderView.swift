@@ -32,7 +32,15 @@ struct ReaderView: View {
             ScrollView {
                 LazyVStack(spacing: 14) {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("\(subtitle) · \(model.s.azkar(items.count))").font(.subheadline).foregroundStyle(.secondary)
+                        HStack(alignment: .center, spacing: 12) {
+                            Text("\(subtitle) · \(model.s.azkar(items.count))").font(.subheadline).foregroundStyle(.secondary)
+                            Spacer(minLength: 8)
+                            PlayAllButton(playing: speaker.isActive && speaker.source == reading.key) {
+                                if speaker.isActive && speaker.source == reading.key { speaker.stop() } else {
+                                    listen(items, from: 0, all: true)
+                                }
+                            }
+                        }
                         ProgressView(value: Double(done), total: Double(max(total, 1)))
                     }
                     .padding(.horizontal, 4)
@@ -84,35 +92,14 @@ struct ReaderView: View {
             .background(Backdrop())
             .navigationTitle(title)
             .navigationBarTitleDisplayModeLarge()
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    let mine = speaker.isActive && speaker.source == reading.key
-                    Button {
-                        if mine { speaker.stop() } else {
-                            listen(items, from: 0, all: true)
-                        }
-                    } label: {
-                        Label(mine ? listenTexts.stop : listenTexts.listenAll, systemImage: mine ? "stop.circle.fill" : "speaker.wave.2.fill")
-                    }
-                }
-            }
-            .safeAreaInset(edge: .bottom) {
-                if speaker.isActive, speaker.source == reading.key {
-                    ListenBar(title: title).padding(.horizontal, 16).padding(.bottom, 6)
-                        .frame(maxWidth: 760)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
-                }
-            }
-            .animation(.smooth, value: speaker.isActive)
             .onChange(of: speaker.index) { _, i in
                 guard speaker.isActive, speaker.source == reading.key, let z = speaker.items[safe: i] else { return }
                 withAnimation(.smooth) { proxy.scrollTo(z.id, anchor: .top) }
             }
             .onChange(of: speaker.missingVoice) { _, missing in if missing { model.toast = listenTexts.noVoice } }
-            .onDisappear { if speaker.source == reading.key { speaker.stop() } }
             .onAppear {
                 if let focus { proxy.scrollTo(focus, anchor: .top) }
-                if model.ciScreen == "listen" { speaker.preview(items, at: 1, source: reading.key); proxy.scrollTo(items[1].id, anchor: .top) }
+                if model.ciScreen == "listen" { speaker.preview(items, at: 1, source: reading.key, title: title); proxy.scrollTo(items[1].id, anchor: .top) }
                 if model.ciScreen == "celebration" {
                     for z in items { model.setRemaining(z, 0) }
                     celebration = 3
@@ -131,8 +118,56 @@ struct ReaderView: View {
     private var listenTexts: ListenTexts { ListenTexts.of(model.lang) }
 
     private func listen(_ items: [Zikr], from i: Int, all: Bool) {
-        speaker.play(items, from: i, all: all, lang: model.lang, source: reading.key)
+        let title = AzkarData.shared.title(reading, model.s, model.lang)
+        speaker.play(items, from: i, all: all, lang: model.lang, source: reading.key, title: title)
     }
+}
+
+/// "Play all" at the top of a reading, with its words (not only an icon); "Stop" while it plays.
+struct PlayAllButton: View {
+    @Environment(AppModel.self) private var model
+    let playing: Bool
+    let action: () -> Void
+
+    var body: some View {
+        let t = ListenTexts.of(model.lang)
+        Button(action: action) {
+            Label(playing ? t.stop : t.listenAll, systemImage: playing ? "stop.fill" : "play.fill")
+                .font(.subheadline.weight(.semibold))
+                .labelStyle(.titleAndIcon)
+                .lineLimit(1)
+                .padding(.horizontal, 14).padding(.vertical, 8)
+                .foregroundStyle(playing ? AnyShapeStyle(.white) : AnyShapeStyle(.background))
+                .background(Capsule().fill(playing ? Color.red.opacity(0.85) : Theme.accent))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .fixedSize()
+        .accessibilityLabel(playing ? t.stop : t.listenAll)
+    }
+}
+
+/// The player bar under every page while the azkar play, so they keep playing (and can be stopped)
+/// after leaving the reading.
+struct NowPlayingInset: ViewModifier {
+    private var speaker: AzkarSpeaker { AzkarSpeaker.shared }
+
+    func body(content: Content) -> some View {
+        content
+            .safeAreaInset(edge: .bottom) {
+                if speaker.isActive {
+                    ListenBar(title: speaker.title).padding(.horizontal, 16).padding(.bottom, 6)
+                        .frame(maxWidth: 760)
+                        .frame(maxWidth: .infinity)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+            .animation(.smooth, value: speaker.isActive)
+    }
+}
+
+extension View {
+    func nowPlayingBar() -> some View { modifier(NowPlayingInset()) }
 }
 
 /// The player shown under the reader while the azkar are read aloud.
