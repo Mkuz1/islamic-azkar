@@ -57,8 +57,10 @@ jobs:
           # The recorded Listen audio (audio/v1/<lang>/<id>.m4a) is kept on its own branch, out of the
           # app's history; it is served from the site once it exists.
           if git fetch -q --depth 1 origin listen-audio 2>/dev/null; then
-            mkdir -p dist/audio/v1 && git archive FETCH_HEAD | tar -x -C dist/audio/v1
-            echo "listen audio: $(find dist/audio -name '*.m4a' | wc -l) files"
+            # Archived from the repository root: run from website/, git archive packs only that subfolder.
+            mkdir -p dist/audio/v1 && git -C .. archive FETCH_HEAD | tar -x -C dist/audio/v1
+            n=$(find dist/audio -name '*.m4a' | wc -l); echo "listen audio: $n files"
+            [ "$n" -gt 0 ] || { echo "::error::the listen-audio branch gave no audio files"; exit 1; }
           fi
           npx --yes wrangler@3.114.0 pages deploy dist --project-name islamic-azkar --branch main --commit-dirty=true
       - name: Smoke test
@@ -74,7 +76,10 @@ jobs:
           curl -fsS "https://islamicazkar.net/landing.css?v=$V" | grep -q "Manrope" && curl -fsSI "https://islamicazkar.net/fonts/manrope-latin.woff2" | grep -qi "200" && echo "landing styles and font served"
           curl -fsS "https://islamicazkar.net/app.js?v=$V" | grep -q "function record()" && echo "live app.js: $V"
           if [ -d website/dist/audio/v1/ar ]; then
-            curl -fsSI https://islamicazkar.net/audio/v1/ar/75.m4a | grep -qi "immutable" && echo "listen audio served, cached for good"
+            # An audio file, not the site's fallback page, and cached for good.
+            h=$(curl -fsSI https://islamicazkar.net/audio/v1/ar/75.m4a)
+            echo "$h" | grep -qi "content-type: audio/" && echo "$h" | grep -qi "immutable" && echo "listen audio served, cached for good" \
+              || { echo "::error::/audio/v1/ar/75.m4a is not served as audio"; exit 1; }
           fi
           # Sync between devices: create a code, then sync with it.
           NEW=$(curl -sS -X POST https://islamicazkar.net/sync/new -H 'content-type: application/json' -d '{"days":{}}')
