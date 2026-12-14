@@ -59,23 +59,29 @@ except urllib.error.HTTPError as e:
     print("subscription:", e.code, e.read()[:300])
 
 # Voices: the account's own voices that are marked Arabic, then calm male Arabic voices from the library.
-voices = []
+# The free plan cannot use instant voice clones ("cloned"), so only professional library voices and the
+# built-in ("premade") ones are tried.
+voices, premade = [], []
 try:
     for v in call("/v2/voices?page_size=100").get("voices", []):
         lab = v.get("labels") or {}
-        if "arab" in json.dumps(lab).lower() or lab.get("language") == "ar":
+        if v.get("category") == "premade":
+            if lab.get("gender") == "male" and lab.get("age") != "young":
+                premade.append((v["voice_id"], v["name"]))
+        elif v.get("category") == "professional" and ("arab" in json.dumps(lab).lower() or lab.get("language") == "ar"):
             voices.append((v["voice_id"], v["name"]))
 except urllib.error.HTTPError as e:
     print("voices:", e.code, e.read()[:300])
-for q in ({"language": "ar", "gender": "male", "use_cases": "narrative_story"},
-          {"language": "ar", "gender": "male"}):
+print("premade male voices:", premade)
+for q in ({"language": "ar", "gender": "male", "category": "professional", "use_cases": "narrative_story"},
+          {"language": "ar", "gender": "male", "category": "professional"}):
     try:
         lib = call("/v1/shared-voices?" + urllib.parse.urlencode({"page_size": 30, "sort": "usage_character_count_1y", **q}))
     except urllib.error.HTTPError as e:
         print("library:", e.code, e.read()[:300]); continue
     for v in lib.get("voices", []):
-        print("library voice:", v.get("name"), v.get("accent"), v.get("age"), v.get("descriptive"), v.get("use_case"))
-        if v.get("age") in ("young",) or v.get("descriptive") in ("energetic", "excited"):
+        print("library voice:", v.get("name"), v.get("category"), v.get("accent"), v.get("age"), v.get("descriptive"), v.get("use_case"))
+        if v.get("category") != "professional" or v.get("descriptive") in ("energetic", "excited"):
             continue
         if all(v["voice_id"] != x for x, _ in voices):
             try:   # a library voice has to be added to the account before it can be used
@@ -87,8 +93,7 @@ for q in ({"language": "ar", "gender": "male", "use_cases": "narrative_story"},
             break
     if len(voices) >= 3:
         break
-if not voices:   # the built-in multilingual voices, as a last resort
-    voices = [("pNInz6obpgDQGcFmaJgB", "Adam"), ("onwK4e9ZLuTAKqWW03F9", "Daniel")]
+voices = voices[:3] + premade[:2]   # also two built-in voices, which every plan can use
 print("voices:", voices)
 
 MODELS = {
@@ -98,9 +103,11 @@ MODELS = {
 }
 for name, text in TEXTS.items():
     print(name, "→", waqf(text))
-for vid, vname in voices[:3]:
+for k, (vid, vname) in enumerate(voices):
     slug = re.sub(r"[^A-Za-z0-9]+", "-", vname).strip("-")[:24] or vid[:8]
     for mname, body in MODELS.items():
+        if mname == "v2" and k >= 2:   # keeps a run within the free plan's 10,000 characters
+            continue
         for name, text in TEXTS.items():
             for attempt in range(3):
                 try:
