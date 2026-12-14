@@ -1,7 +1,7 @@
 # Islamic Azkar — Google Play listing
 
 Category: Books & Reference · Free · No ads · No in-app purchases
-Package: com.koussa.islamicazkar · Version 1.0.25 (25)
+Package: com.koussa.islamicazkar · Version 1.0.28 (28)
 
 ---
 
@@ -28,9 +28,14 @@ Islamic Azkar brings the complete Hisn al-Muslim (Fortress of the Muslim) to you
 • The authentic wordings of the salawat on the Prophet ﷺ
 • An Umrah guide, step by step from Ihram to the end, with the duas of each step
 
+🎧 LISTEN TO THE AZKAR
+• Every dhikr read aloud in three languages: Arabic, English or French, in the app's language, with the Quran verses recited
+• Play one dhikr, or a whole reading such as the morning or evening azkar; it keeps playing with the screen off or when you leave the app, with controls in the notification
+• Download all the audio to listen offline
+
 📅 YOUR AZKAR RECORD
 • A calendar of every day you completed your azkar, with your streak and monthly totals
-• Sync between Android, iPhone, iPad, Mac, Windows and the website with a private code: no account, no email
+• Sync between Android, iPhone, iPad, Mac, Apple Watch, Windows and the website with a private code: no account, no email
 
 🕌 PRAYER TIMES
 • Accurate times for your location or a chosen city, with a live countdown to the next prayer
@@ -85,9 +90,14 @@ This app is a sadaqa jariyah on behalf of Mohamad Al-Koussa, Dima Ghannoum and t
 • صيغ الصلاة على النبي ﷺ الثابتة
 • دليل العمرة خطوة بخطوة من الإحرام إلى التحلّل، مع أدعية كل خطوة
 
+🎧 استمع إلى الأذكار
+• كل ذكر مقروء بثلاث لغات: العربية أو الإنجليزية أو الفرنسية بلغة التطبيق، والآيات مرتّلة
+• شغّل ذكرًا واحدًا أو وردًا كاملًا كأذكار الصباح أو المساء، ويستمر التشغيل والشاشة مطفأة أو بعد الخروج من التطبيق، مع أزرار التحكم في الإشعار
+• نزّل الصوت كله للاستماع دون اتصال
+
 📅 سجلّ أذكارك
 • تقويم بكل يوم أتممت فيه أذكارك، مع الأيام المتتالية ومجموع الشهر
-• مزامنة بين أندرويد وآيفون وآيباد وماك وويندوز والموقع برمز خاص: بلا حساب ولا بريد
+• مزامنة بين أندرويد وآيفون وآيباد وماك وApple Watch وويندوز والموقع برمز خاص: بلا حساب ولا بريد
 
 🕌 مواقيت الصلاة
 • مواقيت دقيقة لموقعك أو لمدينة تختارها، مع عدّ تنازلي للصلاة القادمة
@@ -142,9 +152,14 @@ Islamic Azkar réunit toute la Citadelle du musulman (Hisn al-Muslim) sur votre 
 • Les formules authentiques de la prière sur le Prophète ﷺ
 • Un guide de la Oumra, pas à pas de l'Ihram à la fin, avec les douas de chaque étape
 
+🎧 ÉCOUTEZ LES ADHKAR
+• Chaque dhikr lu à voix haute en trois langues : arabe, anglais ou français, la langue de l'app, avec les versets du Coran récités
+• Écoutez un seul dhikr, ou une lecture entière comme les adhkar du matin ou du soir ; l'écoute continue écran éteint ou quand vous quittez l'app, avec les commandes dans la notification
+• Téléchargez tout l'audio pour l'écouter hors connexion
+
 📅 VOTRE HISTORIQUE
 • Un calendrier de chaque jour où vous avez lu vos adhkar, avec vos jours d'affilée et le total du mois
-• Synchronisation entre Android, iPhone, iPad, Mac, Windows et le site avec un code privé : sans compte ni e-mail
+• Synchronisation entre Android, iPhone, iPad, Mac, Apple Watch, Windows et le site avec un code privé : sans compte ni e-mail
 
 🕌 HORAIRES DE PRIÈRE
 • Des horaires précis pour votre position ou une ville choisie, avec un compte à rebours jusqu'à la prochaine prière
