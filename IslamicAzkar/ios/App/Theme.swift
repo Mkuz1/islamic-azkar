@@ -22,7 +22,12 @@ enum Theme {
     static let rim = dynamic(light: 0xFFFFFF, dark: 0xFFFFFF, alphaLight: 0.80, alphaDark: 0.14)
 
     static func dynamic(light: UInt32, dark: UInt32, alphaLight: Double = 1, alphaDark: Double = 1) -> Color {
-        #if os(iOS) || os(visionOS)
+        #if os(visionOS)
+        // visionOS draws white text on its dark glass whatever the light/dark trait says: always the
+        // night colours.
+        Color(red: Double((dark >> 16) & 0xFF) / 255, green: Double((dark >> 8) & 0xFF) / 255,
+              blue: Double(dark & 0xFF) / 255, opacity: alphaDark)
+        #elseif os(iOS)
         Color(uiColor: UIColor { t in
             let hex = t.userInterfaceStyle == .dark ? dark : light
             let a = t.userInterfaceStyle == .dark ? alphaDark : alphaLight
@@ -46,7 +51,9 @@ enum Theme {
 struct Backdrop: View {
     var body: some View {
         ZStack {
+            #if !os(visionOS)   // on Vision Pro the window's own glass is the wall
             LinearGradient(colors: [Theme.wallTop, Theme.wallBottom], startPoint: .top, endPoint: .bottom)
+            #endif
             RadialGradient(colors: [Theme.glowGreen, .clear], center: .topLeading, startRadius: 0, endRadius: 520)
             RadialGradient(colors: [Theme.glowGold, .clear], center: .bottomTrailing, startRadius: 0, endRadius: 560)
             GeometricPattern(color: Theme.pattern, step: 84)
