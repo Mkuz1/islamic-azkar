@@ -20,6 +20,7 @@ def tarqeeq(t):
     # A kasra in the same word: بِاللَّهِ, أَفَبِاللَّهِ, وَبِاللَّهِ, and لِلَّهِ (written without the alif).
     t = re.sub(r"(ب" + KASRA + SHADDA + "?)" + ALLAH, lambda m: m[1] + _thin(m), t)
     t = re.sub(r"(ل" + KASRA + ")" + LILLAH, lambda m: m[1] + _thin(m), t)
+    t = re.sub(r"(?<![\u0621-\u064A\u064B-\u0652])((?:[وف]\u064E)?ل)(?=ل[\u0651\u064E]*ه)" + LILLAH, lambda m: m[1] + KASRA + _thin(m), t)  # للَّهِ: the kasra left unwritten
 
     def word(m):
         w, marks = m[1], m[2]

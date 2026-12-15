@@ -51,6 +51,7 @@ def _drop_alif(w, first):
         return ("ا" + FATHA + rest) if first else rest       # النَّبِيّ → اَنَّبِيّ / نَّبِيّ, اللَّيْل → لَّيْل
     if first:
         return w
+    w = re.sub(r"^([اٱ]" + V + "?ل)(?=[^\u064B-\u0652" + SUN + "])", r"\1" + SUKUN, w)   # القَيُّوم → الْقَيُّوم
     return re.sub(r"^[اٱ]" + V + "?", "", w)                  # الْبَيْت → لْبَيْت, ابْنُ → بْنُ
 
 def phrase(p):
