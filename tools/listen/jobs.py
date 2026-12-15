@@ -3,6 +3,8 @@
 meanings of each dhikr, and the Arabic parts that are not Quran verses (see segment.py). Long texts are
 split at sentence ends so each clip stays short. Usage: jobs.py <plan.json> <out jobs.json>"""
 import json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from tarqeeq import tarqeeq
 
 here = os.path.dirname(os.path.abspath(__file__))
 data = json.load(open(os.path.join(here, "../../IslamicAzkar/ios/Shared/azkar.json")))
@@ -67,7 +69,7 @@ for z in items:
                 jobs.append({"key": f"{i}-{k}", "lang": lang, "text": c})
     for s, seg in enumerate(plan[str(i)]):
         if "tts" in seg:
-            t = SPOKEN.get(f"{i}-s{s}") or clean(drop_notes(seg["tts"]))
+            t = tarqeeq(SPOKEN.get(f"{i}-s{s}") or clean(drop_notes(seg["tts"])))
             if not re.search(r"[ء-ي]", t):
                 continue
             for k, c in enumerate(chunks(t)):
