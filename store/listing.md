@@ -31,6 +31,7 @@ Islamic Azkar brings the complete Hisn al-Muslim (Fortress of the Muslim) to you
 🎧 LISTEN TO THE AZKAR
 • Every dhikr read aloud in three languages: Arabic, English or French, in the app's language, with the Quran verses recited
 • Play one dhikr, or a whole reading such as the morning or evening azkar; it keeps playing with the screen off or when you leave the app, with controls in the notification
+• The Arabic morning azkar recited by Sheikh Salah Bukhatir
 • Download all the audio to listen offline
 
 📅 YOUR AZKAR RECORD
@@ -93,6 +94,7 @@ This app is a sadaqa jariyah on behalf of Mohamad Al-Koussa, Dima Ghannoum and t
 🎧 استمع إلى الأذكار
 • كل ذكر مقروء بثلاث لغات: العربية أو الإنجليزية أو الفرنسية بلغة التطبيق، والآيات مرتّلة
 • شغّل ذكرًا واحدًا أو وردًا كاملًا كأذكار الصباح أو المساء، ويستمر التشغيل والشاشة مطفأة أو بعد الخروج من التطبيق، مع أزرار التحكم في الإشعار
+• أذكار الصباح بالعربية بصوت الشيخ صلاح بوخاطر
 • نزّل الصوت كله للاستماع دون اتصال
 
 📅 سجلّ أذكارك
@@ -155,6 +157,7 @@ Islamic Azkar réunit toute la Citadelle du musulman (Hisn al-Muslim) sur votre 
 🎧 ÉCOUTEZ LES ADHKAR
 • Chaque dhikr lu à voix haute en trois langues : arabe, anglais ou français, la langue de l'app, avec les versets du Coran récités
 • Écoutez un seul dhikr, ou une lecture entière comme les adhkar du matin ou du soir ; l'écoute continue écran éteint ou quand vous quittez l'app, avec les commandes dans la notification
+• Les adhkar du matin en arabe récités par Cheikh Salah Bukhatir
 • Téléchargez tout l'audio pour l'écouter hors connexion
 
 📅 VOTRE HISTORIQUE
