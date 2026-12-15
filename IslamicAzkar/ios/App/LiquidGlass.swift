@@ -1,5 +1,5 @@
 import SwiftUI
-#if os(iOS)
+#if os(iOS) || os(visionOS)
 import UIKit
 #endif
 
@@ -10,7 +10,7 @@ import UIKit
 extension Color {
     /// systemGroupedBackground
     static var groupedBackground: Color {
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         Color(uiColor: .systemGroupedBackground)
         #else
         Color(nsColor: .windowBackgroundColor)
@@ -19,7 +19,7 @@ extension Color {
 
     /// secondarySystemGroupedBackground — cards on the grouped background.
     static var groupedCard: Color {
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         Color(uiColor: .secondarySystemGroupedBackground)
         #else
         Color(nsColor: .controlBackgroundColor)
@@ -28,7 +28,7 @@ extension Color {
 
     /// tertiarySystemFill — chips, idle controls.
     static var softFill: Color {
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         Color(uiColor: .tertiarySystemFill)
         #else
         Color.gray.opacity(0.15)
@@ -150,7 +150,7 @@ extension View {
     /// UITableView.Style.insetGrouped (iOS); a plain list elsewhere.
     @ViewBuilder
     func insetGroupedList() -> some View {
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         self.listStyle(.insetGrouped)
         #else
         self.listStyle(.inset)

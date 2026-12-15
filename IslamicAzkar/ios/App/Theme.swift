@@ -1,5 +1,5 @@
 import SwiftUI
-#if os(iOS)
+#if os(iOS) || os(visionOS)
 import UIKit
 #else
 import AppKit
@@ -22,7 +22,7 @@ enum Theme {
     static let rim = dynamic(light: 0xFFFFFF, dark: 0xFFFFFF, alphaLight: 0.80, alphaDark: 0.14)
 
     static func dynamic(light: UInt32, dark: UInt32, alphaLight: Double = 1, alphaDark: Double = 1) -> Color {
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         Color(uiColor: UIColor { t in
             let hex = t.userInterfaceStyle == .dark ? dark : light
             let a = t.userInterfaceStyle == .dark ? alphaDark : alphaLight

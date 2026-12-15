@@ -1,0 +1,58 @@
+# Apple Vision Pro app: the iPhone app's SwiftUI code (../ios/App, ../ios/Shared) built natively for
+# visionOS, without the Home Screen widgets and the Apple Watch link. Same bundle identifier as the
+# iPhone app, so it is the same App Store app (and purchase) with a visionOS platform added.
+# Generate the Xcode project with `xcodegen` (done in CI, see .github/workflows/vision.yml); the
+# generated IslamicAzkarVision.xcodeproj is not committed.
+name: IslamicAzkarVision
+options:
+  deploymentTarget:
+    visionOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.29"
+    CURRENT_PROJECT_VERSION: "29"
+targets:
+  IslamicAzkar:
+    type: application
+    platform: visionOS
+    sources:
+      - path: ../ios/App
+        excludes: ["Assets.xcassets", "WatchLink.swift", "WidgetsView.swift", "PrivacyInfo.xcprivacy"]
+      - path: ../ios/Shared
+        excludes: ["TasbihIntents.swift"]
+      - path: ../ios/App/PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: Assets.xcassets
+    info:
+      path: Info.plist
+      properties:
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleDisplayName: Islamic Azkar
+        CFBundleName: Islamic Azkar
+        CFBundleLocalizations: [ar, en, fr]
+        LSApplicationCategoryType: public.app-category.lifestyle
+        ITSAppUsesNonExemptEncryption: false
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UIApplicationPreferredDefaultSceneSessionRole: UIWindowSceneSessionRoleApplication
+          UISceneConfigurations: {}
+        UIBackgroundModes: [audio]   # the azkar keep playing after leaving the app
+        NSLocationWhenInUseUsageDescription: "Your approximate location is used only on this device to calculate prayer times. يُستخدم موقعك التقريبي على هذا الجهاز فقط لحساب مواقيت الصلاة."
+        UIAppFonts: [Amiri-Regular.ttf, Amiri-Bold.ttf, ArefRuqaa-Bold.ttf, AmiriQuran-Regular.ttf, ReemKufi.ttf, Nastaliq.ttf]
+        CFBundleURLTypes:
+          - CFBundleURLName: com.koussa.IslamicAzkar
+            CFBundleURLSchemes: [islamicazkar]
+    settings:
+      base:
+        PRODUCT_NAME: Islamic Azkar
+        PRODUCT_BUNDLE_IDENTIFIER: com.koussa.IslamicAzkar
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "7"
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: ""
+        CODE_SIGNING_ALLOWED: NO
+        DEVELOPMENT_TEAM: ""

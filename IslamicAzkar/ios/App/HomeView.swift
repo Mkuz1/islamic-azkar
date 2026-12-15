@@ -227,7 +227,7 @@ extension View {
     /// Hides the navigation bar on iOS (the Home screen draws its own header).
     @ViewBuilder
     func hiddenNavigationBar() -> some View {
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         self.toolbar(.hidden, for: .navigationBar)
         #else
         self

@@ -1,5 +1,5 @@
 import SwiftUI
-#if os(iOS)
+#if os(iOS) || os(visionOS)
 import UIKit
 #else
 import AppKit
@@ -372,7 +372,7 @@ private struct IconAction: View {
 }
 
 func copyToPasteboard(_ text: String) {
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     UIPasteboard.general.string = text
     #else
     NSPasteboard.general.clearContents()

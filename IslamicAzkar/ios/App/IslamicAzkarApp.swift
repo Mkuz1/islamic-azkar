@@ -1,7 +1,7 @@
 import SwiftUI
 import UserNotifications
 import WidgetKit
-#if os(iOS)
+#if os(iOS) || os(visionOS)
 import UIKit
 #endif
 
@@ -22,7 +22,7 @@ enum Route: Hashable {
 final class AppModel {
     private let d = SharedStore.defaults
 
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     /// UIKit draws the tab bar (at the top on iPad) and follows the device's language unless told
     /// otherwise: an Arabic iPad showed the English and French tabs in right-to-left order.
     static func applyUIKitDirection(_ lang: Lang) {
@@ -39,7 +39,7 @@ final class AppModel {
             #if os(macOS)
             if oldValue != lang { homePath = [] }
             #endif
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             Self.applyUIKitDirection(lang)
             #endif
             refreshExtensions()
@@ -129,7 +129,7 @@ final class AppModel {
         func int(_ k: String, _ def: Int) -> Int { d.object(forKey: k) == nil ? def : d.integer(forKey: k) }
         let startLang = SharedStore.lang
         lang = startLang
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         Self.applyUIKitDirection(startLang)
         #endif
         theme = ThemeMode(rawValue: d.string(forKey: "theme") ?? "") ?? .system
@@ -279,7 +279,7 @@ struct ShareTarget: Identifiable {
     var id: Int { zikr.id }
 }
 
-#if os(iOS)
+#if os(iOS) || os(visionOS)
 /// Routes notification taps into the app.
 final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     var model: AppModel?
@@ -308,7 +308,7 @@ func launchTrace(_ stage: String) {
 
 @main
 struct IslamicAzkarApp: App {
-    #if os(iOS)
+    #if os(iOS) || os(visionOS)
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     #else
     @NSApplicationDelegateAdaptor(MacAppDelegate.self) private var macDelegate
@@ -361,8 +361,10 @@ struct IslamicAzkarApp: App {
                 MacCI.start()
                 MacNotifications.shared.open = { [model] url in model.handle(url: url) }
                 #endif
-                #if os(iOS)
+                #if os(iOS) || os(visionOS)
                 delegate.model = model
+                #endif
+                #if os(iOS)
                 WatchLink.shared.start()
                 #endif
                 Reminders.reschedule(model)

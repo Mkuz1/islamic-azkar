@@ -1,0 +1,77 @@
+# Apple Vision Pro app: builds it for the visionOS Simulator and saves screenshots of each screen in
+# Arabic, English and French to the "vision-shots" branch.
+name: Apple Vision Pro
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "main-*"]
+    paths: ["IslamicAzkar/vision/**", "IslamicAzkar/ios/App/**", "IslamicAzkar/ios/Shared/**", ".github/workflows/vision.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vision-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: IslamicAzkar/vision
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode 27.1
+        run: $GITHUB_WORKSPACE/tools/select_xcode.sh
+      - name: visionOS SDK and Simulator
+        run: |
+          xcodebuild -showsdks | grep -i -E "xr|vision" || true
+          if ! xcrun simctl list runtimes | grep -qi "visionOS"; then
+            echo "no visionOS simulator runtime: downloading it"
+            xcodebuild -downloadPlatform visionOS
+          fi
+          xcrun simctl list runtimes | grep -i visionOS
+      - name: Build for the Simulator
+        run: |
+          set -o pipefail
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          xcodegen generate
+          xcodebuild -project IslamicAzkarVision.xcodeproj -scheme IslamicAzkar -configuration Debug \
+            -sdk xrsimulator -destination 'generic/platform=visionOS Simulator' -derivedDataPath build/sim \
+            CODE_SIGNING_ALLOWED=NO build | xcbeautify --renderer github-actions
+      - name: Screenshots
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          APP=$(ls -d build/sim/Build/Products/Debug-xrsimulator/*.app)
+          BUNDLE=com.koussa.IslamicAzkar
+          read T R < <(xcrun simctl list runtimes -j | python3 -c '
+          import json,sys
+          r=[x for x in json.load(sys.stdin)["runtimes"] if x["platform"]=="visionOS" and x["isAvailable"]]
+          rt=sorted(r,key=lambda x:[int(v) for v in x["version"].split(".")])[-1]
+          types=[d for d in rt.get("supportedDeviceTypes",[]) if "Vision" in d["name"]]
+          print(types[-1]["identifier"], rt["identifier"])')
+          echo "device $T on $R"
+          D=$(xcrun simctl create "Vision" "$T" "$R")
+          xcrun simctl boot "$D"; xcrun simctl bootstatus "$D" -b
+          sleep 20
+          xcrun simctl install "$D" "$APP"
+          mkdir -p shots
+          for l in en ar fr; do
+            for s in home reader listen celebration tasbih record settings guide; do
+              xcrun simctl terminate "$D" $BUNDLE >/dev/null 2>&1 || true
+              xcrun simctl launch "$D" $BUNDLE -ciScreen $s -ciLang $l >/dev/null || echo "::warning::launch $l $s failed"
+              sleep 9
+              xcrun simctl io "$D" screenshot "shots/$l-$s.png" >/dev/null && echo "$l $s" || echo "::warning::$l $s not captured"
+            done
+          done
+          sips -g pixelWidth -g pixelHeight shots/en-home.png | tail -2
+          R2=$(ls -t ~/Library/Logs/DiagnosticReports/*Islamic* 2>/dev/null | head -1 || true)
+          if [ -n "$R2" ]; then echo "::warning::crash report: $R2"; head -c 3000 "$R2"; fi
+          cd shots && git init -q && git checkout -q -b vision-shots && git add . \
+            && git -c user.name=ci -c user.email=ci@localhost commit -qm "Apple Vision Pro screenshots ${GITHUB_SHA::7}" \
+            && git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" vision-shots && echo "pushed to vision-shots"

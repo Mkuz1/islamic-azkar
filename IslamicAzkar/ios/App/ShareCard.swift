@@ -173,7 +173,7 @@ struct ShareSheetView: View {
                 .padding(20)
             }
             .navigationTitle(s.shareImage)
-            #if os(iOS)
+            #if os(iOS) || os(visionOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {

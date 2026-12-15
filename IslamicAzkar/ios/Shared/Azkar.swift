@@ -235,7 +235,7 @@ func normalizeArabic(_ s: String) -> String {
 
 enum SharedStore {
     static let baseGroupID = "group.com.koussa.IslamicAzkar"
-    #if os(macOS) || os(tvOS)
+    #if os(macOS) || os(tvOS) || os(visionOS)
     static let groupID = baseGroupID
     /// The Mac and Apple TV apps have no widget extension, so they keep their settings in their own
     /// defaults (on macOS 15, reading another team's group container is a protected access that can

@@ -99,7 +99,7 @@ struct SyncSection: View {
                         TextField(t.enterCode, text: $typed)
                             .font(.system(.body, design: .monospaced))
                             .autocorrectionDisabled()
-                            #if os(iOS)
+                            #if os(iOS) || os(visionOS)
                             .textInputAutocapitalization(.characters)
                             #endif
                             .environment(\.layoutDirection, .leftToRight)
