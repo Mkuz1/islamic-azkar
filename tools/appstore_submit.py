@@ -240,8 +240,10 @@ def main(submit):
             sys.exit(1)
         ver = b["data"]
     vid = ver["id"]
-    st, _ = call("PATCH", f"appStoreVersions/{vid}", {"data": {"type": "appStoreVersions", "id": vid, "attributes": {
-        "versionString": VERSION, "copyright": COPYRIGHT, "releaseType": "AFTER_APPROVAL"}}})
+    vattrs = {"versionString": VERSION, "copyright": COPYRIGHT, "releaseType": "AFTER_APPROVAL"}
+    if VISION:   # Apple Vision Pro asks whether the app has intense motion: a still window, so no
+        vattrs["hasHighMotionLabel"] = False
+    st, _ = call("PATCH", f"appStoreVersions/{vid}", {"data": {"type": "appStoreVersions", "id": vid, "attributes": vattrs}})
     step(f"Version {VERSION}, © {COPYRIGHT}, released once approved", st < 300)
 
     st, b = call("GET", f"appStoreVersions/{vid}/appStoreVersionLocalizations?limit=50")
