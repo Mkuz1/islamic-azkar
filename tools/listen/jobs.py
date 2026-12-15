@@ -45,6 +45,16 @@ def drop_notes(t):
     t = re.sub(r"[،,]?\s*أَوْ\s*(?=[،,.]?\s*$)", "", t.strip())       # «… (عشر مرات)، أَوْ (مرة واحدة)»
     return re.sub(r"\s+([،,.])", r"\1", t)
 
+# Counts and instructions written into the text without brackets: what the reader says instead.
+SPOKEN = {
+    "31-s0": "اللَّهُ أَكْبَرُ كَبِيرَاً، اللَّهُ أَكْبَرُ كَبِيراً، اللَّهُ أَكْبَرُ كَبِيراً، وَالْحَمْدُ لِلَّهِ كَثيراً، وَالْحَمْدُ لِلَّهِ كَثيراً، "
+             "وَالْحَمْدُ لِلَّهِ كَثيراً، وَسُبْحَانَ اللَّهِ بُكْرَةً وَأَصِيلاً، أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ:",   # «ثلاثاً»
+    "33-s0": "سُبْحانَ رَبِّيَ الْعَظِيمِ.",                                                       # «ثلاث مرات»
+    "41-s0": "سُبْحَانَ رَبِّيَ الأَعْلَى.",                                                       # «ثلاث مرات»
+    "72-s0": "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ يُحْيِي وَيُمِيتُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.",
+    "119-s0": "سُبْحَانَ المَلِكِ القُدُّوسِ، رَبِّ الْمَلاَئِكَةِ وَالرُّوحِ.",                       # the count and how to say it
+}
+
 jobs = []
 for z in items:
     i = z["id"]
@@ -55,7 +65,7 @@ for z in items:
                 jobs.append({"key": f"{i}-{k}", "lang": lang, "text": c})
     for s, seg in enumerate(plan[str(i)]):
         if "tts" in seg:
-            t = clean(drop_notes(seg["tts"]))
+            t = SPOKEN.get(f"{i}-s{s}") or clean(drop_notes(seg["tts"]))
             if not re.search(r"[ء-ي]", t):
                 continue
             for k, c in enumerate(chunks(t)):
