@@ -11,6 +11,8 @@ plan = json.load(open(sys.argv[1]))
 
 def clean(t):
     t = re.sub(r"[﴿﴾«»۝*()\[\]]", " ", t).replace("ﷺ", "صلى الله عليه وسلم")
+    # ى with a vowel, shadda or sukun is a yaa (الْحَىُّ, عَلَىَّ, شَىْءٍ): the voice reads ى as a long "aa".
+    t = re.sub(r"ى(?=[ٌ-ْ])", "ي", t)
     return re.sub(r"\s+", " ", t).strip(" ،,")
 
 def meaning(t):
