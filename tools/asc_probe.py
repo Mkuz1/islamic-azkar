@@ -52,6 +52,24 @@ def versions():
         print("bundle", d["attributes"]["identifier"], d["attributes"].get("platform"), mine)
 
 
+def vision():
+    """Where Apple keeps the Vision Pro 'high motion' answer: every attribute of the visionOS version,
+    the app infos and their age rating declarations."""
+    st, b = call("v1/apps?filter[bundleId]=com.koussa.IslamicAzkar")
+    app = b["data"][0]["id"]
+    st, b = call(f"v1/apps/{app}/appStoreVersions?filter[platform]=VISION_OS&limit=5")
+    for v in b.get("data", []):
+        print("visionOS version", json.dumps(v["attributes"]))
+        print("  relationships:", sorted(v.get("relationships", {})))
+    st, b = call(f"v1/apps/{app}/appInfos")
+    for i in b.get("data", []):
+        print("appInfo", i["id"], json.dumps(i["attributes"]))
+        st2, r = call(f"v1/appInfos/{i['id']}/ageRatingDeclaration")
+        print("  ageRating", st2, json.dumps((r.get("data") or {}).get("attributes")))
+    st, b = call(f"v1/apps/{app}")
+    print("app attributes", json.dumps(b["data"]["attributes"]))
+
+
 def certificates():
     st, b = call("v1/certificates?limit=200&fields[certificates]=certificateType,displayName,name,expirationDate,platform")
     for c in b.get("data", []):
@@ -81,4 +99,4 @@ def testflight():
 
 
 if __name__ == "__main__":
-    {"screenshot-types": screenshot_types, "versions": versions, "certificates": certificates, "testflight": testflight}[sys.argv[1]]()
+    {"screenshot-types": screenshot_types, "versions": versions, "certificates": certificates, "testflight": testflight, "vision": vision}[sys.argv[1]]()
