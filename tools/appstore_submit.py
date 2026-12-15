@@ -241,8 +241,8 @@ def main(submit):
         ver = b["data"]
     vid = ver["id"]
     vattrs = {"versionString": VERSION, "copyright": COPYRIGHT, "releaseType": "AFTER_APPROVAL"}
-    if VISION:   # Apple Vision Pro asks whether the app has intense motion: a still window, so no
-        vattrs["hasHighMotionLabel"] = False
+    # Apple Vision Pro also needs the "high motion" answer, which the API does not offer: it is set
+    # once by hand in App Store Connect (the visionOS version page).
     st, _ = call("PATCH", f"appStoreVersions/{vid}", {"data": {"type": "appStoreVersions", "id": vid, "attributes": vattrs}})
     step(f"Version {VERSION}, © {COPYRIGHT}, released once approved", st < 300)
 
