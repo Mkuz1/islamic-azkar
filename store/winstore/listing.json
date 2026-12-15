@@ -1,0 +1,88 @@
+{
+ "_comment": "Microsoft Store listing for Islamic Azkar on Windows (Store ID 9P7TPSXP9PXX). Adapted from store/macstore/listing.json. Category: Books + reference. Privacy: https://islamicazkar.net/privacy/",
+ "category": "BooksAndReference",
+ "privacyPolicy": "https://islamicazkar.net/privacy/",
+ "website": "https://islamicazkar.net",
+ "supportContact": "https://islamicazkar.net/support/",
+ "en-US": {
+  "title": "Islamic Azkar: Hisn al-Muslim",
+  "shortDescription": "Your daily azkar on Windows: the complete Hisn al-Muslim, prayer times in the taskbar, gentle reminders on your screen and a tasbih. Free, no ads, no account.",
+  "description": "Begin every day and end every night with the remembrance of Allah, right on your PC.\n\nIslamic Azkar brings the complete Hisn al-Muslim (Fortress of the Muslim) to Windows in a calm, beautiful design, with prayer times always one click away in the taskbar.\n\nIN YOUR TASKBAR\n• Hover the tray icon for the next prayer and a live countdown\n• Open the morning or evening azkar and the tasbih straight from the taskbar\n\nREMINDERS ON YOUR SCREEN\n• A gentle card slides down at the top of the screen for the morning and evening azkar, and for dhikr reminders through the day\n• Read now or later, even while you work in full screen\n\nMORNING, EVENING & EVERY MOMENT\n• The full Hisn al-Muslim: authentic azkar and duas for every moment of the day\n• Morning and evening azkar with a counter for each dhikr: just click\n• Duas from the Quran and the Sunnah, with their sources\n• Transliteration and meaning in English and French\n• Favourites and instant search across every dhikr\n\nLISTEN TO THE AZKAR\n• Every dhikr read aloud in Arabic, English or French, in the app's language, with the Quran verses recited\n• Play one dhikr, or a whole reading such as the morning or evening azkar from start to end; it keeps playing when you leave the app\n• Download all the audio to listen offline\n\nYOUR AZKAR RECORD\n• A calendar of every day you completed your azkar, your streak and monthly totals\n• Syncs automatically with your phone, tablet, Mac and the web. No account, no email: just a private code\n\nPRAYER TIMES\n• Accurate times for your location or a chosen city\n• Dubai (Dulook), Umm al-Qura, Muslim World League, Egyptian, ISNA, Karachi, Gulf, France and Turkey methods, plus Hanafi Asr\n\n'UMRAH GUIDE\n• Step by step from Ihram to the final shave, with the duas of each step\n\nTASBIH\n• An electronic tasbih for 33, 99, 100 or unlimited counts, with weekly statistics\n\nMADE WITH CARE\n• A prayer and an encouraging verse each time you complete your azkar\n• Arabic, English and French, with full right-to-left support\n• Light and dark themes\n• No ads, no account, no tracking\n\nAlso free on Android, iPhone, iPad, Mac and Apple TV.\n\nThis app is a sadaqa jariyah on behalf of Mohamad Al-Koussa, Dima Ghannoum and their families. Please remember them in your duas.",
+  "features": [
+   "The complete Hisn al-Muslim with the source of every dhikr",
+   "Morning and evening azkar with a one-click counter",
+   "Every dhikr read aloud in Arabic, English or French",
+   "Prayer times with a live countdown in the taskbar",
+   "Gentle morning and evening reminders on your screen",
+   "Azkar record and streak, synced with your phone",
+   "Step-by-step ʿUmrah guide with its duas",
+   "Tasbih for 33, 99, 100 or unlimited counts",
+   "Arabic, English and French, light and dark themes",
+   "No ads, no account, no tracking"
+  ],
+  "keywords": [
+   "adhkar",
+   "dhikr",
+   "dua",
+   "muslim",
+   "quran",
+   "morning",
+   "evening"
+  ],
+  "releaseNotes": ""
+ },
+ "ar-SA": {
+  "title": "أذكار إسلامية - حصن المسلم",
+  "shortDescription": "أذكارك اليومية على ويندوز: حصن المسلم كاملًا، ومواقيت الصلاة في شريط المهام، وتذكير لطيف على الشاشة، ومسبحة. مجاني بلا إعلانات ولا حساب.",
+  "description": "ابدأ يومك واختم ليلك بذكر الله، على حاسوبك.\n\nيضع «أذكار إسلامية» كتاب «حصن المسلم» كاملًا على ويندوز بتصميم هادئ وجميل، مع مواقيت الصلاة على بُعد نقرة واحدة في شريط المهام.\n\nفي شريط المهام\n• مرّر المؤشر على أيقونة التطبيق لترى الصلاة القادمة والعدّ التنازلي\n• افتح أذكار الصباح أو المساء والمسبحة مباشرة من شريط المهام\n\nتذكير على الشاشة\n• بطاقة لطيفة تنزل أعلى الشاشة لأذكار الصباح والمساء ولتذكير الذكر خلال اليوم\n• اقرأ الآن أو لاحقًا، حتى أثناء العمل بملء الشاشة\n\nالصباح والمساء وكل لحظة\n• حصن المسلم كاملًا: أذكار وأدعية صحيحة لكل لحظات اليوم\n• أذكار الصباح والمساء مع عدّاد لكل ذكر بنقرة واحدة\n• أدعية من القرآن والسنة مع مصادرها\n• المعنى والنطق بالإنجليزية والفرنسية\n• المفضلة والبحث الفوري في كل الأذكار\n\nاستمع إلى الأذكار\n• كل ذكر مقروء بالعربية أو الإنجليزية أو الفرنسية بلغة التطبيق، والآيات مرتّلة\n• شغّل ذكرًا واحدًا أو وردًا كاملًا كأذكار الصباح أو المساء من أوله إلى آخره، ويستمر التشغيل بعد الخروج من التطبيق\n• نزّل الصوت كله للاستماع دون اتصال\n\nسجلّ أذكارك\n• تقويم بكل يوم أتممت فيه أذكارك، مع الأيام المتتالية ومجموع الشهر\n• مزامنة تلقائية مع هاتفك وجهازك اللوحي والماك والموقع، بلا حساب ولا بريد: رمز خاص فقط\n\nمواقيت الصلاة\n• مواقيت دقيقة حسب موقعك أو مدينة تختارها\n• طرق دبي (دلوك) وأم القرى ورابطة العالم الإسلامي والهيئة المصرية وأمريكا الشمالية وكراتشي والخليج وفرنسا وتركيا، مع العصر الحنفي\n\nدليل العمرة\n• خطوة بخطوة من الإحرام إلى الحلق، مع أدعية كل خطوة\n\nالمسبحة\n• مسبحة إلكترونية لـ ٣٣ أو ٩٩ أو ١٠٠ أو بلا حدّ، مع إحصاءات أسبوعية\n\nصُنع بعناية\n• دعاء وآية مشجّعة كلما أتممت أذكارك\n• العربية والإنجليزية والفرنسية مع دعم كامل للاتجاه من اليمين إلى اليسار\n• مظهر فاتح وداكن\n• بلا إعلانات ولا حساب ولا تتبّع\n\nمجاني أيضًا على أندرويد والآيفون والآيباد والماك وApple TV.\n\nهذا التطبيق صدقة جارية عن محمد الكوسا وديمة غنوم وعائلاتهم، فلا تنسوهم من صالح دعائكم.",
+  "features": [
+   "حصن المسلم كاملًا مع مصدر كل ذكر",
+   "أذكار الصباح والمساء مع عدّاد بنقرة واحدة",
+   "كل ذكر مقروء بالعربية أو الإنجليزية أو الفرنسية",
+   "مواقيت الصلاة مع العدّ التنازلي في شريط المهام",
+   "تذكير لطيف بأذكار الصباح والمساء على الشاشة",
+   "سجلّ الأذكار والأيام المتتالية، متزامن مع هاتفك",
+   "دليل العمرة خطوة بخطوة مع أدعيته",
+   "مسبحة لـ ٣٣ أو ٩٩ أو ١٠٠ أو بلا حدّ",
+   "العربية والإنجليزية والفرنسية، مظهر فاتح وداكن",
+   "بلا إعلانات ولا حساب ولا تتبّع"
+  ],
+  "keywords": [
+   "اذكار",
+   "ذكر",
+   "دعاء",
+   "حصن المسلم",
+   "الصباح",
+   "المساء",
+   "تسبيح"
+  ],
+  "releaseNotes": ""
+ },
+ "fr-FR": {
+  "title": "Islamic Azkar : Hisn al-Muslim",
+  "shortDescription": "Vos adhkar du jour sur Windows : toute la Citadelle du musulman, les horaires de prière dans la barre des tâches, des rappels à l'écran et un chapelet. Gratuit, sans pub ni compte.",
+  "description": "Commencez chaque journée et terminez chaque nuit par le rappel d'Allah, directement sur votre PC.\n\nIslamic Azkar réunit toute la Citadelle du musulman (Hisn al-Muslim) sur Windows dans un design apaisant, avec les horaires de prière à portée de clic dans la barre des tâches.\n\nDANS LA BARRE DES TÂCHES\n• Survolez l'icône pour voir la prochaine prière et un compte à rebours\n• Ouvrez les adhkar du matin ou du soir et le chapelet depuis la barre des tâches\n\nDES RAPPELS À L'ÉCRAN\n• Une carte discrète descend en haut de l'écran pour les adhkar du matin et du soir, et pour les rappels de dhikr de la journée\n• Lisez maintenant ou plus tard, même en plein écran\n\nMATIN, SOIR ET À CHAQUE INSTANT\n• Toute la Citadelle du musulman : adhkar et invocations authentiques pour chaque moment de la journée\n• Adhkar du matin et du soir avec un compteur pour chaque dhikr, d'un simple clic\n• Invocations du Coran et de la Sunna, avec leurs sources\n• Translittération et traduction en français et en anglais\n• Favoris et recherche instantanée\n\nÉCOUTEZ LES ADHKAR\n• Chaque dhikr lu à voix haute en arabe, en anglais ou en français, la langue de l'app, avec les versets du Coran récités\n• Écoutez un seul dhikr, ou une lecture entière comme les adhkar du matin ou du soir ; l'écoute continue quand vous quittez l'app\n• Téléchargez tout l'audio pour l'écouter hors connexion\n\nVOTRE HISTORIQUE D'ADHKAR\n• Un calendrier de chaque jour où vous avez terminé vos adhkar, vos jours d'affilée et le total du mois\n• Synchronisé automatiquement avec votre téléphone, votre tablette, votre Mac et le site. Sans compte ni e-mail : un simple code privé\n\nHORAIRES DE PRIÈRE\n• Des horaires précis pour votre position ou une ville choisie\n• Méthodes Dubaï (Dulook), Umm al-Qura, Ligue islamique mondiale, Égypte, ISNA, Karachi, Golfe, France et Turquie, et Asr hanafite\n\nGUIDE DE LA OMRA\n• Étape par étape, de l'ihram au rasage final, avec les invocations de chaque étape\n\nTASBIH\n• Un chapelet électronique pour 33, 99, 100 ou sans limite, avec statistiques hebdomadaires\n\nFAIT AVEC SOIN\n• Une invocation et un verset encourageant à chaque fin d'adhkar\n• Arabe, anglais et français, avec prise en charge complète de la lecture de droite à gauche\n• Thèmes clair et sombre\n• Sans publicité, sans compte, sans suivi\n\nÉgalement gratuit sur Android, iPhone, iPad, Mac et Apple TV.\n\nCette application est une sadaqa jariya au nom de Mohamad Al-Koussa, Dima Ghannoum et leurs familles. Pensez à eux dans vos invocations.",
+  "features": [
+   "Toute la Citadelle du musulman, avec la source de chaque dhikr",
+   "Adhkar du matin et du soir avec un compteur en un clic",
+   "Chaque dhikr lu en arabe, en anglais ou en français",
+   "Horaires de prière avec compte à rebours dans la barre des tâches",
+   "Doux rappels du matin et du soir à l'écran",
+   "Historique et jours d'affilée, synchronisés avec votre téléphone",
+   "Guide de la Omra étape par étape, avec ses invocations",
+   "Chapelet pour 33, 99, 100 ou sans limite",
+   "Arabe, anglais et français, thèmes clair et sombre",
+   "Sans publicité, sans compte, sans suivi"
+  ],
+  "keywords": [
+   "adhkar",
+   "dhikr",
+   "doua",
+   "musulman",
+   "coran",
+   "matin",
+   "soir"
+  ],
+  "releaseNotes": ""
+ }
+}

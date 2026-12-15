@@ -318,5 +318,6 @@ app.whenReady().then(() => {
   if (route) showMain(route);
   win.webContents.once("did-finish-load", () => { updateTray(); checkReminders(); });
   setInterval(() => { updateTray(); checkReminders(); }, 30000);
-  setTimeout(checkForUpdate, 8000);
+  // The Microsoft Store copy is updated by the Store, so it never offers the installer.
+  if (!process.windowsStore) setTimeout(checkForUpdate, 8000);
 });
