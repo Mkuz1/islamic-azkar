@@ -12,7 +12,7 @@ Hisn al-Muslim in Arabic, English and French, Liquid Glass design, prayer times 
 | Live branch | **`main-d0fcuk`** is where the current app and website live; `main` is far behind. This status file is kept on `main` (the default branch, which claude.ai reads) |
 | Platforms | **Android (Google Play)**, **iPhone/iPad** (+ widgets), **Mac (Mac App Store)**, **Apple TV**, Windows, web reader |
 | App Store | **iPhone, iPad, Mac and Apple TV are live**: id6835170109 (iPhone/iPad since 2026-12-01; native Mac app 1.0.25 approved and live on the Mac App Store, verified on the store page 2026-12-11: "View in Mac App Store", Mac screenshots). The Developer ID DMG stays as a direct-download alternative |
-| Google Play | **Live in production since 2026-12-08**: https://play.google.com/store/apps/details?id=com.koussa.islamicazkar (1.0.25, all countries; store page verified 2026-12-08). Google TV and sideloading keep the direct APK |
+| Google Play | **Live in production since 2026-12-08**: https://play.google.com/store/apps/details?id=com.koussa.islamicazkar (1.0.25, all countries; store page verified 2026-12-08). **1.0.29 (build 29) sent for review 2026-12-15**, full rollout, all countries. Google TV and sideloading keep the direct APK |
 | Downloads | Public repo **Mkuz1/islamic-azkar-releases** (`v1.0.25`, 2026-11-19) |
 | Website | **https://islamicazkar.net** (EN/AR/FR landing + **web reader** at `/app/`), deploys from `main-d0fcuk` via `website.yml` to Pages project `islamic-azkar` |
 
@@ -23,6 +23,7 @@ Hisn al-Muslim in Arabic, English and French, Liquid Glass design, prayer times 
 
 ## Recent changes
 
+- 2026-12-15: **Google Play 1.0.29 (build 29) sent for review**: `IslamicAzkar-play.aab` from the v1.0.29 release, production, 100% rollout in all countries, release notes from `store/play/WHATS_NEW.md` (en-US, ar, fr-FR; on `main-d0fcuk`). Uploaded through the Play API with the ushaf-play2 service account (admin in Play Console) as a draft, then checked and sent for review in Play Console (only warning: no native debug symbols). 1.0.25 stays live until Google approves. Store listing text not changed.
 - 2026-12-13: New workflow `keep-latest-build.yml`: after each build it deletes older copies of the build files (GitHub Actions artifacts) and keeps only the newest of each, so the account's artifact storage quota doesn't fill up again (it was full on 2026-12-13 and blocked uploads; 803 old artifacts, about 22 GB, were deleted across all repos). Also runs weekly and by hand. GitHub releases are not affected.
 - 2026-12-11: **Live on the Mac App Store** (Mohamad: approved and sent for distribution; store page checked in a live browser). islamicazkar.net (EN/AR/FR) gets Apple's official "Download on the App Store" and "Download on the Mac App Store" badges plus the Google Play badge in the download section, and a Mac App Store row; the DMG row is kept (PR into `main-d0fcuk`). koussa.net's Mac row shows the official Mac App Store badge plus the DMG (MK-APPS PR). Badge art is Apple's own file from developer.apple.com/app-store/marketing/guidelines (checksum-verified).
 - 2026-12-09: French site wording, Salma's FR batch 2 last fix: "Reprend là où vous vous étiez arrêté" (PR into `main-d0fcuk`, built by tools/build_landing.py). Checked: the new-version notice already exists in every direct-download build (Android APK `github` flavor, Windows `main.js`, Mac Developer ID DMG and sideloaded IPA via `UpdateChecker.swift`), reading `Mkuz1/islamic-azkar-releases`; App Store and Play builds don't check.
@@ -36,6 +37,7 @@ Hisn al-Muslim in Arabic, English and French, Liquid Glass design, prayer times 
 
 ## Open items
 
+- Play 1.0.29 in review (sent 2026-12-15): check the store page shows 1.0.29 once Google approves.
 - **PR #2** (deploy from main) and **PR #5** (main-d0fcuk → main) left open on purpose: #2 would deploy main's old site over the live one; #5 would fire App Store/Mac/TV submissions and a release. Recommended: close both.
 - Merge the Mac App Store badge PRs (islamic-azkar into `main-d0fcuk`, MK-APPS), then check the live sites.
 
