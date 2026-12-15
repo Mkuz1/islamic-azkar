@@ -6,6 +6,7 @@ full stop. Each phrase is transcribed (Whisper) and read again, up to 6 times, u
 and nothing is said after the last one; it is then cut just after its last word.
 Quran verses are not in jobs.json (Bukhatir's recitation is used for them, see assemble.py).
 Skips clips already made and the ids given with --skip (prefixes, e.g. the morning azkar read by Bukhatir).
+A job may carry "check", the text as shown, to compare what Whisper hears with (see take()).
 Usage: record_waqf.py <jobs.json> <voice dir> <out dir> [--skip 10075,10076,...]"""
 import difflib, json, os, re, sys, time
 os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
@@ -19,7 +20,7 @@ REF = ("voiceB-ar-2-allahumma-bika-asbahna.wav",
        "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ.")
 STEPS, TRIES = 20, 6
 GOOD = 0.92   # share of the letters heard (Whisper misspells a few; a missing word costs far more)
-PAUSE = {"،": 0.45, ",": 0.45, "؛": 0.6, ":": 0.6, ".": 0.85, "!": 0.85, "؟": 0.85}
+PAUSE = {"،": 0.45, ",": 0.45, "؛": 0.6, ":": 0.45, ".": 0.85, "!": 0.85, "؟": 0.85}
 # Words Whisper makes up on silence ("ترجمة نانسي قنقر", "اشتركوا في القناة"): not something the voice said.
 HALLU = {"ترجمه", "نانسي", "قنقر", "اشتركوا", "القناه", "موسيقي", "شكرا", "للمشاهده"}
 
@@ -31,6 +32,10 @@ def waqf_word(w):
     """The pausal form of one fully vowelled word."""
     if re.search(f"{FATHATAN}ا$|ا{FATHATAN}$", w):              # مُحَمَّدًا → مُحَمَّدَا
         return re.sub(f"{FATHATAN}ا$|ا{FATHATAN}$", FATHA + "ا", w)
+    if re.search(f"ء{FATHATAN}$", w):                             # مَاءً → مَاءَا
+        return w[:-1] + FATHA + "ا"
+    if re.search(f"{FATHATAN}[ى]$", w):                           # هُدًى → هُدَى
+        return w[:-2] + FATHA + "ى"
     m = re.match(f"^(.*)ة[{VOWELS}]*$", w)                        # رَحْمَةٌ → رَحْمَهْ
     if m:
         return m.group(1) + "ه" + SUKUN
@@ -68,8 +73,10 @@ def say(text):
     return wav.squeeze(0).float().cpu().numpy()
 
 
-def take(phrase):
-    exp = [n1(w) for w in phrase.split() if n1(w)]
+def take(phrase, check=None):
+    """`check` is the phrase as the screen shows it: what Whisper writes, while `phrase` is spelled for the
+    voice (phonetic.py: «لِلْلَاهِ لَّذِي»), which Whisper never writes and would score as missing letters."""
+    exp = [n1(w) for w in (check or phrase).split() if n1(w)]
     best = None
     for attempt in range(TRIES):
         wav = say(phrase + ".")
@@ -112,8 +119,12 @@ log = open(f"{out}/ar.log.jsonl", "a")
 start = time.time()
 for n, j in enumerate(todo):
     parts, notes = [], []
-    for phrase, punct in phrases(j["text"]):
-        wav, recall, extra, tries = take(phrase)
+    said = list(phrases(j["text"]))
+    shown = list(phrases(j["check"])) if j.get("check") else []
+    if len(shown) != len(said):
+        shown = [(None, None)] * len(said)
+    for (phrase, punct), (check, _) in zip(said, shown):
+        wav, recall, extra, tries = take(phrase, check)
         parts += [wav, np.zeros(int(PAUSE.get(punct, 0.45) * sr), np.float32)]
         notes.append({"phrase": phrase, "recall": round(recall, 2), "extra": extra, "tries": tries})
     if not parts:

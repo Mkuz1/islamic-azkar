@@ -69,11 +69,11 @@ for z in items:
                 jobs.append({"key": f"{i}-{k}", "lang": lang, "text": c})
     for s, seg in enumerate(plan[str(i)]):
         if "tts" in seg:
-            t = speak(SPOKEN.get(f"{i}-s{s}") or clean(drop_notes(seg["tts"])))
+            t = SPOKEN.get(f"{i}-s{s}") or clean(drop_notes(seg["tts"]))
             if not re.search(r"[ء-ي]", t):
                 continue
-            for k, c in enumerate(chunks(t)):
-                jobs.append({"key": f"{i}-s{s}-{k}", "lang": "ar", "text": c})
+            for k, c in enumerate(chunks(t)):   # spelled for the voice; "check" is what Whisper should hear
+                jobs.append({"key": f"{i}-s{s}-{k}", "lang": "ar", "text": speak(c), "check": c})
 json.dump(jobs, open(sys.argv[2], "w"), ensure_ascii=False)
 by = {}
 for j in jobs: by[j["lang"]] = by.get(j["lang"], 0) + len(j["text"])
