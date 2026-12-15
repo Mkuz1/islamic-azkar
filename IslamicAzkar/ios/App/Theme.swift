@@ -65,6 +65,8 @@ extension View {
         // navigation lag: a tinted card with a hairline rim looks the same at a fraction of the cost.
         self.background(Theme.pane, in: shape)
             .overlay(shape.strokeBorder(Theme.rim, lineWidth: 0.7))
+        #elseif os(visionOS)
+        self.background(Theme.pane, in: shape).glassBackgroundEffect(in: shape)
         #else
         if #available(iOS 26.0, *) {
             self.background(Theme.pane, in: shape)
@@ -80,11 +82,15 @@ extension View {
     /// A small glass capsule (chips, the language switch).
     @ViewBuilder
     func glassCapsule() -> some View {
+        #if os(visionOS)
+        self.glassBackgroundEffect(in: Capsule())
+        #else
         if #available(iOS 26.0, macOS 26.0, *) {
             self.glassEffect(.regular.interactive(), in: Capsule())
         } else {
             self.background(.regularMaterial, in: Capsule())
         }
+        #endif
     }
 
     /// Page chrome: backdrop behind, hidden system background.

@@ -49,6 +49,8 @@ extension View {
         // On the Mac the glass styles tint the whole button green, hiding green labels: use the
         // standard prominent button (white text on green).
         self.buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
+        #elseif os(visionOS)
+        self.buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
         #else
         if #available(iOS 26.0, *) {
             self.buttonStyle(.glassProminent)
@@ -63,6 +65,8 @@ extension View {
     func glassButton() -> some View {
         #if os(macOS)
         self.buttonStyle(SoftCapsuleButtonStyle())
+        #elseif os(visionOS)
+        self.buttonStyle(.bordered).buttonBorderShape(.capsule)
         #else
         if #available(iOS 26.0, *) {
             self.buttonStyle(.glass)
@@ -111,6 +115,11 @@ func categoryHue(_ key: String) -> Color {
 struct ToastView: View {
     let text: String
     var body: some View {
+        #if os(visionOS)
+        Text(text).font(.subheadline.weight(.medium))
+            .padding(.horizontal, 18).padding(.vertical, 10)
+            .glassBackgroundEffect(in: Capsule())
+        #else
         if #available(iOS 26.0, macOS 26.0, *) {
             Text(text).font(.subheadline.weight(.medium))
                 .padding(.horizontal, 18).padding(.vertical, 10)
@@ -120,6 +129,7 @@ struct ToastView: View {
                 .padding(.horizontal, 18).padding(.vertical, 10)
                 .background(.regularMaterial, in: Capsule())
         }
+        #endif
     }
 }
 

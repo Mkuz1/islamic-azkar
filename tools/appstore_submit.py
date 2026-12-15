@@ -15,14 +15,17 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # PLATFORM=tv: the Apple TV version (store/tvstore).
 MAC = os.environ.get("PLATFORM", "").strip().lower() == "mac"
 TV = os.environ.get("PLATFORM", "").strip().lower() == "tv"
+# PLATFORM=vision: the Apple Vision Pro version (store/visionstore).
+VISION = os.environ.get("PLATFORM", "").strip().lower() == "vision"
 APPSTORE_DIR = os.path.join(ROOT, "store", "appstore")
-STORE = os.path.join(ROOT, "store", "macstore" if MAC else "tvstore" if TV else "appstore")
-PLATFORM = "MAC_OS" if MAC else "TV_OS" if TV else "IOS"
+STORE = os.path.join(ROOT, "store", "macstore" if MAC else "tvstore" if TV else "visionstore" if VISION else "appstore")
+PLATFORM = "MAC_OS" if MAC else "TV_OS" if TV else "VISION_OS" if VISION else "IOS"
 API = "https://api.appstoreconnect.apple.com/"
 BUNDLE = "com.koussa.IslamicAzkar"
 def _project_version():
     """The version the app's project builds (what the uploaded build carries)."""
     path = os.path.join(ROOT, "IslamicAzkar", *(("mac", "project.yml") if MAC else ("tv", "project.yml") if TV
+                                                 else ("vision", "project.yml") if VISION
                                                  else ("ios", "IslamicAzkar.xcodeproj", "project.pbxproj")))
     import re
     return re.search(r'MARKETING_VERSION *[:=] *"?([0-9.]+)', open(path).read()).group(1)
@@ -36,7 +39,7 @@ PRIVACY = "https://islamicazkar.net/privacy/"
 SUPPORT = "https://islamicazkar.net/support/"   # contact and help (App Review guideline 1.5)
 # Not offered in China mainland: apps with book content need a publishing licence there (guideline 2.1).
 EXCLUDED_TERRITORIES = {"CHN"}
-SHOTS = {"Mac": "APP_DESKTOP"} if MAC else {"TV": "APP_APPLE_TV"} if TV else {"iPhone-6.9": "APP_IPHONE_67", "iPhone-6.3": "APP_IPHONE_61", "iPad-13": "APP_IPAD_PRO_3GEN_129",
+SHOTS = {"Mac": "APP_DESKTOP"} if MAC else {"TV": "APP_APPLE_TV"} if TV else {"Vision": "APP_APPLE_VISION_PRO"} if VISION else {"iPhone-6.9": "APP_IPHONE_67", "iPhone-6.3": "APP_IPHONE_61", "iPad-13": "APP_IPAD_PRO_3GEN_129",
                                                                               "Watch": "APP_WATCH_ULTRA"}
 LANG = {"en-US": "en", "ar-SA": "ar", "fr-FR": "fr"}
 NOTES = open(os.path.join(STORE, "review-notes.txt"), encoding="utf-8").read().strip()   # answers to App Review

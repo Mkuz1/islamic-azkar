@@ -70,7 +70,9 @@ struct HomeView: View {
             .frame(maxWidth: 900)
             .frame(maxWidth: .infinity)
         }
+        #if !os(visionOS)
         .scrollDismissesKeyboard(.immediately)
+        #endif
         .background(Backdrop())
         .hiddenNavigationBar()
     }

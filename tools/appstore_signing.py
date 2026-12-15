@@ -6,6 +6,7 @@
 Env: KEY_ID, ISSUER, TEAM and ~/.appstoreconnect/private_keys/AuthKey_<KEY_ID>.p8.
 PLATFORM=mac signs the Mac App Store build instead: a Mac app and a Mac installer certificate,
 and a Mac App Store profile. PLATFORM=tv: the Apple TV app (tvOS App Store profile).
+PLATFORM=vision: the Apple Vision Pro app (visionOS apps use an iOS App Store profile).
 The iPhone and Apple TV certificate and profiles are made for one upload and removed afterwards (the
 App Store re-signs those apps). The Mac App Store ones are kept: App Review checks a Mac build's
 signature again when it is submitted, and a build signed with a revoked certificate is marked
@@ -17,15 +18,16 @@ import jwt
 
 API = "https://api.appstoreconnect.apple.com/v1/"
 PLATFORM = os.environ.get("PLATFORM", "").strip().lower()
-MAC, TV = PLATFORM == "mac", PLATFORM == "tv"
+MAC, TV, VISION = PLATFORM == "mac", PLATFORM == "tv", PLATFORM == "vision"
 BUNDLES = ({"com.koussa.IslamicAzkar": "Islamic Azkar Mac App Store"} if MAC else
            {"com.koussa.IslamicAzkar": "Islamic Azkar tvOS App Store"} if TV else
+           {"com.koussa.IslamicAzkar": "Islamic Azkar visionOS App Store"} if VISION else
            {"com.koussa.IslamicAzkar": "Islamic Azkar App Store", "com.koussa.IslamicAzkar.Widgets": "Islamic Azkar Widgets App Store",
             "com.koussa.IslamicAzkar.watchkitapp": "Islamic Azkar Watch App Store",
             "com.koussa.IslamicAzkar.watchkitapp.Complications": "Islamic Azkar Complications App Store"})
 # Registered here when missing, for the Apple Watch app inside the iPhone app (it shares its settings
 # through the keychain, so it needs no App Group).
-REGISTER = {} if (MAC or TV) else {"com.koussa.IslamicAzkar.watchkitapp": "Islamic Azkar Watch",
+REGISTER = {} if (MAC or TV or VISION) else {"com.koussa.IslamicAzkar.watchkitapp": "Islamic Azkar Watch",
                                    "com.koussa.IslamicAzkar.watchkitapp.Complications": "Islamic Azkar Watch Complications"}
 # (certificate type, file name): the Mac App Store also needs an installer certificate for the .pkg.
 CERTS = [("DISTRIBUTION", "dist"), ("MAC_INSTALLER_DISTRIBUTION", "inst")] if MAC else [("DISTRIBUTION", "dist")]

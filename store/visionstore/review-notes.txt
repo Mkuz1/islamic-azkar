@@ -1,0 +1,30 @@
+This is the Apple Vision Pro version of Islamic Azkar (the same app record as the iPhone, iPad, Mac and Apple TV versions): the iPhone app built natively for visionOS, without the Home Screen widgets and the Apple Watch features. It uses the network only for the optional sync and the audio files. Location (when in use, approximate) is optional and used only on the device to calculate prayer times; users can pick a city instead.
+
+1. SCREEN RECORDING
+A recording of the app on a physical iPhone running the latest iOS: https://photos.icloud.com/shared/album/0f421NaHqfcWEmzakkAWsSV5Q
+The Vision Pro app has the same screens and features, in a window.
+The app has no account registration or login (so no account deletion), no user-generated content shared with others, and no paid content or in-app purchases.
+
+2. PURPOSE AND AUDIENCE
+Islamic Azkar is a free app for Muslims who want to keep up their daily remembrance of Allah (azkar) and supplications (duas): the complete Hisn al-Muslim collection in Arabic with the meaning in English and French, prayer times, a tasbih counter and a record of completed azkar.
+
+3. HOW TO USE THE MAIN FEATURES (no login, no setup needed)
+- Launch the app and tap the button on the opening page to reach Home. Tabs: Home, Favourites, Tasbih, Record, Settings.
+- Home: the next prayer with today's times; select "Morning Azkar" (or Evening, Before Sleep, Prayer) or any category.
+- Reader: tap anywhere on a dhikr's card to count it (look at it and pinch). When all are done, a completion screen appears and the day is marked in Record.
+- Listen: in any reading, the speaker button plays every dhikr in order; a dhikr's play button plays it alone. Settings can download all the audio for offline listening.
+- Tasbih: tap to count; choose the phrase and the target (33, 99, 100 or unlimited).
+- Settings: language (Arabic, English, French), location or city and calculation method for prayer times, reminders, and the optional sync code.
+
+4. EXTERNAL SERVICES
+- The optional sync uses the developer's own endpoint at https://islamicazkar.net/sync (hosted on Cloudflare). It stores only the dates and names of completed azkar under an anonymous code; users can delete it at https://islamicazkar.net/delete/.
+- Listen: plain audio files streamed from the developer's own site, https://islamicazkar.net/audio/ (Cloudflare). Nothing about the user is sent.
+- Nothing else: no authentication service, no payment processor, no analytics, no advertising, no tracking and no AI services. Prayer times and the Hijri date are calculated on the device.
+
+5. REGIONAL DIFFERENCES
+The app works the same in every region. Users choose the interface language (Arabic, English, French) and the prayer-time calculation method used in their country; the content is otherwise identical everywhere.
+
+6. REGULATED INDUSTRY / THIRD-PARTY MATERIAL
+The app is not in a regulated industry. Its content is classical religious text: verses of the Quran and supplications from the hadith as gathered in the widely distributed collection Hisn al-Muslim. These are centuries-old texts in the public domain. The app contains no third-party brands. In the audio, the Quran verses and the Arabic morning azkar are recited by Sheikh Salah Bukhatir, used with his permission.
+
+Changes for this review: this is the first Apple Vision Pro version.

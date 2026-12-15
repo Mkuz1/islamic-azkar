@@ -283,7 +283,7 @@ extension View {
     /// Large navigation title on iOS (no-op elsewhere).
     @ViewBuilder
     func navigationBarTitleDisplayModeLarge() -> some View {
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         self.navigationBarTitleDisplayMode(.large)
         #else
         self
@@ -293,7 +293,7 @@ extension View {
     /// Inline navigation title on iOS (no-op elsewhere).
     @ViewBuilder
     func navigationBarTitleDisplayModeInline() -> some View {
-        #if os(iOS)
+        #if os(iOS) || os(visionOS)
         self.navigationBarTitleDisplayMode(.inline)
         #else
         self

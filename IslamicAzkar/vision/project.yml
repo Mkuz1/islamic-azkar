@@ -1,6 +1,7 @@
 # Apple Vision Pro app: the iPhone app's SwiftUI code (../ios/App, ../ios/Shared) built natively for
-# visionOS, without the Home Screen widgets and the Apple Watch link. Same bundle identifier as the
-# iPhone app, so it is the same App Store app (and purchase) with a visionOS platform added.
+# visionOS, without the Home Screen widgets (no widget extension; Settings hides their page) and the
+# Apple Watch link. Same bundle identifier as the iPhone app, so it is the same App Store app (and
+# purchase) with a visionOS platform added.
 # Generate the Xcode project with `xcodegen` (done in CI, see .github/workflows/vision.yml); the
 # generated IslamicAzkarVision.xcodeproj is not committed.
 name: IslamicAzkarVision
@@ -19,9 +20,8 @@ targets:
     platform: visionOS
     sources:
       - path: ../ios/App
-        excludes: ["Assets.xcassets", "WatchLink.swift", "WidgetsView.swift", "PrivacyInfo.xcprivacy"]
+        excludes: ["Assets.xcassets", "WatchLink.swift", "PrivacyInfo.xcprivacy"]
       - path: ../ios/Shared
-        excludes: ["TasbihIntents.swift"]
       - path: ../ios/App/PrivacyInfo.xcprivacy
         buildPhase: resources
       - path: Assets.xcassets
