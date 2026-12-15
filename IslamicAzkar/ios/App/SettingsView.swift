@@ -25,6 +25,7 @@ struct SettingsView: View {
                 .labelsHidden()
             }
 
+            #if !os(visionOS)   // Vision Pro has one appearance
             Section(s.appearance) {
                 Picker(s.appearance, selection: $am.theme) {
                     Text(s.themeSystem).tag(ThemeMode.system)
@@ -34,6 +35,7 @@ struct SettingsView: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
             }
+            #endif
 
             Section(m.prayerTimes) {
                 if let place = model.place {

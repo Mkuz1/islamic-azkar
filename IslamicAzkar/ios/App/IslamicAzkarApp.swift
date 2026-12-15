@@ -345,7 +345,9 @@ struct IslamicAzkarApp: App {
             .environment(model)
             .environment(\.layoutDirection, model.lang.isRTL ? .rightToLeft : .leftToRight)
             .environment(\.locale, model.lang.locale)
+            #if !os(visionOS)
             .preferredColorScheme(model.theme == .light ? .light : model.theme == .dark ? .dark : nil)
+            #endif
             .tint(Theme.accent)
             .onOpenURL { model.handle(url: $0) }
             .alert(SyncTexts.of(model.lang).linkAsk,
