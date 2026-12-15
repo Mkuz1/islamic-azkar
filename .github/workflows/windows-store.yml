@@ -1,0 +1,94 @@
+# Microsoft Store: builds the MSIX package (identity MKOUSSA.IslamicAzkar, Store ID 9P7TPSXP9PXX; the
+# Store signs it), captures the Windows app's screens and frames them as Store screenshots
+# (tools/winstore_screens.py). Run it by hand, or change store/winstore/BUILD.
+#
+# Outputs: the "winstore" artifact (package + screenshots), and the same files on the
+# "winstore-<version>" branch of the public Mkuz1/islamic-azkar-releases repo, where Partner Center
+# (in the browser) can fetch them for upload. The package is split in parts under 95 MB (GitHub's
+# file limit); join them in order. Delete that branch once the submission is in.
+name: Windows Store
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "main-*", "claude/**"]
+    paths: ["store/winstore/BUILD"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: IslamicAzkar/windows
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the MSIX package
+        shell: bash
+        run: |
+          pip install --quiet pillow
+          V=$(grep -m1 'MARKETING_VERSION:' ../mac/project.yml | grep -o '[0-9][0-9.]*')
+          npm pkg set version=$V
+          # The Store wants the fourth number to be 0: x.y.z.0
+          npm pkg delete build.buildVersion
+          npm install --no-audit --no-fund
+          npm run dist:store
+          ls -l dist/*.appx dist/*.msix 2>/dev/null || ls -l dist
+          echo "V=$V" >> "$GITHUB_ENV"
+      - name: Store screenshots (raw captures)
+        shell: bash
+        run: |
+          npm install --no-save --no-audit --no-fund playwright-core@1.65.0
+          node store-shots.js "dist/win-unpacked/Islamic Azkar.exe"
+          ls raw
+      - uses: actions/upload-artifact@v4
+        with:
+          name: winstore-build
+          path: |
+            IslamicAzkar/windows/dist/*.appx
+            IslamicAzkar/windows/dist/*.msix
+            IslamicAzkar/windows/raw
+          retention-days: 7
+
+  frame:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: winstore-build
+          path: in
+      - name: Frame the screenshots
+        run: |
+          sudo apt-get install -y -q libraqm0 libfribidi0 >/dev/null
+          pip install --quiet pillow
+          python3 tools/winstore_screens.py in/raw out/screenshots
+          mkdir -p out/package
+          V=$(grep -m1 'MARKETING_VERSION:' IslamicAzkar/mac/project.yml | grep -o '[0-9][0-9.]*')
+          PKG=$(ls in/dist/*.appx in/dist/*.msix 2>/dev/null | head -1)
+          EXT=${PKG##*.}
+          split -b 95m -d "$PKG" "out/package/IslamicAzkar-$V.$EXT.part"
+          sha256sum "$PKG" | cut -d' ' -f1 > "out/package/IslamicAzkar-$V.$EXT.sha256"
+          ls -lR out
+          echo "V=$V" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: winstore
+          path: out
+          retention-days: 14
+      - name: Put the files on the public releases repo (branch winstore-<version>)
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: |
+          cd out
+          git init -q && git checkout -q -b "winstore-$V" && git add .
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "Microsoft Store files for Islamic Azkar $V"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/Mkuz1/islamic-azkar-releases.git" "winstore-$V"
+          echo "pushed to Mkuz1/islamic-azkar-releases branch winstore-$V"

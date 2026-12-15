@@ -12,7 +12,8 @@
   "scripts": {
     "prepare-web": "node prepare-web.js",
     "start": "npm run prepare-web && electron .",
-    "dist": "npm run prepare-web && electron-builder --win --x64 --publish never"
+    "dist": "npm run prepare-web && electron-builder --win --x64 --publish never",
+    "dist:store": "npm run prepare-web && python3 ../../tools/winstore_assets.py && electron-builder --win appx --x64 --publish never"
   },
   "devDependencies": {
     "electron": "45.2.3",
@@ -56,6 +57,21 @@
       "deleteAppDataOnUninstall": false
     },
     "publish": null,
-    "buildVersion": "1.0.29.1"
+    "buildVersion": "1.0.29.1",
+    "appx": {
+      "identityName": "MKOUSSA.IslamicAzkar",
+      "publisher": "CN=2831AD8F-4C5D-4819-B3C6-C0668A097CEA",
+      "publisherDisplayName": "MKOUSSA",
+      "applicationId": "IslamicAzkar",
+      "displayName": "Islamic Azkar",
+      "backgroundColor": "#2F402D",
+      "showNameOnTiles": false,
+      "languages": [
+        "en-US",
+        "ar-SA",
+        "fr-FR"
+      ],
+      "artifactName": "IslamicAzkar-Store.${ext}"
+    }
   }
 }
