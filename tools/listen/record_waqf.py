@@ -7,8 +7,9 @@ and nothing is said after the last one; it is then cut just after its last word.
 Quran verses are not in jobs.json (Bukhatir's recitation is used for them, see assemble.py).
 Skips clips already made and the ids given with --skip (prefixes, e.g. the morning azkar read by Bukhatir).
 A job may carry "check", the text as shown, to compare what Whisper hears with (see take()).
-Usage: record_waqf.py <jobs.json> <voice dir> <out dir> [--skip 10075,10076,...]"""
-import difflib, json, os, re, sys, time
+English and French (--lang en|fr) are read the same way, phrase by phrase and checked, without the waqf.
+Usage: record_waqf.py <jobs.json> <voice dir> <out dir> [--lang ar|en|fr] [--skip 10075,10076,...]"""
+import difflib, json, os, re, sys, time, unicodedata
 os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
 import numpy as np, soundfile as sf
 from voxcpm import VoxCPM
@@ -16,13 +17,22 @@ import mlx_whisper
 
 jobs, vdir, out = json.load(open(sys.argv[1])), sys.argv[2], sys.argv[3]
 skip = set(sys.argv[sys.argv.index("--skip") + 1].split(",")) if "--skip" in sys.argv else set()
-REF = ("voiceB-ar-2-allahumma-bika-asbahna.wav",
-       "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ.")
+LANG = sys.argv[sys.argv.index("--lang") + 1] if "--lang" in sys.argv else "ar"
+# The approved Voice B sample of each language and what it says (as in record.py).
+REF = {
+    "ar": ("voiceB-ar-2-allahumma-bika-asbahna.wav",
+           "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ."),
+    "en": ("voiceB-en-allahumma-bika-asbahna.wav", "O Allah, by your leave we have reached the morning and by Your leave "
+           "we have reached the evening, by Your leave we live and die and unto You is our resurrection."),
+    "fr": ("voiceB-fr-allahumma-bika-asbahna.wav", "Ô Allah, c'est par Toi que nous atteignons le matin et par Toi que nous "
+           "atteignons le soir, par Toi nous vivons, par Toi nous mourons, et vers Toi est la résurrection."),
+}[LANG]
 STEPS, TRIES = 20, 6
 GOOD = 0.92   # share of the letters heard (Whisper misspells a few; a missing word costs far more)
-PAUSE = {"،": 0.45, ",": 0.45, "؛": 0.6, ":": 0.45, ".": 0.85, "!": 0.85, "؟": 0.85}
+PAUSE = {"،": 0.45, ",": 0.45 if LANG == "ar" else 0.3, "؛": 0.6, ";": 0.5, ":": 0.45, ".": 0.85, "!": 0.85, "؟": 0.85, "?": 0.85}
 # Words Whisper makes up on silence ("ترجمة نانسي قنقر", "اشتركوا في القناة"): not something the voice said.
-HALLU = {"ترجمه", "نانسي", "قنقر", "اشتركوا", "القناه", "موسيقي", "شكرا", "للمشاهده"}
+HALLU = {"ترجمه", "نانسي", "قنقر", "اشتركوا", "القناه", "موسيقي", "شكرا", "للمشاهده",
+         "soustitrage", "soustitres", "amaraorg", "merci", "thanks", "thank", "watching", "subtitles"}
 
 FATHATAN, DAMMATAN, KASRATAN, FATHA, DAMMA, KASRA, SHADDA, SUKUN = (chr(c) for c in range(0x064B, 0x0653))
 VOWELS = FATHATAN + DAMMATAN + KASRATAN + FATHA + DAMMA + KASRA
@@ -49,15 +59,19 @@ AR = re.compile(r"[ؐ-ًؚ-ٰٟۖ-ۭـ]")
 
 
 def n1(w):
+    if LANG != "ar":   # a Latin word as compared: lower case, no accents, letters and digits only
+        w = unicodedata.normalize("NFKD", w.lower())
+        return re.sub(r"[^a-z0-9]", "", w)
     w = AR.sub("", w); w = re.sub("[إأآٱ]", "ا", w).replace("ى", "ي").replace("ة", "ه")
     return re.sub(r"[^ء-ي]", "", w)
 
 
 def phrases(text):
-    for m in re.finditer(r"([^،,؛:.!؟]+)([،,؛:.!؟]*)", text):
+    for m in re.finditer(r"([^،,؛;:.!؟?]+)([،,؛;:.!؟?]*)", text):
         words = m.group(1).split()
         if any(n1(x) for x in words):
-            words[-1] = waqf_word(words[-1])
+            if LANG == "ar":
+                words[-1] = waqf_word(words[-1])
             yield " ".join(words), (m.group(2) or ".")[0]
 
 
@@ -81,7 +95,7 @@ def take(phrase, check=None):
     for attempt in range(TRIES):
         wav = say(phrase + ".")
         a16 = np.interp(np.linspace(0, len(wav) - 1, int(len(wav) * 16000 / sr)), np.arange(len(wav)), wav).astype(np.float32)
-        r = mlx_whisper.transcribe(a16, path_or_hf_repo="mlx-community/whisper-large-v3-turbo", language="ar",
+        r = mlx_whisper.transcribe(a16, path_or_hf_repo="mlx-community/whisper-large-v3-turbo", language=LANG,
                                    word_timestamps=True, condition_on_previous_text=False)
         words = [(n1(w["word"]), w["start"], w["end"]) for s in r["segments"] for w in s.get("words", [])]
         words = [x for x in words if x[0] and x[0] not in HALLU]
@@ -111,11 +125,11 @@ def take(phrase, check=None):
     return wav, recall, extra, attempt + 1
 
 
-todo = [j for j in jobs if j["lang"] == "ar" and j["key"].split("-")[0] not in skip
-        and not os.path.exists(f"{out}/ar/{j['key']}.wav")]
-os.makedirs(f"{out}/ar", exist_ok=True)
-print(len(todo), "Arabic clips to record", flush=True)
-log = open(f"{out}/ar.log.jsonl", "a")
+todo = [j for j in jobs if j["lang"] == LANG and j["key"].split("-")[0] not in skip
+        and not os.path.exists(f"{out}/{LANG}/{j['key']}.wav")]
+os.makedirs(f"{out}/{LANG}", exist_ok=True)
+print(len(todo), LANG, "clips to record", flush=True)
+log = open(f"{out}/{LANG}.log.jsonl", "a")
 start = time.time()
 for n, j in enumerate(todo):
     parts, notes = [], []
@@ -129,9 +143,9 @@ for n, j in enumerate(todo):
         notes.append({"phrase": phrase, "recall": round(recall, 2), "extra": extra, "tries": tries})
     if not parts:
         continue
-    tmp = f"{out}/ar/{j['key']}.tmp.wav"
+    tmp = f"{out}/{LANG}/{j['key']}.tmp.wav"
     sf.write(tmp, np.concatenate(parts[:-1]), sr)
-    os.replace(tmp, f"{out}/ar/{j['key']}.wav")
+    os.replace(tmp, f"{out}/{LANG}/{j['key']}.wav")
     log.write(json.dumps({"key": j["key"], "phrases": notes}, ensure_ascii=False) + "\n"); log.flush()
     el = time.time() - start
     bad = [x for x in notes if x["recall"] < GOOD or x["extra"]]

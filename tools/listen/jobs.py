@@ -24,6 +24,11 @@ def meaning(t):
     t = re.sub(r"\b(Soorah|Soorat|Sourate|sourate)\s+([^\s,]+(?:\s+[^\s,\d]+)?)\s+\d{1,3}(?:\s*-\s*\d{1,3})?\b", r"\1 \2", t)
     t = re.sub(r"\b\d{1,3}(?:\s*-\s*\d{1,3})?\s+(?=[A-ZÀ-ÖØ-Þ‘“'\"])", "", t)
     t = re.sub(r"\s*#\d+", "", t)
+    # ﷺ in Latin letters (the English and French voices garble Arabic script); abbreviations said in full,
+    # since a phrase ends at each full stop.
+    t = t.replace("صلى الله عليه وسلم", "sallallahu alayhi wa sallam")
+    t = re.sub(r"\be\.g\.", "for example", t).replace("i.e.", "that is")
+    t = re.sub(r"\s+([.,;:!?])", r"\1", t)
     return re.sub(r"\s+", " ", t).strip(" ,")
 
 def chunks(t, limit=260):
