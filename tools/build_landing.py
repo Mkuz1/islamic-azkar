@@ -75,7 +75,7 @@ T = {
     h1="Your morning and evening azkar,<br>authentic and always with you",
     sub="The complete Fortress of the Muslim in Arabic, with transliteration and meaning in English and French. Every dhikr shows its source, and a counter keeps your place.",
     read="Read the morning azkar now",
-    proof=["Free, with no ads", "No account", "iPhone, iPad, Mac, Apple TV, Android and Windows"],
+    proof=["Free, with no ads", "No account", "iPhone, iPad, Mac, Apple TV, Vision Pro, Android and Windows"],
     alt_reader="Islamic Azkar showing Ayat al Kursi in Arabic with its English meaning", alt_tasbih="The tasbih counter at 21 of 33",
     alt_record="The azkar record calendar with the morning azkar completed", alt_widgets="Prayer time and Hijri date widgets in Arabic calligraphy",
     facts_label="What is inside",
@@ -94,10 +94,12 @@ T = {
     free=["No ads", "No account, no tracking", "Sadaqa jariyah"],
     p_apple=("iPhone and iPad", "Free on the App Store"),
     p_tv=("Apple TV", "Free on the App Store"),
+    p_vision=("Apple Vision Pro", "Free on the App Store"),
     more=('More apps by MK', 'More free apps by MK', 'Mushaf, MK Launcher, MK PDF, MK Timetables, MK IPTV and more, for iPhone, iPad, Mac, Windows, Android, TV and the web.', 'Visit www.koussa.net →'),
     p_play=("Android phones and tablets", "Free on Google Play"),
     p_android=("Google TV and direct APK", "Direct download · Android 8 or later"),
-    p_windows=("Windows 10 and 11", "Installer, no administrator rights needed"),
+    p_mss=("Windows 10 and 11", "Free on the Microsoft Store, automatic updates"),
+    p_windows=("Windows, direct download", "Installer outside the Microsoft Store, no administrator rights needed"),
     p_mas=("Mac", "Free on the Mac App Store"),
     p_mac=("Mac, direct download", "Signed and notarized by Apple · macOS 15 or later"),
     stores="Official stores",
@@ -121,7 +123,7 @@ T = {
     h1="أذكار الصباح والمساء،<br>صحيحةً ومعك أينما كنت",
     sub="حصن المسلم كاملًا بالعربية، مع النطق والمعنى بالإنجليزية والفرنسية. لكل ذكر مصدره، وعدّادٌ يحفظ موضعك.",
     read="اقرأ أذكار الصباح الآن",
-    proof=["مجاني بلا إعلانات", "بلا حساب", "آيفون وآيباد وماك وApple TV وأندرويد وويندوز"],
+    proof=["مجاني بلا إعلانات", "بلا حساب", "آيفون وآيباد وماك وApple TV وVision Pro وأندرويد وويندوز"],
     alt_reader="أذكار إسلامية تعرض آية الكرسي مع معناها", alt_tasbih="عدّاد المسبحة عند ٢١ من ٣٣",
     alt_record="تقويم سجلّ الأذكار وقد أُتمّت أذكار الصباح", alt_widgets="أدوات مواقيت الصلاة والتاريخ الهجري بالخط العربي",
     facts_label="ما في التطبيق",
@@ -140,10 +142,12 @@ T = {
     free=["بلا إعلانات", "بلا حساب ولا تتبّع", "صدقة جارية"],
     p_apple=("آيفون وآيباد", "مجانًا على App Store"),
     p_tv=("Apple TV", "مجانًا على App Store"),
+    p_vision=("Apple Vision Pro", "مجانًا على App Store"),
     more=('تطبيقات أخرى من MK', 'تطبيقات مجانية أخرى من MK', 'المصحف، MK Launcher، MK PDF، MK Timetables، MK IPTV وغيرها، لآيفون وآيباد وماك وويندوز وأندرويد والتلفاز والويب.', 'زوروا www.koussa.net ←'),
     p_play=("هواتف أندرويد وأجهزته اللوحية", "مجانًا على Google Play"),
     p_android=("Google TV وملف APK مباشر", "تنزيل مباشر · أندرويد ٨ أو أحدث"),
-    p_windows=("ويندوز ١٠ و١١", "مثبّت لا يحتاج صلاحيات المسؤول"),
+    p_mss=("ويندوز ١٠ و١١", "مجانًا على Microsoft Store مع تحديثات تلقائية"),
+    p_windows=("ويندوز، تنزيل مباشر", "مثبّت خارج Microsoft Store لا يحتاج صلاحيات المسؤول"),
     p_mas=("ماك", "مجانًا على Mac App Store"),
     p_mac=("ماك، تنزيل مباشر", "موقّع وموثّق من Apple · macOS 15 أو أحدث"),
     stores="المتاجر الرسمية",
@@ -167,7 +171,7 @@ T = {
     h1="Vos adhkar du matin et du soir,<br>authentiques et toujours avec vous",
     sub="Toute la Citadelle du musulman en arabe, avec translittération et traduction en français et en anglais. Chaque dhikr indique sa source, et un compteur garde votre place.",
     read="Lire les adhkar du matin",
-    proof=["Gratuit, sans publicité", "Sans compte", "iPhone, iPad, Mac, Apple TV, Android et Windows"],
+    proof=["Gratuit, sans publicité", "Sans compte", "iPhone, iPad, Mac, Apple TV, Vision Pro, Android et Windows"],
     alt_reader="Islamic Azkar affichant Ayat al Kursi avec sa traduction", alt_tasbih="Le tasbih à 21 sur 33",
     alt_record="Le calendrier de l'historique avec les adhkar du matin terminés", alt_widgets="Widgets des horaires de prière et de la date hégirienne en calligraphie arabe",
     facts_label="Ce que contient l'application",
@@ -186,10 +190,12 @@ T = {
     free=["Sans publicité", "Sans compte ni suivi", "Sadaqa jariya"],
     p_apple=("iPhone et iPad", "Gratuit sur l'App Store"),
     p_tv=("Apple TV", "Gratuit sur l'App Store"),
+    p_vision=("Apple Vision Pro", "Gratuit sur l'App Store"),
     more=('Autres applications de MK', "D'autres applications gratuites de MK", 'Mushaf, MK Launcher, MK PDF, MK Timetables, MK IPTV et bien d’autres, pour iPhone, iPad, Mac, Windows, Android, la TV et le web.', 'Voir www.koussa.net →'),
     p_play=("Téléphones et tablettes Android", "Gratuit sur Google Play"),
     p_android=("Google TV et APK direct", "Téléchargement direct · Android 8 ou plus récent"),
-    p_windows=("Windows 10 et 11", "Programme d'installation sans droits d'administrateur"),
+    p_mss=("Windows 10 et 11", "Gratuit sur le Microsoft Store, mises à jour automatiques"),
+    p_windows=("Windows, téléchargement direct", "Programme d'installation hors Microsoft Store, sans droits d'administrateur"),
     p_mas=("Mac", "Gratuit sur le Mac App Store"),
     p_mac=("Mac, téléchargement direct", "Signé et notarisé par Apple · macOS 15 ou plus récent"),
     stores="Boutiques officielles",
@@ -254,9 +260,9 @@ def page(lang):
     appld = json.dumps({"@context": "https://schema.org", "@type": "SoftwareApplication", "name": SITE_NAME[lang],
         "alternateName": ["Islamic Azkar", "أذكار إسلامية", "Hisn al-Muslim"], "description": t["desc"], "inLanguage": lang,
         "url": SITE + t["path"], "image": SITE + "/img/og.jpg", "applicationCategory": "LifestyleApplication",
-        "operatingSystem": "Android, iOS, iPadOS, macOS, tvOS, Windows, Web",
+        "operatingSystem": "Android, iOS, iPadOS, macOS, tvOS, visionOS, Windows, Web",
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-        "sameAs": ["https://apps.apple.com/app/id6835170109", "https://play.google.com/store/apps/details?id=com.koussa.islamicazkar"],
+        "sameAs": ["https://apps.apple.com/app/id6835170109", "https://play.google.com/store/apps/details?id=com.koussa.islamicazkar", "https://apps.microsoft.com/detail/9P7TPSXP9PXX"],
         "author": {"@type": "Organization", "name": "MK Apps", "url": "https://www.koussa.net/", "sameAs": SOCIAL_URLS}}, ensure_ascii=False)
     return f'''<!doctype html>
 <html lang="{lang}" dir="{t["dir"]}">
@@ -397,8 +403,10 @@ def page(lang):
       {plat("apple-logo", "p_apple", "https://apps.apple.com/app/id6835170109")}
       {plat("apple-logo", "p_mas", "https://apps.apple.com/app/id6835170109?platform=mac")}
       {plat("television-simple", "p_tv", "https://apps.apple.com/app/id6835170109")}
+      {plat("virtual-reality", "p_vision", "https://apps.apple.com/app/id6835170109")}
       {plat("android-logo", "p_play", "https://play.google.com/store/apps/details?id=com.koussa.islamicazkar")}
       {plat("android-logo", "p_android", "/download/android")}
+      {plat("windows-logo", "p_mss", "https://apps.microsoft.com/detail/9P7TPSXP9PXX")}
       {plat("windows-logo", "p_windows", "/download/windows")}
       {plat("apple-logo", "p_mac", "/download/mac")}
       {plat("globe-simple", "p_web", app)}
