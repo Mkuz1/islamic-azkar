@@ -78,11 +78,10 @@ struct FaceGallery: View {
         let order = swapped ? [3, 2, 1, 0] : [0, 1, 2, 3]
         return GeometryReader { g in
             let w = g.size.width, h = g.size.height, rc: CGFloat = 46
-            // Each corner's centre of curvature, the direction of the corner from it, and top or bottom.
-            let spots: [(CGPoint, Double, Bool)] = [
-                (CGPoint(x: rc, y: rc), -135, true), (CGPoint(x: w - rc, y: rc), -45, true),
-                (CGPoint(x: rc, y: h - rc), 135, false), (CGPoint(x: w - rc, y: h - rc), 45, false),
-            ]
+            // The text curves gently around the dial (as in the approved reference), so every corner's
+            // curve is centred on the screen: the direction of the corner, and top or bottom.
+            let o = CGPoint(x: w / 2, y: h / 2)
+            let spots: [(CGPoint, Double, Bool)] = [(o, -134, true), (o, -46, true), (o, 134, false), (o, 46, false)]
             ZStack {
                 RoundedRectangle(cornerRadius: rc).stroke(.white.opacity(0.22), lineWidth: 1)
                 dial.position(x: w / 2, y: h / 2)
@@ -91,17 +90,17 @@ struct FaceGallery: View {
                         guard let c = d.corner(kinds[order[i]]) else { continue }
                         let (o, ang, top) = spots[i]
                         // The value (with its icon) on the inner curve, the smaller line or the arc along the edge.
-                        let rl = top ? rc - 8 : rc - 3, rv = top ? rc - 24 : rc - 16
+                        let rl: CGFloat = top ? 101 : 107, rv: CGFloat = top ? 85 : 92
                         if let p = c.progress {
                             let f = min(max(d.date.timeIntervalSince(p.0) / max(1, p.1.timeIntervalSince(p.0)), 0), 1)
-                            CurvedText.arc(in: &ctx, center: o, radius: rc - 7, angle: ang, top: top, span: 62,
+                            CurvedText.arc(in: &ctx, center: o, radius: 104, angle: ang, top: top, span: 34,
                                            fraction: f, color: c.valueColor)
                         } else {
                             CurvedText.draw(c.sub, in: &ctx, center: o, radius: rl, angle: ang, top: top,
-                                            size: 11, maxWidth: rl * 1.9, color: c.subColor)
+                                            size: 11, maxWidth: rl * 0.75, color: c.subColor)
                         }
                         CurvedText.draw(c.value, in: &ctx, center: o, radius: rv, angle: ang, top: top,
-                                        size: 15, maxWidth: rv * 2.4, color: c.valueColor, weight: .heavy,
+                                        size: 15, maxWidth: rv * 0.95, color: c.valueColor, weight: .heavy,
                                         icon: c.icon, iconAtEnd: d.lang.isRTL)
                     }
                 }
