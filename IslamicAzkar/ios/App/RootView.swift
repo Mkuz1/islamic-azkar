@@ -61,7 +61,7 @@ struct RootView: View {
     }
 }
 
-/// iOS 26: the floating Liquid Glass tab bar tucks away while reading.
+/// iOS 26: the floating glass tab bar tucks away while reading.
 private struct MinimizeTabBarOnScroll: ViewModifier {
     func body(content: Content) -> some View {
         #if os(iOS)

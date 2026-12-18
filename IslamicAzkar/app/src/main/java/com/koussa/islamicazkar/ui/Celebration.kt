@@ -78,7 +78,7 @@ data class Celebration(
 private val Gold = Color(0xFFD6B36A)
 
 /**
- * Shown when every dhikr of a reading is completed: a Liquid Glass card that congratulates
+ * Shown when every dhikr of a reading is completed: an MK Glass card that congratulates
  * the reader, offers them a prayer and an encouraging verse or hadith, and shows their streak.
  */
 @Composable

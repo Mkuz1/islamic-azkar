@@ -25,7 +25,7 @@ import com.koussa.islamicazkar.i18n.Strings
 import com.koussa.islamicazkar.i18n.strings
 
 /**
- * Apple's system palette (grouped backgrounds, label hierarchy, separators), tinted with
+ * The app's palette (grouped backgrounds, label hierarchy, separators), tinted with
  * the Mushaf's green and gold. Content sits on plain surfaces; only the navigation layer
  * (tab bar, back button, sheets) is glass.
  */
@@ -119,7 +119,7 @@ val DarkGlass = GlassColors(
     pattern = Color(0x0AFFFFFF),
 )
 
-/** Inter: the open typeface closest to Apple's SF Pro, for Latin UI text. */
+/** Inter: the open typeface for Latin UI text. */
 @OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
 private fun inter(weight: FontWeight) = Font(
     R.font.inter, weight,

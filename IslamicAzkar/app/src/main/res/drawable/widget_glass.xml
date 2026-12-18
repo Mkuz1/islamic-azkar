@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Liquid Glass for home-screen widgets: translucent Mushaf green so the wallpaper shows
+<!-- MK Glass for home-screen widgets: translucent Mushaf green so the wallpaper shows
      through, a soft sheen from the top, a warm glint at the bottom and a double light rim. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item><shape><corners android:radius="28dp"/>

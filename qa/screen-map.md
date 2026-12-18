@@ -1,9 +1,7 @@
-# Recon map (inferred): Islamic Azkar for Mac
+# Screen map: Islamic Azkar for Mac
 
-Source code was not on this Mac, so this map comes from the installed app
-(`/Applications/Islamic Azkar.app`, v1.0.10 build 10, `com.koussa.IslamicAzkar`),
-its bundled data (`azkar.json`, `library.json`, `verses.json`), the strings in the
-binary, and clicking through the app on 2026-11-05.
+Map of the app's screens for testing, made from v1.0.10 (build 10, `com.koussa.IslamicAzkar`),
+its bundled data (`azkar.json`, `library.json`, `verses.json`) and a pass through every screen on 2026-11-05.
 
 ## Screens
 
