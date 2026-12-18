@@ -1,11 +1,8 @@
-- New: listen to the azkar together, read aloud in three languages (Arabic, English or French, the app's language), with the Quran verses recited. Choose "Play all" to hear a whole reading such as the morning or evening azkar, or play one dhikr.
-- It keeps playing when you leave the reading, with pause and stop on every tab.
-- The morning azkar in Arabic are now recited by Sheikh Salah Bukhatir. Corrected recordings now update by themselves.
+- Fixed: the azkar now play with the app's own recordings on Apple TV, the Quran verses recited by Sheikh Salah Bukhatir, instead of the device's voice.
+- The recordings follow careful Arabic pronunciation: words joined as they are recited, and the name of Allah read light or heavy as it should be.
 
-- جديد: استمعوا معًا إلى الأذكار مقروءة بثلاث لغات (العربية أو الإنجليزية أو الفرنسية، بلغة التطبيق)، والآيات مرتّلة. اختر «تشغيل الكل» لتسمع وردًا كاملًا كأذكار الصباح أو المساء، أو شغّل ذكرًا واحدًا.
-- يستمر التشغيل بعد الخروج من الورد، مع الإيقاف المؤقت والإيقاف في كل تبويب.
-- أذكار الصباح بالعربية الآن بصوت الشيخ صلاح بوخاطر. والتسجيلات المصحّحة تتحدّث الآن تلقائيًا.
+- إصلاح: تُشغَّل الأذكار الآن على Apple TV بتسجيلات التطبيق، والآيات بصوت الشيخ صلاح بوخاطر، بدل صوت الجهاز.
+- التسجيلات تراعي النطق العربي الصحيح: وصل الكلمات كما تُقرأ، وترقيق لام لفظ الجلالة وتفخيمها في موضعها.
 
-- Nouveau : écoutez les adhkar en famille, lus en trois langues (arabe, anglais ou français, la langue de l'app), avec les versets du Coran récités. Choisissez « Tout lire » pour entendre une lecture entière comme les adhkar du matin ou du soir, ou écoutez un seul dhikr.
-- L'écoute continue quand vous quittez la lecture, avec pause et arrêt dans chaque onglet.
-- Les adhkar du matin en arabe sont désormais récités par Cheikh Salah Bukhatir. Les enregistrements corrigés se mettent maintenant à jour d'eux-mêmes.
+- Correction : sur Apple TV, les adhkar sont désormais lus avec les enregistrements de l'app, les versets récités par Cheikh Salah Bukhatir, au lieu de la voix de l'appareil.
+- Les enregistrements suivent une prononciation arabe soignée : les mots liés comme à la récitation, et le nom d'Allah prononcé léger ou appuyé selon la règle.
