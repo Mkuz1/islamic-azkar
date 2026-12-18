@@ -12,7 +12,7 @@ Hisn al-Muslim in Arabic, English and French, MK Glass design, prayer times and 
 | Live branch | **`main-d0fcuk`** is where the current app and website live; `main` is far behind. This status file is kept on `main` (the default branch, which claude.ai reads) |
 | Platforms | **Android (Google Play)**, **iPhone/iPad** (+ widgets), **Mac (Mac App Store)**, **Apple TV**, **Apple Vision Pro**, **Windows (Microsoft Store)**, web reader |
 | App Store | **iPhone, iPad, Mac, Apple TV and Apple Vision Pro are live**: id6835170109 (iPhone/iPad since 2026-12-01; visionOS 1.0.29 approved and Ready for Sale 2026-12-16; native Mac app 1.0.25 approved and live on the Mac App Store, verified on the store page 2026-12-11: "View in Mac App Store", Mac screenshots). The Developer ID DMG stays as a direct-download alternative |
-| Google Play | **Live in production since 2026-12-08**: https://play.google.com/store/apps/details?id=com.koussa.islamicazkar (all countries; store page verified 2026-12-08). **1.0.29 (build 29) live since 2026-12-15** (checked in Play Console 2026-12-17). **1.0.31 (build 31) sent for review 2026-12-18**, full rollout, all countries. Google TV and sideloading keep the direct APK |
+| Google Play | **Live in production since 2026-12-08**: https://play.google.com/store/apps/details?id=com.koussa.islamicazkar (all countries; store page verified 2026-12-08). **1.0.29 (build 29) live since 2026-12-15** (checked in Play Console 2026-12-17). **1.0.31 (build 31) published 2026-12-18** (Play Console: production release completed, last published Dec 18). **Google TV: opted in and sent for Google's TV review 2026-12-18** (same production track and bundle as phones; TV banner + 6 TV screenshots in EN/AR/FR). Until Google approves TV, Google TV users keep the direct APK |
 | Microsoft Store | **Live since 2026-12-16**: https://apps.microsoft.com/detail/9P7TPSXP9PXX (1.0.29 package, publisher MKOUSSA; store page verified 2026-12-16). Updates: `windows-store.yml` on `main-d0fcuk` with "submit" ticked. The direct Windows installer stays on the site for people who don't use the Store |
 | Downloads | Public repo **Mkuz1/islamic-azkar-releases** (`v1.0.25`, 2026-11-19) |
 | Website | **https://islamicazkar.net** (EN/AR/FR landing + **web reader** at `/app/`), deploys from `main-d0fcuk` via `website.yml` to Pages project `islamic-azkar` |
@@ -24,6 +24,7 @@ Hisn al-Muslim in Arabic, English and French, MK Glass design, prayer times and 
 
 ## Recent changes
 
+- 2026-12-18: **Google TV on Google Play: sent for review.** The Play bundle already has the TV layout (tab bar on top, D-pad focus, `LEANBACK_LAUNCHER`, `tv_banner`, touch not required), so no new build: the Android TV form factor (added earlier, never opted in) now uses the same release track as phones, so TV gets 1.0.31 with all current features. Added the TV banner and 6 TV screenshots for the Arabic and French listings (English had them since 2026-11-17; files in `store/tv/` on `main-d0fcuk`) via a one-off Play API job on mk-analyst, then opted in to Android TV and sent the change for review in Play Console. Google checks it against the Android TV quality guidelines. Once approved: switch the Google TV row on islamicazkar.net and koussa.net from the APK to Google Play.
 - 2026-12-18: **Google Play 1.0.31 (build 31) sent for review**: `IslamicAzkar-play.aab` from the v1.0.31 release, production, 100% rollout, release notes from `store/play/WHATS_NEW.md` (en-US, ar, fr-FR). Same route as 1.0.29: Play API draft with the ushaf-play2 service account, then checked and sent in Play Console (only warning: no native debug symbols). 1.0.29 stays live until Google approves.
 - 2026-12-17: Play Console shows **1.0.29 (build 29) available on Google Play** in production, released 2026-12-15 10:06 (Dubai), 178 countries.
 - 2026-12-18: **Build files (GitHub Actions artifacts) now expire sooner** (PR #33 on `main-d0fcuk`): 3 days for builds and screenshots, 7 days for Microsoft Store packages, so the account's artifact storage stops filling up and blocking builds. Old artifacts across all MK repos were deleted the same day.
@@ -46,7 +47,7 @@ Hisn al-Muslim in Arabic, English and French, MK Glass design, prayer times and 
 
 ## Open items
 
-- Play 1.0.31 in review (sent 2026-12-18): check Play Console shows it available once Google approves.
+- **Google TV review on Play** (sent 2026-12-18): when Google approves, change the Google TV download rows on islamicazkar.net (`tools/build_landing.py` on `main-d0fcuk`) and koussa.net (`MK-APPS/build.py`) to Google Play. If Google rejects, fix from its TV quality report.
 - **PR #2** (deploy from main) and **PR #5** (main-d0fcuk → main) left open on purpose: #2 would deploy main's old site over the live one; #5 would fire App Store/Mac/TV submissions and a release. Recommended: close both.
 - Merge the Microsoft Store site PRs (islamic-azkar into `main-d0fcuk`, MK-APPS), then check the live sites.
 
