@@ -2,3 +2,5 @@ node_modules/
 dist/
 out/
 shots/
+dist-fhd/
+out-fhd/

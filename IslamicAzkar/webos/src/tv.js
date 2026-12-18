@@ -441,11 +441,14 @@
     try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
     const m = main();
     if (!m || !m.contains(el)) return;
-    const r = el.getBoundingClientRect(), top = 60, bottom = innerHeight - (document.querySelector(".now-playing") ? 170 : 60);
+    // S: the screen's scale (2/3 in the Full HD package, where tv.css shrinks the 1920×1080 layout); the
+    // rectangles are on screen, scrollTop is in layout pixels.
+    const S = Math.min(1, (window.innerWidth || 1920) / 1920);
+    const r = el.getBoundingClientRect(), top = 60 * S, bottom = innerHeight - (document.querySelector(".now-playing") ? 170 : 60) * S;
     let delta = 0;
     if (el.closest(".tabs")) delta = -m.scrollTop;
-    else if (r.top < top) delta = r.top - top;
-    else if (r.bottom > bottom) delta = Math.min(r.bottom - bottom, r.top - top);
+    else if (r.top < top) delta = (r.top - top) / S;
+    else if (r.bottom > bottom) delta = Math.min(r.bottom - bottom, r.top - top) / S;
     if (delta) { if (instant) m.scrollTop += delta; else m.scrollBy({ top: delta, behavior: "smooth" }); }
   }
   function focusables() {
@@ -462,10 +465,12 @@
       if (el === a) return;
       const r = el.getBoundingClientRect();
       let primary, ortho;
-      if (dir === "down") { primary = r.top - c.bottom; ortho = gap(r.left, r.right, c.left, c.right); if (r.top < c.top + 4) return; }
-      else if (dir === "up") { primary = c.top - r.bottom; ortho = gap(r.left, r.right, c.left, c.right); if (r.bottom > c.bottom - 4) return; }
-      else if (dir === "right") { primary = r.left - c.right; ortho = gap(r.top, r.bottom, c.top, c.bottom); if (r.left < c.left + 4) return; }
-      else { primary = c.left - r.right; ortho = gap(r.top, r.bottom, c.top, c.bottom); if (r.right > c.right - 4) return; }
+      // Centres, not edges: the focused item is scaled up (1.05), so its edges stick out past its row's.
+      const ry = (r.top + r.bottom) / 2, cy = (c.top + c.bottom) / 2, rx = (r.left + r.right) / 2, cx = (c.left + c.right) / 2;
+      if (dir === "down") { primary = r.top - c.bottom; ortho = gap(r.left, r.right, c.left, c.right); if (ry < cy + 4) return; }
+      else if (dir === "up") { primary = c.top - r.bottom; ortho = gap(r.left, r.right, c.left, c.right); if (ry > cy - 4) return; }
+      else if (dir === "right") { primary = r.left - c.right; ortho = gap(r.top, r.bottom, c.top, c.bottom); if (rx < cx + 4) return; }
+      else { primary = c.left - r.right; ortho = gap(r.top, r.bottom, c.top, c.bottom); if (rx > cx - 4) return; }
       const score = Math.max(primary, 0) + ortho * 3;
       if (score < bestScore) { bestScore = score; best = el; }
     });
