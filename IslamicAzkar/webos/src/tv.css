@@ -15,6 +15,12 @@
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { width: 1920px; height: 1080px; overflow: hidden; }
+/* Full HD package (1280×720 viewport): the same 1920×1080 layout, scaled to 2/3. Absolute, so that a
+   right-to-left page doesn't push the wider body off to the left. */
+@media (max-width: 1400px) {
+  html { width: 1280px; height: 720px; }
+  body { position: absolute; left: 0; top: 0; transform: scale(.666667); transform-origin: 0 0; }
+}
 body {
   color: var(--text); font-family: "Inter", "Plex Arabic", sans-serif; font-size: var(--body);
   background: radial-gradient(1100px circle at 0 0, rgba(214, 179, 106, .14), transparent 100%), linear-gradient(#173f31, var(--night));
