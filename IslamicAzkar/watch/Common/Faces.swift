@@ -247,7 +247,7 @@ private struct CornerFace: View {
     var body: some View {
         if let c = d.corner(kind) {
             let value = Text("\(Image(systemName: c.icon)) \(c.value)")
-                .font(.system(size: 16, weight: .heavy, design: .rounded).monospacedDigit())
+                .font(.system(size: 18, weight: .heavy, design: .rounded).monospacedDigit())
                 .foregroundStyle(c.valueColor)
                 .widgetCurvesContent()
                 .widgetAccentable()

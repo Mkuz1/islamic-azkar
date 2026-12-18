@@ -90,17 +90,17 @@ struct FaceGallery: View {
                         guard let c = d.corner(kinds[order[i]]) else { continue }
                         let (o, ang, top) = spots[i]
                         // The value (with its icon) on the inner curve, the smaller line or the arc along the edge.
-                        let rl: CGFloat = top ? 101 : 107, rv: CGFloat = top ? 85 : 92
+                        let rl: CGFloat = top ? 103 : 108, rv: CGFloat = top ? 86 : 90
                         if let p = c.progress {
                             let f = min(max(d.date.timeIntervalSince(p.0) / max(1, p.1.timeIntervalSince(p.0)), 0), 1)
-                            CurvedText.arc(in: &ctx, center: o, radius: 104, angle: ang, top: top, span: 34,
+                            CurvedText.arc(in: &ctx, center: o, radius: 106, angle: ang, top: top, span: 34,
                                            fraction: f, color: c.valueColor)
                         } else {
                             CurvedText.draw(c.sub, in: &ctx, center: o, radius: rl, angle: ang, top: top,
-                                            size: 11, maxWidth: rl * 0.75, color: c.subColor)
+                                            size: 12, maxWidth: rl * 0.8, color: c.subColor)
                         }
                         CurvedText.draw(c.value, in: &ctx, center: o, radius: rv, angle: ang, top: top,
-                                        size: 15, maxWidth: rv * 0.95, color: c.valueColor, weight: .heavy,
+                                        size: 18, maxWidth: rv * 1.1, color: c.valueColor, weight: .heavy,
                                         icon: c.icon, iconAtEnd: d.lang.isRTL)
                     }
                 }
