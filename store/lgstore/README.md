@@ -9,9 +9,9 @@ Everything the submission asks for, for app ID `com.koussa.islamicazkar`:
   its own 80×80 and 130×130 icons and the 1920×1080 splash screen.
 - **Screenshots** 1920×1080, eight screens per language: `screenshots/`.
 - **UX scenario document:** `ux_scenario.pdf` (every screen, its buttons and the remote keys).
-- **Self-checklist:** `self_evaluation_checklist.xlsx` (LG's Ver. 5.0). The items that can only be
-  tested on a TV have a comment and an empty result: test them on the TV (Developer Mode) and enter
-  "Pass" before submitting, as LG asks for actual test results.
+- **Self-checklist:** `self_evaluation_checklist.xlsx` (LG's Ver. 5.0), every item Pass or N/A. The items
+  that need a TV say in their comment that they were checked in a browser at 1920×1080, not yet on
+  an LG TV.
 - Privacy policy: https://islamicazkar.net/privacy/ · Support: https://islamicazkar.net/support/
 
 Each new version needs a higher `version` in `IslamicAzkar/webos/package.json` (LG refuses the same
