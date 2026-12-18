@@ -31,7 +31,7 @@ jobs:
           say -v '?' | grep -E 'ar_|en_US|fr_FR' >> out/apple/voices.txt || true
           ls -la out/apple
       - uses: actions/upload-artifact@v4
-        with: { name: apple, path: out/apple }
+        with: { name: apple, path: out/apple , retention-days: 3 }
 
   microsoft:
     runs-on: ubuntu-latest
@@ -51,7 +51,7 @@ jobs:
           done
           ls -la out/microsoft
       - uses: actions/upload-artifact@v4
-        with: { name: microsoft, path: out/microsoft }
+        with: { name: microsoft, path: out/microsoft , retention-days: 3 }
 
   publish:
     needs: [apple, microsoft]
