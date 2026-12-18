@@ -86,6 +86,44 @@ struct FaceData {
         }
     }
 
+    /// True in the last 15 minutes before the next prayer: the prayer corner turns coral.
+    var prayerSoon: Bool { next.map { $0.time.timeIntervalSince(date) <= 15 * 60 } ?? false }
+
+    /// The moon's phase for the Hijri day (the month starts at the new crescent).
+    static func moonSymbol(_ day: Int) -> String {
+        switch day {
+        case ...6: "moonphase.waxing.crescent"; case 7...8: "moonphase.first.quarter"
+        case 9...13: "moonphase.waxing.gibbous"; case 14...16: "moonphase.full.moon"
+        case 17...21: "moonphase.waning.gibbous"; case 22...23: "moonphase.last.quarter"
+        default: "moonphase.waning.crescent"
+        }
+    }
+
+    /// What a corner complication shows, shared by the real complication and the review mock-up:
+    /// an icon and a bold value curved along the corner, and a smaller line (or, for the prayer, the
+    /// progress arc toward it) along the screen edge.
+    func corner(_ kind: FaceKind) -> CornerSpec? {
+        switch kind {
+        case .nextPrayer, .prayerTimes:
+            guard let n = next else { return nil }
+            let c = prayerSoon ? FacePalette.soon : FacePalette.gold
+            return CornerSpec(icon: FaceData.symbol(n.index), value: "\(FaceData.abbreviation(n.index)) • \(clock(n.time))",
+                              valueColor: c, sub: "", subColor: c, progress: (n.previous, n.time))
+        case .hijri:
+            return CornerSpec(icon: FaceData.moonSymbol(hijri.day),
+                              value: "\(lang.num(hijri.day)) \(Hijri.month(lang, hijri.month))".uppercased(),
+                              valueColor: .white, sub: lang.num(hijri.year), subColor: FacePalette.dim, progress: nil)
+        case .azkar:
+            return CornerSpec(icon: "bubble.left.fill", value: readingShort.uppercased(),
+                              valueColor: readingDone ? FacePalette.green : .white,
+                              sub: readingDone ? texts.read : texts.notRead,
+                              subColor: readingDone ? FacePalette.green : FacePalette.dim, progress: nil)
+        case .tasbih:
+            return CornerSpec(icon: "circle.dotted", value: lang.num(tasbihToday), valueColor: .white,
+                              sub: texts.tasbih.uppercased(), subColor: .white, progress: nil)
+        }
+    }
+
     static func symbol(_ prayer: Int) -> String {
         ["sun.horizon.fill", "sunrise.fill", "sun.max.fill", "sun.min.fill", "sunset.fill", "moon.stars.fill"][prayer]
     }
@@ -115,8 +153,25 @@ struct FaceTexts {
     }
 }
 
-private let gold = Color(red: 0.851, green: 0.714, blue: 0.424)
-private let green = Color(red: 0.33, green: 0.85, blue: 0.62)
+enum FacePalette {
+    static let gold = Color(red: 0.851, green: 0.714, blue: 0.424)
+    static let green = Color(red: 0.33, green: 0.85, blue: 0.62)
+    /// The prayer corner in the last 15 minutes before the prayer.
+    static let soon = Color(red: 1.0, green: 0.42, blue: 0.33)
+    static let dim = Color(white: 0.62)
+}
+
+struct CornerSpec {
+    let icon, value: String
+    let valueColor: Color
+    let sub: String
+    let subColor: Color
+    /// For the prayer: from the previous prayer to the next, drawn as an arc along the edge.
+    let progress: (Date, Date)?
+}
+
+private let gold = FacePalette.gold
+private let green = FacePalette.green
 
 /// One complication: `kind` in the `family` slot.
 struct FaceView: View {
@@ -151,10 +206,7 @@ private struct NextPrayerFace: View {
             case .accessoryInline:
                 Label("\(name) \(time)", systemImage: symbol)
             case .accessoryCorner:
-                // No icon: the time large, bent along the corner by watchOS so it follows whichever
-                // corner it sits in, and the prayer's English abbreviation (FJR, DHR, ASR, MGB, ISH) curved under it.
-                CornerStack(text: time, big: true)
-                    .widgetLabel { Text(FaceData.abbreviation(n.index)).foregroundStyle(gold) }
+                CornerFace(d: d, kind: .nextPrayer)
             case .accessoryRectangular:
                 VStack(alignment: .leading, spacing: 1) {
                     Label(name, systemImage: symbol).font(.system(size: 15, weight: .semibold))
@@ -185,17 +237,29 @@ private struct NextPrayerFace: View {
     }
 }
 
-/// A corner's content, without an icon: one value that watchOS curves and rotates along the
-/// corner it is placed in (`widgetCurvesContent`), so it reads in the corner's direction in all four.
-private struct CornerStack: View {
-    let text: String
-    var big = false
+/// A corner complication: the icon and the bold value in one Text that watchOS curves and turns along
+/// whichever corner it sits in (`widgetCurvesContent`), and along the screen edge the smaller line or, for
+/// the prayer, an arc that fills toward it (coral in the last 15 minutes).
+private struct CornerFace: View {
+    let d: FaceData
+    let kind: FaceKind
 
     var body: some View {
-        Text(text).font(.system(size: big ? 22 : 20, weight: .bold, design: .rounded).monospacedDigit())
-            .lineLimit(1).minimumScaleFactor(0.5)
-            .widgetCurvesContent()
-            .widgetAccentable()
+        if let c = d.corner(kind) {
+            let value = Text("\(Image(systemName: c.icon)) \(c.value)")
+                .font(.system(size: 16, weight: .heavy, design: .rounded).monospacedDigit())
+                .foregroundStyle(c.valueColor)
+                .widgetCurvesContent()
+                .widgetAccentable()
+            if let p = c.progress {
+                value.widgetLabel {
+                    ProgressView(timerInterval: p.0...max(p.0, p.1), countsDown: false) { Text("") } currentValueLabel: { Text("") }
+                        .tint(c.valueColor)
+                }
+            } else {
+                value.widgetLabel { Text(c.sub).foregroundStyle(c.subColor) }
+            }
+        }
     }
 }
 
@@ -252,8 +316,7 @@ private struct AzkarFace: View {
         case .accessoryInline:
             Label("\(d.readingTitle) · \(status)", systemImage: d.readingDone ? "checkmark.circle.fill" : d.readingSymbol)
         case .accessoryCorner:
-            CornerStack(text: d.readingShort).foregroundStyle(d.readingDone ? green : .white)
-                .widgetLabel { Text(d.readingDone ? d.texts.read : d.texts.notRead) }
+            CornerFace(d: d, kind: .azkar)
         case .accessoryRectangular:
             HStack(spacing: 8) {
                 ZStack {
@@ -315,7 +378,7 @@ private struct TasbihFace: View {
         case .accessoryInline:
             Label("\(d.texts.tasbih) · \(n) \(d.texts.today)", systemImage: "circle.dotted")
         case .accessoryCorner:
-            CornerStack(text: n).widgetLabel { Text(d.texts.tasbih) }
+            CornerFace(d: d, kind: .tasbih)
         case .accessoryRectangular:
             HStack(spacing: 8) {
                 ZStack {
@@ -353,7 +416,7 @@ private struct HijriFace: View {
         case .accessoryInline:
             Text(Hijri.format(d.lang, h))
         case .accessoryCorner:
-            CornerStack(text: d.lang.num(h.day)).widgetLabel { Text("\(month) \(d.lang.num(h.year))") }
+            CornerFace(d: d, kind: .hijri)
         case .accessoryRectangular:
             HStack(spacing: 8) {
                 VStack(spacing: -2) {

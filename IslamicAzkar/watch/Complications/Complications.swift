@@ -67,7 +67,7 @@ struct FaceProvider: TimelineProvider {
         completion(FaceEntry(date: .now, settings: settings))
     }
 
-    /// An entry now, at each prayer time of the next day (the next prayer and the azkar of the moment
+    /// An entry now, at each prayer time of the next day and 15 minutes before it (the next prayer and the azkar of the moment
     /// change then) and at midnight (the Hijri date, today's azkar and tasbih start again).
     func getTimeline(in context: Context, completion: @escaping (Timeline<FaceEntry>) -> Void) {
         let w = settings, now = Date.now
@@ -75,7 +75,10 @@ struct FaceProvider: TimelineProvider {
         if let place = w.place {
             let m = CalcMethod(rawValue: w.method) ?? .dubai
             for day in [now, now.addingTimeInterval(86_400)] {
-                dates += Prayers.times(place, day: day, method: m, hanafi: w.hanafi).map { $0.addingTimeInterval(1) }
+                let t = Prayers.times(place, day: day, method: m, hanafi: w.hanafi)
+                dates += t.map { $0.addingTimeInterval(1) }
+                // 15 minutes before each prayer the prayer corner turns coral.
+                dates += t.map { $0.addingTimeInterval(-15 * 60) }
             }
         }
         if let midnight = Calendar.current.nextDate(after: now, matching: DateComponents(hour: 0, minute: 0, second: 5),

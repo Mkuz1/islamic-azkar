@@ -9,7 +9,9 @@ struct FaceGallery: View {
     let screen: Int
     let lang: Lang
 
-    private var data: FaceData {
+    private var data: FaceData { FaceData(settings, at: .now) }
+
+    private var settings: WatchSettings {
         var w = WatchSettings()
         if let p = Cities.all.first(where: { $0.name == "Dubai" }) {
             w.nameAr = p.nameAr; w.name = p.name; w.lat = p.lat; w.lng = p.lng; w.tz = p.tz; w.hasPlace = true
@@ -19,7 +21,7 @@ struct FaceGallery: View {
         w.done = ["morning"]
         w.streaks = ["morning": 6, "evening": 3, "c28": 2]
         w.tasbihToday = 133
-        return FaceData(w, at: .now)
+        return w
     }
 
     var body: some View {
@@ -31,6 +33,8 @@ struct FaceGallery: View {
             case 2: times(d)
             case 3: corners(d, swapped: false)
             case 5: corners(d, swapped: true)
+            // The corners 10 minutes before the next prayer: the prayer corner turns coral.
+            case 6: corners(d.next.map { FaceData(settings, at: $0.time.addingTimeInterval(-600)) } ?? d, swapped: false)
             default: stack(d)
             }
         }
@@ -69,16 +73,7 @@ struct FaceGallery: View {
     // corner of the screen, turned to that corner; here the same curves are drawn so they can be judged.
     // Screens 3 and 5 swap the complications so each one is seen in all four corners.
     private func corners(_ d: FaceData, swapped: Bool) -> some View {
-        let gold = Color(red: 0.851, green: 0.714, blue: 0.424), green = Color(red: 0.33, green: 0.85, blue: 0.62)
-        // Each corner: its value (curved along the corner by watchOS through widgetCurvesContent), the value's
-        // colour, its label (curved along the screen edge) and the label's colour.
-        let prayer: (String, String) = d.next.map { (d.clock($0.time), FaceData.abbreviation($0.index)) } ?? ("—", "")
-        let items: [(String, Color, String, Color)] = [
-            (prayer.0, .white, prayer.1, gold),
-            (d.lang.num(d.hijri.day), .white, "\(Hijri.month(d.lang, d.hijri.month)) \(d.lang.num(d.hijri.year))", .white),
-            (d.readingShort, d.readingDone ? green : .white, d.readingDone ? d.texts.read : d.texts.notRead, .white),
-            (d.lang.num(d.tasbihToday), .white, d.texts.tasbih, .white),
-        ]
+        let kinds: [FaceKind] = [.nextPrayer, .hijri, .azkar, .tasbih]
         // Top-left, top-right, bottom-left, bottom-right.
         let order = swapped ? [3, 2, 1, 0] : [0, 1, 2, 3]
         return GeometryReader { g in
@@ -93,14 +88,21 @@ struct FaceGallery: View {
                 dial.position(x: w / 2, y: h / 2)
                 Canvas { ctx, _ in
                     for i in 0..<4 {
-                        let (c, ang, top) = spots[i], it = items[order[i]]
-                        // The label runs along the edge; the value sits just inside it, on the same curve,
-                        // so both turn with the corner they are in.
-                        let rl = top ? rc - 10 : rc - 2, rv = top ? rc - 25 : rc - 14
-                        CurvedText.draw(it.2, in: &ctx, center: c, radius: rl, angle: ang, top: top,
-                                        size: 11, maxWidth: rl * 1.9, color: it.3)
-                        CurvedText.draw(it.0, in: &ctx, center: c, radius: rv, angle: ang, top: top,
-                                        size: 16, maxWidth: rv * 1.9, color: it.1, weight: .heavy)
+                        guard let c = d.corner(kinds[order[i]]) else { continue }
+                        let (o, ang, top) = spots[i]
+                        // The value (with its icon) on the inner curve, the smaller line or the arc along the edge.
+                        let rl = top ? rc - 8 : rc - 3, rv = top ? rc - 24 : rc - 16
+                        if let p = c.progress {
+                            let f = min(max(d.date.timeIntervalSince(p.0) / max(1, p.1.timeIntervalSince(p.0)), 0), 1)
+                            CurvedText.arc(in: &ctx, center: o, radius: rc - 7, angle: ang, top: top, span: 62,
+                                           fraction: f, color: c.valueColor)
+                        } else {
+                            CurvedText.draw(c.sub, in: &ctx, center: o, radius: rl, angle: ang, top: top,
+                                            size: 11, maxWidth: rl * 1.9, color: c.subColor)
+                        }
+                        CurvedText.draw(c.value, in: &ctx, center: o, radius: rv, angle: ang, top: top,
+                                        size: 15, maxWidth: rv * 2.4, color: c.valueColor, weight: .heavy,
+                                        icon: c.icon, iconAtEnd: d.lang.isRTL)
                     }
                 }
             }
@@ -154,7 +156,8 @@ struct FaceGallery: View {
 enum CurvedText {
     static func draw(_ text: String, in ctx: inout GraphicsContext, center c: CGPoint, radius r: CGFloat,
                      angle: Double, top: Bool, size: CGFloat, maxWidth: CGFloat = .infinity,
-                     color: Color = .white, weight: UIFont.Weight = .semibold) {
+                     color: Color = .white, weight: UIFont.Weight = .semibold,
+                     icon: String? = nil, iconAtEnd: Bool = false) {
         func make(_ size: CGFloat) -> (CTLine, CGFloat)? {
             let ui = UIFont.systemFont(ofSize: size, weight: weight)
             let font = (ui.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: size) } ?? ui) as CTFont
@@ -163,10 +166,32 @@ enum CurvedText {
             return (l, CGFloat(CTLineGetTypographicBounds(l, nil, nil, nil)))
         }
         guard let first = make(size) else { return }
-        var (line, width) = first
+        var (line, width) = first, fs = size
+        let extra: (CGFloat) -> CGFloat = { icon == nil ? 0 : $0 * 1.45 }   // the icon and the space after it
         // Too long for the corner: a smaller size, as the system shrinks a corner label.
-        if width > maxWidth, let smaller = make(max(8, size * maxWidth / width)) { (line, width) = smaller }
+        if width + extra(fs) > maxWidth {
+            fs = max(8, size * maxWidth / (width + extra(fs)))
+            if let smaller = make(fs) { (line, width) = smaller }
+        }
+        let total = width + extra(fs), shift = icon != nil && !iconAtEnd ? extra(fs) : 0
         let mid = CGFloat(angle) * .pi / 180
+        func place(_ s: CGFloat) -> (CGPoint, CGFloat) {
+            let a = top ? mid + s / r : mid - s / r
+            return (CGPoint(x: c.x + r * cos(a), y: c.y + r * sin(a)), top ? a + .pi / 2 : a - .pi / 2)
+        }
+        if let icon {
+            let iw = fs * 1.1
+            let (p, rot) = place(iconAtEnd ? total / 2 - iw / 2 : -total / 2 + iw / 2)
+            var img = ctx.resolve(Image(systemName: icon))
+            img.shading = .color(color)
+            let k = iw / max(img.size.width, img.size.height, 1)
+            ctx.drawLayer { l in
+                l.translateBy(x: p.x, y: p.y)
+                l.rotate(by: .radians(rot))
+                l.draw(img, in: CGRect(x: -img.size.width * k / 2, y: -img.size.height * k * 0.75,
+                                       width: img.size.width * k, height: img.size.height * k))
+            }
+        }
         for run in CTLineGetGlyphRuns(line) as! [CTRun] {
             let n = CTRunGetGlyphCount(run)
             let attrs = CTRunGetAttributes(run) as NSDictionary
@@ -178,15 +203,30 @@ enum CurvedText {
             CTRunGetAdvances(run, CFRange(), &adv)
             for i in 0..<n {
                 guard let gp = CTFontCreatePathForGlyph(runFont, glyphs[i], nil) else { continue }
-                let s = pos[i].x + adv[i].width / 2 - width / 2
-                let a = top ? mid + s / r : mid - s / r
-                let p = CGPoint(x: c.x + r * cos(a), y: c.y + r * sin(a))
+                let (p, rot) = place(shift + pos[i].x + adv[i].width / 2 - total / 2)
                 let t = CGAffineTransform(translationX: -adv[i].width / 2, y: -pos[i].y)
                     .concatenating(CGAffineTransform(scaleX: 1, y: -1))
-                    .concatenating(CGAffineTransform(rotationAngle: top ? a + .pi / 2 : a - .pi / 2))
+                    .concatenating(CGAffineTransform(rotationAngle: rot))
                     .concatenating(CGAffineTransform(translationX: p.x, y: p.y))
                 ctx.fill(Path(gp).applying(t), with: .color(color))
             }
         }
+    }
+
+    /// The progress arc watchOS draws along the edge for a ProgressView label: a dim track, the part
+    /// done in full colour, and a dot where it stands, read in the same direction as the text.
+    static func arc(in ctx: inout GraphicsContext, center c: CGPoint, radius r: CGFloat, angle: Double, top: Bool,
+                    span: Double, fraction: Double, color: Color) {
+        let start = top ? angle - span / 2 : angle + span / 2, dir: Double = top ? 1 : -1
+        let now = start + dir * span * fraction
+        func path(_ a: Double, _ b: Double) -> Path {
+            Path { p in p.addArc(center: c, radius: r, startAngle: .degrees(a), endAngle: .degrees(b), clockwise: !top) }
+        }
+        let style = StrokeStyle(lineWidth: 4, lineCap: .round)
+        ctx.stroke(path(start, start + dir * span), with: .color(color.opacity(0.3)), style: style)
+        ctx.stroke(path(start, now), with: .color(color), style: style)
+        let p = CGPoint(x: c.x + r * cos(now * .pi / 180), y: c.y + r * sin(now * .pi / 180))
+        let dot = Path(ellipseIn: CGRect(x: p.x - 3.5, y: p.y - 3.5, width: 7, height: 7))
+        ctx.fill(dot, with: .color(.black)); ctx.stroke(dot, with: .color(color), lineWidth: 1.5)
     }
 }
