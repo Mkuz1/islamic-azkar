@@ -1,6 +1,6 @@
 # Islamic Azkar · أذكار إسلامية
 
-Hisn Al Muslim in Arabic, English and French, with a Liquid Glass design on Android and iOS.
+Hisn Al Muslim in Arabic, English and French, with an MK Glass design on Android and iOS.
 Opening page: the same sadaqa jariyah dedication as the Mushaf app.
 
 ## Android
@@ -8,7 +8,7 @@ Opening page: the same sadaqa jariyah dedication as the Mushaf app.
 - **IslamicAzkar-debug.apk** – fallback if the release build misbehaves.
 - Source: Android Studio project in this folder (`app/`). Build: `./gradlew assembleRelease`.
 - Adapts to phones, foldables and tablets: one full-width page on every screen (content centred when unfolded), tabletop posture for the tasbih.
-- Design: grouped backgrounds, inset lists, capsule switches; Liquid Glass only on the tab bar, back button and sheets.
+- Design: grouped backgrounds, inset lists, capsule switches; MK Glass only on the tab bar, back button and sheets.
 - Opening page: the Mushaf app's dark green sadaqa jariyah card, in English, French and Arabic.
 
 ## iPhone / iPad

@@ -1,6 +1,6 @@
 # Islamic Azkar · أذكار إسلامية
 
-Hisn al-Muslim (Fortress of the Muslim) in Arabic, English and French, with a Liquid Glass design,
+Hisn al-Muslim (Fortress of the Muslim) in Arabic, English and French, with an MK Glass design,
 prayer times and home-screen widgets in Arabic calligraphy.
 
 صدقة جارية عن محمد الكوسا وديمة غنوم وعائلاتهم

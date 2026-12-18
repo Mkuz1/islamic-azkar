@@ -48,7 +48,7 @@ struct Backdrop: View {
 }
 
 extension View {
-    /// A content pane of Liquid Glass (iOS 26), tinted so text stays easy to read.
+    /// A content pane of glass (iOS 26), tinted so text stays easy to read.
     @ViewBuilder
     func glassCard(cornerRadius: CGFloat = 26) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)

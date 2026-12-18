@@ -151,7 +151,7 @@ fun Modifier.backdropSource(b: Backdrop): Modifier = this
     }
 
 /**
- * Liquid Glass: the backdrop behind the shape, blurred and (Android 13+) bent at the rim
+ * MK Glass: the backdrop behind the shape, blurred and (Android 13+) bent at the rim
  * like thick glass, under a translucent tint, with a light-catching edge.
  * [tint] / [fallback] override the fill (used for content panes and the opening card).
  */
@@ -218,7 +218,7 @@ private fun Path.addOutline(o: Outline) {
     }
 }
 
-/** A content pane (card, list group) made of Liquid Glass. */
+/** A content pane (card, list group) made of MK Glass. */
 fun Modifier.pane(shape: Shape): Modifier = composed {
     val g = Glass.colors
     glass(shape, blurRadius = 18.dp, tint = g.pane, fallback = g.paneFallback)

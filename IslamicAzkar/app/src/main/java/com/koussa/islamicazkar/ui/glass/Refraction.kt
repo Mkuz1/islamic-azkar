@@ -11,7 +11,7 @@ import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.asComposeRenderEffect
 
 /**
- * Liquid Glass lens: near the rim of a pane the backdrop is pulled inward along the
+ * MK Glass lens: near the rim of a pane the backdrop is pulled inward along the
  * surface normal (as light bends through the thick edge of real glass), with a hint
  * of chromatic dispersion. Interior pixels pass through untouched.
  */
