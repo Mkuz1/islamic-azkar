@@ -151,9 +151,10 @@ private struct NextPrayerFace: View {
             case .accessoryInline:
                 Label("\(name) \(time)", systemImage: symbol)
             case .accessoryCorner:
-                // No icon and no curved label: the time large in the middle, the prayer's English
-                // abbreviation (FJR, DHR, ASR, MGB, ISH) under it.
-                CornerStack(text: time, sub: FaceData.abbreviation(n.index), big: true)
+                // No icon: the time large, bent along the corner by watchOS so it follows whichever
+                // corner it sits in, and the prayer's English abbreviation (FJR, DHR, ASR, MGB, ISH) curved under it.
+                CornerStack(text: time, big: true)
+                    .widgetLabel { Text(FaceData.abbreviation(n.index)).foregroundStyle(gold) }
             case .accessoryRectangular:
                 VStack(alignment: .leading, spacing: 1) {
                     Label(name, systemImage: symbol).font(.system(size: 15, weight: .semibold))
@@ -184,22 +185,17 @@ private struct NextPrayerFace: View {
     }
 }
 
-/// A corner's content, without an icon: the value centred, and optionally a short line under it.
+/// A corner's content, without an icon: one value that watchOS curves and rotates along the
+/// corner it is placed in (`widgetCurvesContent`), so it reads in the corner's direction in all four.
 private struct CornerStack: View {
     let text: String
-    var sub: String? = nil
     var big = false
 
     var body: some View {
-        VStack(spacing: -1) {
-            Text(text).font(.system(size: big ? 17 : 15, weight: .bold, design: .rounded).monospacedDigit())
-                .lineLimit(1).minimumScaleFactor(0.5)
-            if let sub {
-                Text(sub).font(.system(size: 9, weight: .semibold, design: .rounded)).foregroundStyle(gold)
-                    .lineLimit(1).minimumScaleFactor(0.6)
-            }
-        }
-        .widgetAccentable()
+        Text(text).font(.system(size: big ? 22 : 20, weight: .bold, design: .rounded).monospacedDigit())
+            .lineLimit(1).minimumScaleFactor(0.5)
+            .widgetCurvesContent()
+            .widgetAccentable()
     }
 }
 

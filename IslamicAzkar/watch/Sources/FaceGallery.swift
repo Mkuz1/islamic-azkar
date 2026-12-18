@@ -1,4 +1,5 @@
 import CoreText
+import UIKit
 import SwiftUI
 import WidgetKit
 
@@ -64,14 +65,19 @@ struct FaceGallery: View {
     }
 
     // Corners around a dial (as on Infograph, California or Wayfinder), drawn on a watch screen outline
-    // below the app's clock. On the watch the system wraps each corner's label around the rounded corner
-    // of the screen, upright and read left to right; here the same curve is drawn so it can be judged.
+    // below the app's clock. On the watch the system bends each corner's value and label around the rounded
+    // corner of the screen, turned to that corner; here the same curves are drawn so they can be judged.
     // Screens 3 and 5 swap the complications so each one is seen in all four corners.
     private func corners(_ d: FaceData, swapped: Bool) -> some View {
-        let next = ""   // the prayer corner has no curved label
-        let items: [(FaceKind, String)] = [
-            (.nextPrayer, next), (.hijri, "\(Hijri.month(d.lang, d.hijri.month)) \(d.lang.num(d.hijri.year))"),
-            (.azkar, d.readingDone ? d.texts.read : d.texts.notRead), (.tasbih, d.texts.tasbih),
+        let gold = Color(red: 0.851, green: 0.714, blue: 0.424), green = Color(red: 0.33, green: 0.85, blue: 0.62)
+        // Each corner: its value (curved along the corner by watchOS through widgetCurvesContent), the value's
+        // colour, its label (curved along the screen edge) and the label's colour.
+        let prayer: (String, String) = d.next.map { (d.clock($0.time), FaceData.abbreviation($0.index)) } ?? ("—", "")
+        let items: [(String, Color, String, Color)] = [
+            (prayer.0, .white, prayer.1, gold),
+            (d.lang.num(d.hijri.day), .white, "\(Hijri.month(d.lang, d.hijri.month)) \(d.lang.num(d.hijri.year))", .white),
+            (d.readingShort, d.readingDone ? green : .white, d.readingDone ? d.texts.read : d.texts.notRead, .white),
+            (d.lang.num(d.tasbihToday), .white, d.texts.tasbih, .white),
         ]
         // Top-left, top-right, bottom-left, bottom-right.
         let order = swapped ? [3, 2, 1, 0] : [0, 1, 2, 3]
@@ -85,17 +91,16 @@ struct FaceGallery: View {
             ZStack {
                 RoundedRectangle(cornerRadius: rc).stroke(.white.opacity(0.22), lineWidth: 1)
                 dial.position(x: w / 2, y: h / 2)
-                ForEach(0..<4, id: \.self) { i in
-                    let (c, ang, _) = spots[i], rad = ang * .pi / 180
-                    FaceView(kind: items[order[i]].0, family: .accessoryCorner, data: d).foregroundStyle(.white)
-                        .frame(width: 30, height: 30)
-                        .position(x: c.x + cos(rad) * 7, y: c.y + sin(rad) * 7)
-                }
                 Canvas { ctx, _ in
                     for i in 0..<4 {
-                        let (c, ang, top) = spots[i], r = top ? rc - 10 : rc - 2
-                        CurvedText.draw(items[order[i]].1, in: &ctx, center: c, radius: r, angle: ang, top: top,
-                                        size: 11, maxWidth: r * 1.9)
+                        let (c, ang, top) = spots[i], it = items[order[i]]
+                        // The label runs along the edge; the value sits just inside it, on the same curve,
+                        // so both turn with the corner they are in.
+                        let rl = top ? rc - 10 : rc - 2, rv = top ? rc - 25 : rc - 14
+                        CurvedText.draw(it.2, in: &ctx, center: c, radius: rl, angle: ang, top: top,
+                                        size: 11, maxWidth: rl * 1.9, color: it.3)
+                        CurvedText.draw(it.0, in: &ctx, center: c, radius: rv, angle: ang, top: top,
+                                        size: 16, maxWidth: rv * 1.9, color: it.1, weight: .heavy)
                     }
                 }
             }
@@ -148,9 +153,11 @@ struct FaceGallery: View {
 /// Uses Core Text glyph runs so Arabic keeps its joined letter forms.
 enum CurvedText {
     static func draw(_ text: String, in ctx: inout GraphicsContext, center c: CGPoint, radius r: CGFloat,
-                     angle: Double, top: Bool, size: CGFloat, maxWidth: CGFloat = .infinity) {
+                     angle: Double, top: Bool, size: CGFloat, maxWidth: CGFloat = .infinity,
+                     color: Color = .white, weight: UIFont.Weight = .semibold) {
         func make(_ size: CGFloat) -> (CTLine, CGFloat)? {
-            guard let font = CTFontCreateUIFontForLanguage(.emphasizedSystem, size, nil) else { return nil }
+            let ui = UIFont.systemFont(ofSize: size, weight: weight)
+            let font = (ui.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: size) } ?? ui) as CTFont
             let l = CTLineCreateWithAttributedString(NSAttributedString(
                 string: text, attributes: [NSAttributedString.Key(kCTFontAttributeName as String): font]))
             return (l, CGFloat(CTLineGetTypographicBounds(l, nil, nil, nil)))
@@ -178,7 +185,7 @@ enum CurvedText {
                     .concatenating(CGAffineTransform(scaleX: 1, y: -1))
                     .concatenating(CGAffineTransform(rotationAngle: top ? a + .pi / 2 : a - .pi / 2))
                     .concatenating(CGAffineTransform(translationX: p.x, y: p.y))
-                ctx.fill(Path(gp).applying(t), with: .color(.white))
+                ctx.fill(Path(gp).applying(t), with: .color(color))
             }
         }
     }
