@@ -70,7 +70,7 @@ T = {
 "en": dict(
     read_nav="Read azkar", read_h="Read the azkar here", read_p="No download needed. Open any reading in your browser, with the counter, transliteration, meaning and your record.", read_all="Open the full reader", read_cats="All categories", r_morning="Morning azkar", r_evening="Evening azkar", r_sleep="Before sleep", r_prayer="After prayer", r_n="{n} azkar", r_ch="{n} chapters", r_guide="Umrah step by step",
     dir="ltr", path="/", title="Islamic Azkar: morning and evening azkar with their sources",
-    desc="The complete Fortress of the Muslim in Arabic with transliteration and meaning in English and French. A counter, your azkar record, prayer times and widgets. Free, no ads, no account.",
+    desc="The complete Fortress of the Muslim in Arabic with transliteration and meaning in English and French, a counter, prayer times and widgets. Free, no ads.",
     skip="Skip to content", features="Features", how="How it works", faq="Questions", download="Download free", menu="Menu", close="Close menu", home="Islamic Azkar home",
     h1="Your morning and evening azkar,<br>authentic and always with you",
     sub="The complete Fortress of the Muslim in Arabic, with transliteration and meaning in English and French. Every dhikr shows its source, and a counter keeps your place.",
@@ -166,7 +166,7 @@ T = {
 "fr": dict(
     read_nav="Lire les adhkar", read_h="Lisez les adhkar ici", read_p="Rien à télécharger. Ouvrez n'importe quelle lecture dans votre navigateur, avec le compteur, la translittération, la traduction et votre historique.", read_all="Ouvrir le lecteur complet", read_cats="Toutes les catégories", r_morning="Adhkar du matin", r_evening="Adhkar du soir", r_sleep="Avant de dormir", r_prayer="Après la prière", r_n="{n} adhkar", r_ch="{n} chapitres", r_guide="La Oumra pas à pas",
     dir="ltr", path="/fr/", title="Islamic Azkar : les adhkar du matin et du soir avec leurs sources",
-    desc="Toute la Citadelle du musulman en arabe, avec translittération et traduction en français et en anglais. Un compteur, votre historique, les horaires de prière et des widgets. Gratuit, sans publicité, sans compte.",
+    desc="Toute la Citadelle du musulman en arabe, avec translittération et traduction, un compteur, les horaires de prière et des widgets. Gratuit, sans publicité.",
     skip="Aller au contenu", features="Fonctions", how="Mode d'emploi", faq="Questions", download="Télécharger", menu="Menu", close="Fermer le menu", home="Accueil Islamic Azkar",
     h1="Vos adhkar du matin et du soir,<br>authentiques et toujours avec vous",
     sub="Toute la Citadelle du musulman en arabe, avec translittération et traduction en français et en anglais. Chaque dhikr indique sa source, et un compteur garde votre place.",
