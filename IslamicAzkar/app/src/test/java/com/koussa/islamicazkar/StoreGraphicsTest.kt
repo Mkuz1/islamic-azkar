@@ -66,6 +66,7 @@ import com.koussa.islamicazkar.data.ThemeMode
 import com.koussa.islamicazkar.ui.AppState
 import com.koussa.islamicazkar.ui.AzkarApp
 import com.koussa.islamicazkar.ui.Celebration
+import com.koussa.islamicazkar.ui.ListenPlayer
 import com.koussa.islamicazkar.ui.LocalHinge
 import com.koussa.islamicazkar.ui.Route
 import com.koussa.islamicazkar.ui.glass.ArabicUiFont
@@ -278,7 +279,7 @@ class StoreGraphicsTest {
                                             AppState(st).also { a ->
                                                 when (slides[slide].first) {
                                                     "morning" -> a.open(Reading.Morning)
-                                                    "listen" -> { a.open(Reading.Morning); a.listen.menuOpen = true }
+                                                    "listen" -> { a.open(Reading.Morning); a.listen.preview(2, AzkarRepository.get(ctx).morning.size) }
                                                     "record" -> a.selectTab(3)
                                                     "umrah" -> a.push(Route.GuideRoute("umrah"))
                                                     "tasbih" -> a.selectTab(2)
@@ -300,6 +301,8 @@ class StoreGraphicsTest {
         for (l in listOf(Lang.AR, Lang.EN, Lang.FR)) {
             rule.runOnUiThread { st.updateLang(l) }
             for (i in captions.indices) {
+                st.updatePlace(Cities.all.first { it.name == "Beirut" })
+                if (slides[i].first != "listen") rule.runOnUiThread { ListenPlayer.shared.stop() }
                 widgetRows = when (slides[i].first) {
                     "prayer" -> listOf(
                         listOf(widget(activity, PrayerTimesWidget.views(ctx, 301, 364 to 180), 364, 180)),
