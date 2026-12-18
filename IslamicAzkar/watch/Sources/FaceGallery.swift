@@ -34,7 +34,12 @@ struct FaceGallery: View {
             case 3: corners(d, swapped: false)
             case 5: corners(d, swapped: true)
             // The corners 10 minutes before the next prayer: the prayer corner turns coral.
-            case 6: corners(d.next.map { FaceData(settings, at: $0.time.addingTimeInterval(-600)) } ?? d, swapped: false)
+            // The other colours: the prayer 10 minutes away, the azkar read, the tasbih under 100.
+            case 6: corners(d.next.map { n in
+                var w = settings
+                w.done = ["morning", "evening", "c28"]; w.tasbihToday = 40
+                return FaceData(w, at: n.time.addingTimeInterval(-600))
+            } ?? d, swapped: false)
             default: stack(d)
             }
         }
@@ -90,18 +95,11 @@ struct FaceGallery: View {
                         guard let c = d.corner(kinds[order[i]]) else { continue }
                         let (o, ang, top) = spots[i]
                         // The value (with its icon) on the inner curve, the smaller line or the arc along the edge.
-                        let rl: CGFloat = top ? 103 : 108, rv: CGFloat = top ? 86 : 90
-                        if let p = c.progress {
-                            let f = min(max(d.date.timeIntervalSince(p.0) / max(1, p.1.timeIntervalSince(p.0)), 0), 1)
-                            CurvedText.arc(in: &ctx, center: o, radius: 106, angle: ang, top: top, span: 34,
-                                           fraction: f, color: c.valueColor)
-                        } else {
-                            CurvedText.draw(c.sub, in: &ctx, center: o, radius: rl, angle: ang, top: top,
-                                            size: 12, maxWidth: rl * 0.8, color: c.subColor)
-                        }
+                        let rl: CGFloat = top ? 104 : 108, rv: CGFloat = top ? 84 : 88
+                        CurvedText.draw(c.sub, in: &ctx, center: o, radius: rl, angle: ang, top: top,
+                                        size: 13, maxWidth: rl * 0.95, color: c.subColor, weight: .medium)
                         CurvedText.draw(c.value, in: &ctx, center: o, radius: rv, angle: ang, top: top,
-                                        size: 18, maxWidth: rv * 1.1, color: c.valueColor, weight: .heavy,
-                                        icon: c.icon, iconAtEnd: d.lang.isRTL)
+                                        size: 22, maxWidth: rv * 0.9, color: c.valueColor, weight: .heavy)
                     }
                 }
             }

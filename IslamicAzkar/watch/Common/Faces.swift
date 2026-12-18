@@ -99,28 +99,35 @@ struct FaceData {
         }
     }
 
-    /// What a corner complication shows, shared by the real complication and the review mock-up:
-    /// an icon and a bold value curved along the corner, and a smaller line (or, for the prayer, the
-    /// progress arc toward it) along the screen edge.
+    /// A day to mark in the Hijri corner: Friday, the white days (13–15) and Ramadan.
+    var hijriSpecial: Bool {
+        Calendar.current.component(.weekday, from: date) == 6 || (13...15).contains(hijri.day) || hijri.month == 8   // months count from 0
+    }
+
+    /// What a corner complication shows, shared by the real complication and the review mock-up: a bold
+    /// value curved along the corner and a smaller line along the screen edge, each coloured by its state.
     func corner(_ kind: FaceKind) -> CornerSpec? {
+        let white = Color.white
         switch kind {
         case .nextPrayer, .prayerTimes:
+            // Gold, and coral in the last 15 minutes before the prayer.
             guard let n = next else { return nil }
-            let c = prayerSoon ? FacePalette.soon : FacePalette.gold
-            return CornerSpec(icon: FaceData.symbol(n.index), value: "\(FaceData.abbreviation(n.index)) • \(clock(n.time))",
-                              valueColor: c, sub: "", subColor: c, progress: (n.previous, n.time))
+            return CornerSpec(value: clock(n.time), valueColor: prayerSoon ? FacePalette.soon : white,
+                              sub: FaceData.abbreviation(n.index), subColor: prayerSoon ? FacePalette.soon : FacePalette.gold)
         case .hijri:
-            return CornerSpec(icon: FaceData.moonSymbol(hijri.day),
-                              value: "\(lang.num(hijri.day)) \(Hijri.month(lang, hijri.month))".uppercased(),
-                              valueColor: .white, sub: lang.num(hijri.year), subColor: FacePalette.dim, progress: nil)
+            // Gold on Fridays, the white days and in Ramadan.
+            return CornerSpec(value: lang.num(hijri.day), valueColor: hijriSpecial ? FacePalette.gold : white,
+                              sub: "\(Hijri.month(lang, hijri.month)) \(lang.num(hijri.year))",
+                              subColor: hijriSpecial ? FacePalette.gold : white)
         case .azkar:
-            return CornerSpec(icon: "bubble.left.fill", value: readingShort.uppercased(),
-                              valueColor: readingDone ? FacePalette.green : .white,
+            // Coral while the azkar of the moment is not read yet, green once it is.
+            return CornerSpec(value: readingShort, valueColor: readingDone ? FacePalette.green : white,
                               sub: readingDone ? texts.read : texts.notRead,
-                              subColor: readingDone ? FacePalette.green : FacePalette.dim, progress: nil)
+                              subColor: readingDone ? FacePalette.green : FacePalette.soon)
         case .tasbih:
-            return CornerSpec(icon: "circle.dotted", value: lang.num(tasbihToday), valueColor: .white,
-                              sub: texts.tasbih.uppercased(), subColor: .white, progress: nil)
+            // Grey before the first tasbih of the day, white while counting, green from 100.
+            let c = tasbihToday == 0 ? FacePalette.dim : tasbihToday >= 100 ? FacePalette.green : white
+            return CornerSpec(value: lang.num(tasbihToday), valueColor: c, sub: texts.tasbih, subColor: white)
         }
     }
 
@@ -162,12 +169,10 @@ enum FacePalette {
 }
 
 struct CornerSpec {
-    let icon, value: String
+    let value: String
     let valueColor: Color
     let sub: String
     let subColor: Color
-    /// For the prayer: from the previous prayer to the next, drawn as an arc along the edge.
-    let progress: (Date, Date)?
 }
 
 private let gold = FacePalette.gold
@@ -237,28 +242,21 @@ private struct NextPrayerFace: View {
     }
 }
 
-/// A corner complication: the icon and the bold value in one Text that watchOS curves and turns along
-/// whichever corner it sits in (`widgetCurvesContent`), and along the screen edge the smaller line or, for
-/// the prayer, an arc that fills toward it (coral in the last 15 minutes).
+/// A corner complication: the bold value, which watchOS curves and turns along whichever corner it sits in
+/// (`widgetCurvesContent`), and the smaller line along the screen edge.
 private struct CornerFace: View {
     let d: FaceData
     let kind: FaceKind
 
     var body: some View {
         if let c = d.corner(kind) {
-            let value = Text("\(Image(systemName: c.icon)) \(c.value)")
-                .font(.system(size: 18, weight: .heavy, design: .rounded).monospacedDigit())
+            Text(c.value)
+                .font(.system(size: 22, weight: .heavy, design: .rounded).monospacedDigit())
+                .lineLimit(1).minimumScaleFactor(0.5)
                 .foregroundStyle(c.valueColor)
                 .widgetCurvesContent()
                 .widgetAccentable()
-            if let p = c.progress {
-                value.widgetLabel {
-                    ProgressView(timerInterval: p.0...max(p.0, p.1), countsDown: false) { Text("") } currentValueLabel: { Text("") }
-                        .tint(c.valueColor)
-                }
-            } else {
-                value.widgetLabel { Text(c.sub).foregroundStyle(c.subColor) }
-            }
+                .widgetLabel { Text(c.sub).foregroundStyle(c.subColor) }
         }
     }
 }
