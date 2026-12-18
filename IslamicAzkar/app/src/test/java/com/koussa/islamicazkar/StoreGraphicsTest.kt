@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.koussa.islamicazkar.data.AzkarHistory
 import com.koussa.islamicazkar.data.AzkarRepository
 import com.koussa.islamicazkar.data.Cities
 import com.koussa.islamicazkar.data.Lang
@@ -65,7 +66,9 @@ import com.koussa.islamicazkar.data.ThemeMode
 import com.koussa.islamicazkar.ui.AppState
 import com.koussa.islamicazkar.ui.AzkarApp
 import com.koussa.islamicazkar.ui.Celebration
+import com.koussa.islamicazkar.ui.ListenPlayer
 import com.koussa.islamicazkar.ui.LocalHinge
+import com.koussa.islamicazkar.ui.Route
 import com.koussa.islamicazkar.ui.glass.ArabicUiFont
 import com.koussa.islamicazkar.ui.glass.AzkarTheme
 import com.koussa.islamicazkar.ui.glass.CalligraphyFont
@@ -108,32 +111,35 @@ class StoreGraphicsTest {
         fun of(l: Lang) = when (l) { Lang.AR -> ar; Lang.EN -> en; Lang.FR -> fr }
     }
 
-    private val captions = listOf(
-        Caption("حصن المسلم بحُلّةٍ زجاجية" to "أذكار اليوم والليلة بتصميمٍ أنيقٍ هادئ",
-            "Hisn al-Muslim, beautifully crafted" to "Daily azkar in a calm, elegant design",
+    // Slides in store order: (what the phone shows, caption). Kinds: home, morning, listen, prayer (widgets),
+    // record, scripture (widgets), tasbih, umrah, share, celebrate, palettes (widgets).
+    private val slides = listOf(
+        "home" to Caption("حصن المسلم بحُلّةٍ زجاجية" to "أذكار اليوم والليلة بتصميمٍ أنيقٍ هادئ",
+            "Hisn al-Muslim, beautifully crafted" to "Every authentic dhikr and dua, in a calm design",
             "La Citadelle du musulman, sublimée" to "Les invocations du quotidien, dans un design apaisant"),
-        Caption("أذكار الصباح والمساء" to "مع العدّاد والترجمة والنطق",
+        "morning" to Caption("أذكار الصباح والمساء" to "مع العدّاد والترجمة والنطق",
             "Morning & evening azkar" to "With a counter, transliteration and meaning",
             "Adhkar du matin et du soir" to "Avec compteur, translittération et traduction"),
-        Caption("مواقيت الصلاة على شاشتك" to "عدٌّ تنازليّ للصلاة القادمة مع التاريخ الهجري",
+        "listen" to Caption("استمع إلى الأذكار" to "كل ذكر مقروءٌ بالعربية أو الإنجليزية أو الفرنسية",
+            "Listen to every dhikr" to "Read aloud in Arabic, English or French, even offline",
+            "Écoutez chaque dhikr" to "Lu en arabe, anglais ou français, même hors ligne"),
+        "prayer" to Caption("مواقيت الصلاة على شاشتك" to "عدٌّ تنازليّ للصلاة القادمة مع التاريخ الهجري",
             "Prayer times on your home screen" to "A countdown to the next prayer, plus the Hijri date",
             "Les horaires de prière sur votre écran" to "Compte à rebours et date hégirienne"),
-        Caption("آيةٌ وحديثٌ وشعرٌ وحكمة" to "اضغط لتتجدّد الكلمات، بخطٍّ عربيٍّ أصيل",
-            "Quran, hadith, poetry & wisdom" to "Tap for a new one, in true Arabic calligraphy",
-            "Coran, hadith, poésie & sagesse" to "Touchez pour en découvrir une autre"),
-        Caption("خطوطٌ عربية وألوانٌ هادئة" to "رقعة ونسخ وكوفي ونستعليق، بسبعة ألوان",
-            "Arabic calligraphy, your colours" to "Ruqʿah, Naskh, Kufic & Nastaʿlīq in seven calm palettes",
-            "Calligraphie arabe, vos couleurs" to "Roqʿa, Naskh, Coufique & Nastaʿlîq, sept palettes"),
-        Caption("مسبحةٌ تعدّ معك" to "حتى من شاشتك الرئيسية، مع إحصاء الأسبوع",
+        "record" to Caption("سجلّ أذكارك" to "كل يومٍ أتممت فيه أذكارك، مع أيامك المتتالية",
+            "Your azkar record" to "Every day you completed your azkar, and your streak",
+            "Votre suivi d’adhkar" to "Chaque jour accompli, et votre série de jours"),
+        "scripture" to Caption("آيةٌ وحديثٌ وشعرٌ وحكمة" to "أدواتٌ بخطٍّ عربيٍّ أصيل: رقعة ونسخ وكوفي ونستعليق",
+            "Calligraphy widgets" to "Quran, hadith, poetry & wisdom in true Arabic calligraphy",
+            "Widgets en calligraphie" to "Coran, hadith, poésie et sagesse en vraie calligraphie"),
+        "tasbih" to Caption("مسبحةٌ تعدّ معك" to "حتى من شاشتك الرئيسية، مع إحصاء الأسبوع",
             "A tasbih that counts with you" to "Even from your home screen, with weekly stats",
             "Un chapelet qui compte avec vous" to "Même depuis l’écran d’accueil, avec vos statistiques"),
-        Caption("شارك الذكر صورةً جميلة" to "بطاقاتٌ أنيقة جاهزة للمشاركة",
-            "Share any dhikr as an image" to "Elegant cards, ready to share",
-            "Partagez une invocation en image" to "De belles cartes prêtes à partager"),
-        Caption("فرحةُ الإتمام" to "تهنئةٌ ودعاءٌ بعد كلّ وِرد، لتبقى على الذكر",
-            "Celebrate every completed reading" to "A prayer and encouragement to keep you going",
-            "Célébrez chaque lecture achevée" to "Une invocation et un encouragement pour persévérer"),
+        "umrah" to Caption("دليل العمرة" to "خطوةً بخطوة من الإحرام إلى التحلّل، مع أدعية كل خطوة",
+            "Your ʿUmrah guide" to "Step by step from Ihram to the end, with each step’s duas",
+            "Votre guide de la ʿOmra" to "Pas à pas, de l’ihram à la fin, avec les douas de chaque étape"),
     )
+    private val captions = slides.map { it.second }
 
     /** A RemoteViews widget drawn to a bitmap at its dp size (attached so live views fill in). */
     private val window by lazy { org.robolectric.Robolectric.buildActivity(android.app.Activity::class.java).setup().get() }
@@ -244,6 +250,15 @@ class StoreGraphicsTest {
         val today = (now + java.util.TimeZone.getDefault().getOffset(now)) / 86_400_000L
         listOf(120, 66, 33, 233, 99, 165, 27).forEachIndexed { i, n -> sp.edit().putInt("tasbih_day_${today - 6 + i}", n).commit() }
         st.setTasbih(count = 27, target = 33, total = 1250)
+        // The azkar record: most days of the last six weeks, with a streak up to today.
+        val history = org.json.JSONObject()
+        for (d in 0 until 42) {
+            if (d > 9 && d % 5 == 3) continue
+            val c = java.util.Calendar.getInstance().apply { add(java.util.Calendar.DAY_OF_YEAR, -d) }
+            val readings = org.json.JSONArray().put("morning").apply { if (d % 3 != 1) put("evening") }
+            history.put(AzkarHistory.dayKey(c), org.json.JSONObject().put("zikr", org.json.JSONArray()).put("readings", readings))
+        }
+        sp.edit().putString("azkar_history", history.toString()).commit()
 
         var slide by mutableStateOf(0)
         var lang by mutableStateOf(Lang.AR)
@@ -262,15 +277,18 @@ class StoreGraphicsTest {
                                     key(slide, lang) {
                                         val app = remember {
                                             AppState(st).also { a ->
-                                                when (slide) {
-                                                    1 -> a.open(Reading.Morning)
-                                                    5 -> a.selectTab(2)
-                                                    6 -> { a.open(Reading.Morning); a.shareTarget = AzkarRepository.get(ctx).morning[7] to com.koussa.islamicazkar.i18n.strings(lang).morningAzkar }
-                                                    7 -> { a.open(Reading.Morning); a.celebration = Celebration(Reading.Morning, com.koussa.islamicazkar.i18n.strings(lang).morningAzkar, 23, 455, 7, 1) }
+                                                when (slides[slide].first) {
+                                                    "morning" -> a.open(Reading.Morning)
+                                                    "listen" -> a.open(Reading.Morning)
+                                                    "record" -> a.selectTab(3)
+                                                    "umrah" -> a.push(Route.GuideRoute("umrah"))
+                                                    "tasbih" -> a.selectTab(2)
+                                                    "share" -> { a.open(Reading.Morning); a.shareTarget = AzkarRepository.get(ctx).morning[7] to com.koussa.islamicazkar.i18n.strings(lang).morningAzkar }
+                                                    "celebrate" -> { a.open(Reading.Morning); a.celebration = Celebration(Reading.Morning, com.koussa.islamicazkar.i18n.strings(lang).morningAzkar, 23, 455, 7, 1) }
                                                 }
                                             }
                                         }
-                                        if (slide in 2..4) HomeScreen(widgetRows) else AzkarApp(app)
+                                        if (slides[slide].first in setOf("prayer", "scripture", "palettes")) HomeScreen(widgetRows) else AzkarApp(app)
                                     }
                                 }
                             }
@@ -283,14 +301,17 @@ class StoreGraphicsTest {
         for (l in listOf(Lang.AR, Lang.EN, Lang.FR)) {
             rule.runOnUiThread { st.updateLang(l) }
             for (i in captions.indices) {
-                widgetRows = when (i) {
-                    2 -> listOf(
+                st.updatePlace(Cities.all.first { it.name == "Beirut" })
+                Cities.all.first { it.name == "Beirut" }.write(Settings.prefs(ctx).edit()).commit()  // what the widgets read
+                rule.runOnUiThread { ListenPlayer.shared.reset() }
+                widgetRows = when (slides[i].first) {
+                    "prayer" -> listOf(
                         listOf(widget(activity, PrayerTimesWidget.views(ctx, 301, 364 to 180), 364, 180)),
                         listOf(widget(activity, HijriDateWidget.views(ctx, 302, 175 to 175), 175, 175), widget(activity, IslamicClockWidget.views(ctx, 303), 175, 175)),
                         listOf(widget(activity, PrayerTimesWidget.views(ctx, 304, 364 to 80), 364, 80)),
                         listOf(widget(activity, DigitalClockWidget.views(ctx, 305, 364 to 80), 364, 80)),
                     )
-                    3 -> {
+                    "scripture" -> {
                         sp.edit().putInt("quote_src_311", 4).putInt("quote_src_312", 1).putInt("quote_src_313", 5).putInt("cards_cat_314", 0).commit()
                         listOf(
                             listOf(widget(activity, ScriptureWidget.views(ctx, 311, 364 to 190, now = 3 * 3_600_000L), 364, 190)),
@@ -299,7 +320,7 @@ class StoreGraphicsTest {
                             listOf(widget(activity, ScriptureWidget.views(ctx, 316, 364 to 80, now = 2 * 3_600_000L), 364, 80)),
                         )
                     }
-                    4 -> {
+                    "palettes" -> {
                         val rows = mutableListOf<List<Bitmap>>()
                         for ((script, palette) in listOf(0 to 0, 2 to 1, 3 to 3, 1 to 4)) {
                             st.updateScript(script); st.updatePalette(palette)
@@ -314,7 +335,13 @@ class StoreGraphicsTest {
                 rule.mainClock.advanceTimeByFrame()
                 rule.waitForIdle()
                 rule.mainClock.advanceTimeBy(1500)
-                Thread.sleep(if (i == 6) 2500 else 200)  // the share preview renders in the background
+                if (slides[i].first == "listen") {  // the reader has offered its azkar: open the listen menu
+                    rule.runOnUiThread { ListenPlayer.shared.menuOpen = true }
+                    rule.mainClock.advanceTimeByFrame()
+                    rule.waitForIdle()
+                    rule.mainClock.advanceTimeBy(1000)
+                }
+                Thread.sleep(if (slides[i].first == "share") 2500 else 200)  // the share preview renders in the background
                 rule.mainClock.advanceTimeBy(1000)
                 rule.waitForIdle()
                 rule.onRoot().captureRoboImage(File(out, "phone_${l.code}_${i + 1}.png").path)
