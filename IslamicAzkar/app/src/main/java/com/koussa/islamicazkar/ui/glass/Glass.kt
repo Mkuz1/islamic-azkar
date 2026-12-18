@@ -121,7 +121,7 @@ fun AppBackground(modifier: Modifier = Modifier) = LiquidWallpaper(modifier)
 
 /**
  * Captures the content under floating chrome into a GraphicsLayer so the tab bar,
- * back button and sheets can show it blurred — Apple's Liquid Glass navigation layer.
+ * back button and sheets can show it blurred (the glass navigation layer).
  */
 @Stable
 class Backdrop(val layer: GraphicsLayer) {
@@ -151,7 +151,7 @@ fun Modifier.backdropSource(b: Backdrop): Modifier = this
     }
 
 /**
- * Liquid Glass: the backdrop behind the shape, blurred and (Android 13+) bent at the rim
+ * MK Glass: the backdrop behind the shape, blurred and (Android 13+) bent at the rim
  * like thick glass, under a translucent tint, with a light-catching edge.
  * [tint] / [fallback] override the fill (used for content panes and the opening card).
  */
@@ -179,7 +179,7 @@ fun Modifier.glass(
             // Tinted glass (the opening card, dialogs) gets a softer sheen so its colour stays rich.
             val shine = if (tint != null) g.highlight.copy(alpha = minOf(g.highlight.alpha, 0.12f)) else g.highlight
             val sheen = Brush.verticalGradient(0f to shine, 0.45f to Color.Transparent)
-            // Light catches the top-leading and bottom-trailing edges, as on Apple's glass.
+            // Light catches the top-leading and bottom-trailing edges.
             val rim = Brush.linearGradient(
                 0f to g.rimLight, 0.35f to g.rimDark, 0.7f to g.rimDark, 1f to g.rimLight.copy(alpha = g.rimLight.alpha * 0.6f),
                 start = Offset.Zero, end = Offset(size.width, size.height),
@@ -218,13 +218,13 @@ private fun Path.addOutline(o: Outline) {
     }
 }
 
-/** A content pane (card, list group) made of Liquid Glass. */
+/** A content pane (card, list group) made of MK Glass. */
 fun Modifier.pane(shape: Shape): Modifier = composed {
     val g = Glass.colors
     glass(shape, blurRadius = 18.dp, tint = g.pane, fallback = g.paneFallback)
 }
 
-/** iOS-style press feedback: a slight dim, and a gentle squish for prominent controls. */
+/** Press feedback: a slight dim, and a gentle squish for prominent controls. */
 fun Modifier.pressable(onClick: () -> Unit, enabled: Boolean = true, squish: Boolean = false): Modifier = composed {
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()

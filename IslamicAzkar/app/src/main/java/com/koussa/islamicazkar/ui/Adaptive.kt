@@ -54,7 +54,7 @@ fun rememberHinge(activity: Activity): Hinge? {
     return hinge
 }
 
-/** Width at which the Home tab becomes a two-pane, iPad-style split view. */
+/** Width at which the Home tab becomes a two-pane split view. */
 val WideBreakpoint: Dp = 600.dp
 
 /** Comfortable reading column on large screens. */

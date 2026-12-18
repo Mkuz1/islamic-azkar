@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 #endif
 
-// Apple's guidance for Liquid Glass: glass belongs to the navigation layer (tab bars,
+// Platform guidance for glass: glass belongs to the navigation layer (tab bars,
 // toolbars, sheets, buttons) — iOS draws those itself. Content sits on the plain grouped
 // background in ordinary cards, so that's what these helpers provide.
 
@@ -42,7 +42,7 @@ extension View {
         background(Color.groupedCard, in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
     }
 
-    /// The tinted, filled call-to-action: native Liquid Glass on iOS 26.
+    /// The tinted, filled call-to-action: the native system glass on iOS 26.
     @ViewBuilder
     func prominentGlassButton() -> some View {
         if #available(iOS 26.0, macOS 26.0, *) {
@@ -52,7 +52,7 @@ extension View {
         }
     }
 
-    /// Secondary button: native Liquid Glass on iOS 26.
+    /// Secondary button: the native system glass on iOS 26.
     @ViewBuilder
     func glassButton() -> some View {
         if #available(iOS 26.0, macOS 26.0, *) {
