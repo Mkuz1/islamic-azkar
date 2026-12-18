@@ -12,6 +12,7 @@ window.TV_TEXTS = (() => {
   return {
     phrases,
     ar: {
+      exitTitle: "هل تريد الخروج من أذكار إسلامية؟", exitYes: "خروج", exitNo: "إلغاء",
       dir: "rtl", appName: "أذكار إسلامية", book: "حصن المسلم",
       tabHome: "الرئيسية", tabTasbih: "المسبحة", tabSettings: "الإعدادات",
       morningAzkar: "أذكار الصباح", eveningAzkar: "أذكار المساء", sleepAzkar: "أذكار النوم", afterPrayer: "أذكار الصلاة",
@@ -42,6 +43,7 @@ window.TV_TEXTS = (() => {
       noVoice: "تعذّر تشغيل الصوت. تحقق من الإنترنت وحاول مرة أخرى.",
     },
     en: {
+      exitTitle: "Exit Islamic Azkar?", exitYes: "Exit", exitNo: "Cancel",
       dir: "ltr", appName: "Islamic Azkar", book: "Hisn Al Muslim",
       tabHome: "Home", tabTasbih: "Tasbih", tabSettings: "Settings",
       morningAzkar: "Morning Azkar", eveningAzkar: "Evening Azkar", sleepAzkar: "Before Sleep", afterPrayer: "Prayer",
@@ -72,6 +74,7 @@ window.TV_TEXTS = (() => {
       noVoice: "The audio couldn't be played. Check your internet and try again.",
     },
     fr: {
+      exitTitle: "Quitter Islamic Azkar ?", exitYes: "Quitter", exitNo: "Annuler",
       dir: "ltr", appName: "Islamic Azkar", book: "La Citadelle du musulman",
       tabHome: "Accueil", tabTasbih: "Tasbih", tabSettings: "Réglages",
       morningAzkar: "Adhkar du matin", eveningAzkar: "Adhkar du soir", sleepAzkar: "Avant de dormir", afterPrayer: "La prière",

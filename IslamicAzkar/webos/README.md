@@ -15,4 +15,6 @@ sync with the other devices by private code).
 - Remote: arrows move, OK presses, Back goes back (exits on the home screen), Play/Pause controls the
   listening or counts; the Magic Remote pointer focuses and clicks.
 - CI: `.github/workflows/webos.yml` (artifact "webos": the .ipk and the screenshots).
+- Back on the home screen: `webOS.platformBack()` (LG's webOSTV.js 1.2.13 in `lib/`, Apache 2.0): the TV's
+  exit popup on webOS 6 and later, the Home launcher before; in a browser, the app's own popup.
 - Icons: Phosphor (MIT, `icons/LICENSE`).

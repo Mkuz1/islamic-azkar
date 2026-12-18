@@ -36,9 +36,11 @@ jobs:
           npm install --no-save --no-audit --no-fund playwright@1.65.0
           npx playwright install --with-deps chromium
           node shots.js shots
+          node ux-doc.js shots out/ux_scenario.pdf
       - uses: actions/upload-artifact@v4
         with:
           name: webos
           path: |
             IslamicAzkar/webos/out/*.ipk
+            IslamicAzkar/webos/out/ux_scenario.pdf
             IslamicAzkar/webos/shots/*.png

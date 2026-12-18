@@ -3,7 +3,7 @@
 const path = require("path"), fs = require("fs");
 const { chromium } = require("playwright");
 const OUT = path.resolve(process.argv[2] || "shots");
-const SCREENS = ["home", "category", "reader", "listen", "done", "tasbih", "record", "settings"];
+const SCREENS = ["home", "category", "reader", "listen", "done", "tasbih", "record", "settings", "exit"];
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch();

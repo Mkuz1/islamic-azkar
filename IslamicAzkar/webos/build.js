@@ -45,6 +45,7 @@ async function audioIndex() {
 
   fs.copyFileSync(path.join(SRC, "index.html"), path.join(OUT, "index.html"));
   fs.copyFileSync(path.join(SRC, "tv.css"), path.join(OUT, "tv.css"));
+  fs.copyFileSync(path.join(__dirname, "lib", "webOSTV.js"), path.join(OUT, "webOSTV.js"));   // LG's library (Apache 2.0)
   for (const f of ["amiri_regular.ttf", "amiri_bold.ttf", "ibmplexsansarabic_medium.ttf", "ibmplexsansarabic_semibold.ttf", "inter.ttf"]) {
     fs.copyFileSync(path.join(WEB, "fonts", f), path.join(OUT, "fonts", f));
   }

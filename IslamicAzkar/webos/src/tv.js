@@ -181,15 +181,19 @@
   const focusMemory = {};   // the last focused element of each screen
   const screenId = r => r.type + ":" + (r.key || r.what || "");
   function push(route) { remember(); stacks[tab].push(route); render(true); }
+  let exitAsk = false;
   function back() {
+    if (exitAsk) { exitAsk = false; render(); return; }
     if (document.activeElement && document.activeElement.tagName === "INPUT" && !document.activeElement.readOnly) {
       document.activeElement.blur(); return;
     }
     remember();
     if (stacks[tab].length) { stacks[tab].pop(); render(); return; }
     if (tab !== "home") { tab = "home"; render(); return; }
-    try { if (window.webOS && webOS.platformBack) return webOS.platformBack(); } catch (e) { /* not webOS */ }
-    window.close();
+    // On the home screen: the TV's own behaviour (webOSTV.js): its exit popup on webOS 6 and later,
+    // the Home launcher before. Elsewhere (a browser, for testing) the app's own popup.
+    if (window.PalmSystem && window.webOS && webOS.platformBack) { stopListening(); webOS.platformBack(); return; }
+    exitAsk = true; render();
   }
   function setTab(next) { remember(); tab = next; render(); }
   function remember() {
@@ -371,6 +375,12 @@
       ${items.map((x, i) => btn("p" + i, "choose:" + i, `<span>${esc(x)}</span>${i === selected ? icon("check") : ""}`, "card prow")).join("")}</div></div>`;
   }
 
+  function exitPopup() {
+    const s = t();
+    return `<div class="exit"><div class="exit-box"><img src="largeIcon.png" alt=""><h2>${esc(s.exitTitle)}</h2>
+      <div class="row">${btn("exit-yes", "exit", esc(s.exitYes))}${btn("exit-no", "stay", esc(s.exitNo))}</div></div></div>`;
+  }
+
   // ───────────── Rendering ─────────────
   function render(fresh) {
     const r = cur();
@@ -388,11 +398,11 @@
       case "picker": html = picker(r); break;
     }
     const keep = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null;
-    app.innerHTML = `<main id="main">${html}</main>${nowPlaying()}`;
+    app.innerHTML = `<main id="main">${html}</main>${nowPlaying()}${exitAsk ? exitPopup() : ""}`;
     if (r.type === "reader") fitText();
     shrinkToFit(".tile b, .cat b, .pt span, .np-title");
     const want = (!fresh && keep && app.querySelector(`[data-k="${keep}"]`)) ? keep : focusMemory[screenId(r)];
-    let el = want && app.querySelector(`[data-k="${want}"]`);
+    let el = exitAsk ? app.querySelector('[data-k="exit-no"]') : want && app.querySelector(`[data-k="${want}"]`);
     if (!el || el.disabled) el = app.querySelector(defaultFocus(r));
     if (!el || el.disabled) el = app.querySelector(".f:not([disabled])");
     if (el) focusEl(el, true);
@@ -439,7 +449,7 @@
     if (delta) { if (instant) m.scrollTop += delta; else m.scrollBy({ top: delta, behavior: "smooth" }); }
   }
   function focusables() {
-    return Array.prototype.filter.call(app.querySelectorAll(".f"), el => !el.disabled && el.offsetParent !== null);
+    return Array.prototype.filter.call(app.querySelectorAll(exitAsk ? ".exit .f" : ".f"), el => !el.disabled && el.offsetParent !== null);
   }
   /** Moves to the nearest element in that direction (the remote's arrows). */
   function move(dir) {
@@ -512,7 +522,7 @@
   // The Magic Remote's pointer: hovering focuses, clicking presses.
   app.addEventListener("mouseover", e => {
     const el = e.target.closest && e.target.closest(".f");
-    if (el && el !== document.activeElement && !el.disabled) { try { el.focus({ preventScroll: true }); } catch (x) { el.focus(); } }
+    if (el && el !== document.activeElement && !el.disabled && (!exitAsk || el.closest(".exit"))) { try { el.focus({ preventScroll: true }); } catch (x) { el.focus(); } }
   });
   app.addEventListener("click", e => {
     const el = e.target.closest && e.target.closest(".f");
@@ -520,6 +530,18 @@
     if (el.tagName === "INPUT") { el.readOnly = false; el.focus(); return; }
     if (el.dataset.act) act(el.dataset.act);
   });
+  // The Magic Remote's wheel scrolls the page (or the dhikr's text), as a list scrolls.
+  let wheelAt = 0;
+  app.addEventListener("wheel", e => {
+    e.preventDefault();
+    const now = Date.now();
+    if (now - wheelAt < 180 || exitAsk) return;
+    wheelAt = now;
+    const box = cur().type === "reader" && app.querySelector(".ar-box");
+    if (box && box.scrollHeight > box.clientHeight) { box.scrollTop += e.deltaY > 0 ? 120 : -120; return; }
+    const m = main();
+    if (m) m.scrollBy({ top: e.deltaY > 0 ? 300 : -300, behavior: "smooth" });
+  }, { passive: false });
   app.addEventListener("input", e => {
     if (e.target.id !== "code-in") return;
     const r = cur(); r.typed = e.target.value;
@@ -533,6 +555,8 @@
     const [name, arg] = a.split(":");
     const r = cur();
     switch (name) {
+      case "exit": stopListening(); window.close(); break;
+      case "stay": exitAsk = false; render(); break;
       case "tab": stacks[arg] = []; if (arg === tab) render(); else setTab(arg); break;
       case "cat": push({ type: "category", key: arg }); break;
       case "read": push({ type: "reader", key: arg, index: 0, counts: null, done: false }); break;
@@ -644,6 +668,7 @@
         break;
       }
       case "settings": tab = "settings"; break;
+      case "exit": exitAsk = true; break;
     }
   }
   render(true);
