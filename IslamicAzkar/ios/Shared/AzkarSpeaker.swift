@@ -229,8 +229,15 @@ enum RecordedAudio {
     private static let lock = NSLock()
 
     /// Kept in Application Support (not Caches, which the system may empty), left out of backups.
+    /// Apple TV apps may write only to Caches (Application Support can't be created there, so every
+    /// download failed and the device's voice read instead): there a clip the system clears is downloaded again.
     private static func local(_ name: String) -> URL? {
-        guard var dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
+        #if os(tvOS)
+        let base = FileManager.SearchPathDirectory.cachesDirectory
+        #else
+        let base = FileManager.SearchPathDirectory.applicationSupportDirectory
+        #endif
+        guard var dir = FileManager.default.urls(for: base, in: .userDomainMask).first?
             .appendingPathComponent("listen-v1", isDirectory: true) else { return nil }
         if !FileManager.default.fileExists(atPath: dir.path) {
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
