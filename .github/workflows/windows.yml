@@ -66,7 +66,7 @@ jobs:
         with:
           name: windows-screenshots
           path: IslamicAzkar/windows/shots
-          retention-days: 7
+          retention-days: 3
           if-no-files-found: ignore
       - name: Is this an upload? (store/windows/UPLOAD changed in this push)
         id: upload
