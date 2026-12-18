@@ -24,6 +24,7 @@ Hisn al-Muslim in Arabic, English and French, MK Glass design, prayer times and 
 
 ## Recent changes
 
+- 2026-12-18: **Build files (GitHub Actions artifacts) now expire sooner** (PR #33 on `main-d0fcuk`): 3 days for builds and screenshots, 7 days for Microsoft Store packages, so the account's artifact storage stops filling up and blocking builds. Old artifacts across all MK repos were deleted the same day.
 - 2026-12-18: The design is now called **MK Glass** (its old name was another company's design term) in all text, site, store copy and comments (Mohamad's choice). Code identifiers unchanged; no change to how the app looks or works.
 - 2026-12-18: QA notes moved from `replica/` to `qa/` (the screen map is now `qa/screen-map.md`), and the README and design comments describe the look in our own words instead of comparing it to another company's style. No app change. The live branch `main-d0fcuk` has the same README wording still to change.
 - 2026-12-18: **Website SEO** (islamicazkar.net, on main-d0fcuk): English and French meta descriptions cut to 152/154 chars; sitemap lastmod dates.
