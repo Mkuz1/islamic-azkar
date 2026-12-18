@@ -37,8 +37,9 @@ struct FaceGallery: View {
             // The other colours: the prayer 10 minutes away, the azkar read, the tasbih under 100.
             case 6: corners(d.next.map { n in
                 var w = settings
-                w.done = ["morning", "evening", "c28"]; w.tasbihToday = 40
-                return FaceData(w, at: n.time.addingTimeInterval(-600))
+                let at = n.time.addingTimeInterval(-600)   // may be tomorrow (before Fajr)
+                w.day = AzkarHistory.dayKey(at); w.done = ["morning", "evening", "c28"]; w.tasbihToday = 40
+                return FaceData(w, at: at)
             } ?? d, swapped: false)
             default: stack(d)
             }
