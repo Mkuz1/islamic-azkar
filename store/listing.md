@@ -9,7 +9,7 @@ Package: com.koussa.islamicazkar · Version 1.0.31 (31)
 
 **App name (≤30):** Islamic Azkar: Hisn al-Muslim
 
-**Short description (≤80):** Morning & evening azkar, prayer times and Arabic calligraphy widgets
+**Short description (≤80):** Morning & evening azkar with audio, duas, prayer times, tasbih & widgets. No ads
 
 **Full description:**
 
@@ -72,7 +72,7 @@ This app is a sadaqa jariyah on behalf of Mohamad Al-Koussa, Dima Ghannoum and t
 
 **اسم التطبيق:** أذكار إسلامية - حصن المسلم
 
-**الوصف المختصر:** أذكار الصباح والمساء، مواقيت الصلاة، وأدوات بخط عربي أصيل لشاشتك
+**الوصف المختصر:** أذكار الصباح والمساء بالصوت، حصن المسلم، مواقيت الصلاة، المسبحة وأدوات بخط عربي
 
 **الوصف الكامل:**
 
@@ -135,7 +135,7 @@ This app is a sadaqa jariyah on behalf of Mohamad Al-Koussa, Dima Ghannoum and t
 
 **Nom de l’application :** Islamic Azkar : Adhkar, Prière
 
-**Description courte :** Adhkar du matin et du soir, horaires de prière et widgets en calligraphie arabe
+**Description courte :** Adhkar du matin et du soir en audio, douas, horaires de prière, tasbih, widgets
 
 **Description complète :**
 

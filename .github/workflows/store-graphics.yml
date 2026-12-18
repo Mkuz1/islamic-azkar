@@ -28,7 +28,7 @@ jobs:
       - name: SDK packages
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34-ext12" "build-tools;35.0.1" > /dev/null
       - name: Draw the store graphics
-        run: ./gradlew --no-daemon testPlayDebugUnitTest --tests '*StoreGraphicsTest*'
+        run: ./gradlew --no-daemon testPlayDebugUnitTest -Proborazzi.test.record=true --tests '*StoreGraphicsTest*'
       - name: Push them to the store-graphics branch
         if: always()
         env:
