@@ -68,10 +68,10 @@ struct FaceGallery: View {
     // of the screen, upright and read left to right; here the same curve is drawn so it can be judged.
     // Screens 3 and 5 swap the complications so each one is seen in all four corners.
     private func corners(_ d: FaceData, swapped: Bool) -> some View {
-        let next = d.next.map { d.prayer($0.index) } ?? ""
+        let next = ""   // the prayer corner has no curved label
         let items: [(FaceKind, String)] = [
             (.nextPrayer, next), (.hijri, "\(Hijri.month(d.lang, d.hijri.month)) \(d.lang.num(d.hijri.year))"),
-            (.azkar, d.readingTitle), (.tasbih, d.texts.tasbih),
+            (.azkar, d.readingDone ? d.texts.read : d.texts.notRead), (.tasbih, d.texts.tasbih),
         ]
         // Top-left, top-right, bottom-left, bottom-right.
         let order = swapped ? [3, 2, 1, 0] : [0, 1, 2, 3]

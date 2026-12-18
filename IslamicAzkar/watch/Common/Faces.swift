@@ -74,6 +74,18 @@ struct FaceData {
         switch reading { case .morning: "sun.max.fill"; case .evening: "sun.haze.fill"; default: "moon.zzz.fill" }
     }
 
+    /// The prayers' English abbreviations for the corner complication (whatever the app's language).
+    static func abbreviation(_ prayer: Int) -> String { ["FJR", "SNR", "DHR", "ASR", "MGB", "ISH"][prayer] }
+
+    /// The reading of the moment in one short word, for the corner complication.
+    var readingShort: String {
+        switch (reading, lang) {
+        case (.morning, .ar): "الصباح"; case (.evening, .ar): "المساء"; case (_, .ar): "النوم"
+        case (.morning, .fr): "Matin"; case (.evening, .fr): "Soir"; case (_, .fr): "Nuit"
+        case (.morning, _): "Morning"; case (.evening, _): "Evening"; default: "Sleep"
+        }
+    }
+
     static func symbol(_ prayer: Int) -> String {
         ["sun.horizon.fill", "sunrise.fill", "sun.max.fill", "sun.min.fill", "sunset.fill", "moon.stars.fill"][prayer]
     }
@@ -139,9 +151,9 @@ private struct NextPrayerFace: View {
             case .accessoryInline:
                 Label("\(name) \(time)", systemImage: symbol)
             case .accessoryCorner:
-                // The icon on top and the time in the middle of the corner; only the name curves along
-                // the edge, so the short label sits up in the corner.
-                CornerStack(symbol: symbol, text: time).widgetLabel { Text(name) }
+                // No icon and no curved label: the time large in the middle, the prayer's English
+                // abbreviation (FJR, DHR, ASR, MGB, ISH) under it.
+                CornerStack(text: time, sub: FaceData.abbreviation(n.index), big: true)
             case .accessoryRectangular:
                 VStack(alignment: .leading, spacing: 1) {
                     Label(name, systemImage: symbol).font(.system(size: 15, weight: .semibold))
@@ -172,16 +184,20 @@ private struct NextPrayerFace: View {
     }
 }
 
-/// A corner's content: a small icon on top and the value centred under it.
+/// A corner's content, without an icon: the value centred, and optionally a short line under it.
 private struct CornerStack: View {
-    let symbol: String
     let text: String
+    var sub: String? = nil
+    var big = false
 
     var body: some View {
-        VStack(spacing: 0) {
-            Image(systemName: symbol).font(.system(size: 10, weight: .semibold)).foregroundStyle(gold)
-            Text(text).font(.system(size: 13, weight: .bold, design: .rounded).monospacedDigit())
+        VStack(spacing: -1) {
+            Text(text).font(.system(size: big ? 17 : 15, weight: .bold, design: .rounded).monospacedDigit())
                 .lineLimit(1).minimumScaleFactor(0.5)
+            if let sub {
+                Text(sub).font(.system(size: 9, weight: .semibold, design: .rounded)).foregroundStyle(gold)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+            }
         }
         .widgetAccentable()
     }
@@ -240,9 +256,8 @@ private struct AzkarFace: View {
         case .accessoryInline:
             Label("\(d.readingTitle) · \(status)", systemImage: d.readingDone ? "checkmark.circle.fill" : d.readingSymbol)
         case .accessoryCorner:
-            Image(systemName: d.readingDone ? "checkmark.circle.fill" : d.readingSymbol).font(.system(size: 22, weight: .semibold))
-                .foregroundStyle(d.readingDone ? green : gold).widgetAccentable()
-                .widgetLabel { Text(d.readingTitle) }
+            CornerStack(text: d.readingShort).foregroundStyle(d.readingDone ? green : .white)
+                .widgetLabel { Text(d.readingDone ? d.texts.read : d.texts.notRead) }
         case .accessoryRectangular:
             HStack(spacing: 8) {
                 ZStack {
@@ -304,7 +319,7 @@ private struct TasbihFace: View {
         case .accessoryInline:
             Label("\(d.texts.tasbih) · \(n) \(d.texts.today)", systemImage: "circle.dotted")
         case .accessoryCorner:
-            CornerStack(symbol: "circle.dotted", text: n).widgetLabel { Text(d.texts.tasbih) }
+            CornerStack(text: n).widgetLabel { Text(d.texts.tasbih) }
         case .accessoryRectangular:
             HStack(spacing: 8) {
                 ZStack {
@@ -342,7 +357,7 @@ private struct HijriFace: View {
         case .accessoryInline:
             Text(Hijri.format(d.lang, h))
         case .accessoryCorner:
-            CornerStack(symbol: "moon.fill", text: d.lang.num(h.day)).widgetLabel { Text("\(month) \(d.lang.num(h.year))") }
+            CornerStack(text: d.lang.num(h.day)).widgetLabel { Text("\(month) \(d.lang.num(h.year))") }
         case .accessoryRectangular:
             HStack(spacing: 8) {
                 VStack(spacing: -2) {
