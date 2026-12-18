@@ -68,10 +68,10 @@ struct FaceGallery: View {
     // of the screen, upright and read left to right; here the same curve is drawn so it can be judged.
     // Screens 3 and 5 swap the complications so each one is seen in all four corners.
     private func corners(_ d: FaceData, swapped: Bool) -> some View {
-        let next = "\(d.next.map { d.prayer($0.index) } ?? "") \(d.next.map { d.clock($0.time) } ?? "")"
+        let next = d.next.map { d.prayer($0.index) } ?? ""
         let items: [(FaceKind, String)] = [
             (.nextPrayer, next), (.hijri, "\(Hijri.month(d.lang, d.hijri.month)) \(d.lang.num(d.hijri.year))"),
-            (.azkar, d.readingTitle), (.tasbih, "\(d.texts.tasbih) \(d.lang.num(d.tasbihToday))"),
+            (.azkar, d.readingTitle), (.tasbih, d.texts.tasbih),
         ]
         // Top-left, top-right, bottom-left, bottom-right.
         let order = swapped ? [3, 2, 1, 0] : [0, 1, 2, 3]
@@ -88,7 +88,7 @@ struct FaceGallery: View {
                 ForEach(0..<4, id: \.self) { i in
                     let (c, ang, _) = spots[i], rad = ang * .pi / 180
                     FaceView(kind: items[order[i]].0, family: .accessoryCorner, data: d).foregroundStyle(.white)
-                        .frame(width: 26, height: 26)
+                        .frame(width: 30, height: 30)
                         .position(x: c.x + cos(rad) * 7, y: c.y + sin(rad) * 7)
                 }
                 Canvas { ctx, _ in

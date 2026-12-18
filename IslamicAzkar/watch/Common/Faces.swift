@@ -139,8 +139,9 @@ private struct NextPrayerFace: View {
             case .accessoryInline:
                 Label("\(name) \(time)", systemImage: symbol)
             case .accessoryCorner:
-                Image(systemName: symbol).font(.system(size: 22, weight: .semibold)).widgetAccentable()
-                    .widgetLabel { Text("\(name) \(time)") }
+                // The icon on top and the time in the middle of the corner; only the name curves along
+                // the edge, so the short label sits up in the corner.
+                CornerStack(symbol: symbol, text: time).widgetLabel { Text(name) }
             case .accessoryRectangular:
                 VStack(alignment: .leading, spacing: 1) {
                     Label(name, systemImage: symbol).font(.system(size: 15, weight: .semibold))
@@ -168,6 +169,21 @@ private struct NextPrayerFace: View {
         } else {
             NoPlace(family: family, d: d)
         }
+    }
+}
+
+/// A corner's content: a small icon on top and the value centred under it.
+private struct CornerStack: View {
+    let symbol: String
+    let text: String
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Image(systemName: symbol).font(.system(size: 10, weight: .semibold)).foregroundStyle(gold)
+            Text(text).font(.system(size: 13, weight: .bold, design: .rounded).monospacedDigit())
+                .lineLimit(1).minimumScaleFactor(0.5)
+        }
+        .widgetAccentable()
     }
 }
 
@@ -288,8 +304,7 @@ private struct TasbihFace: View {
         case .accessoryInline:
             Label("\(d.texts.tasbih) · \(n) \(d.texts.today)", systemImage: "circle.dotted")
         case .accessoryCorner:
-            Beads(count: 9).foregroundStyle(gold).frame(width: 24, height: 24).widgetAccentable()
-                .widgetLabel { Text("\(d.texts.tasbih) \(n)") }
+            CornerStack(symbol: "circle.dotted", text: n).widgetLabel { Text(d.texts.tasbih) }
         case .accessoryRectangular:
             HStack(spacing: 8) {
                 ZStack {
@@ -327,8 +342,7 @@ private struct HijriFace: View {
         case .accessoryInline:
             Text(Hijri.format(d.lang, h))
         case .accessoryCorner:
-            Text(d.lang.num(h.day)).font(.system(size: 20, weight: .semibold, design: .rounded)).widgetAccentable()
-                .widgetLabel { Text("\(month) \(d.lang.num(h.year))") }
+            CornerStack(symbol: "moon.fill", text: d.lang.num(h.day)).widgetLabel { Text("\(month) \(d.lang.num(h.year))") }
         case .accessoryRectangular:
             HStack(spacing: 8) {
                 VStack(spacing: -2) {

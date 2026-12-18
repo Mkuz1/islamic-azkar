@@ -15,19 +15,28 @@ struct TasbihPage: View {
             Text(TasbihPhrases.ar[model.tasbihPhrase])
                 .font(.amiri(20, bold: true)).foregroundStyle(Brand.mushafGold)
                 .lineLimit(2).minimumScaleFactor(0.6).multilineTextAlignment(.center)
-            ZStack {
-                Circle().stroke(Brand.emerald.opacity(0.3), lineWidth: 7)
-                Circle().trim(from: 0, to: progress)
-                    .stroke(Brand.emeraldBright, style: StrokeStyle(lineWidth: 7, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                    .animation(.snappy, value: progress)
-                VStack(spacing: 0) {
-                    Text(lang.num(inRound)).font(.system(size: 38, weight: .bold, design: .rounded).monospacedDigit())
-                        .contentTransition(.numericText())
-                    Text(target > 0 ? "/ \(lang.num(target))" : "∞").font(.caption2).foregroundStyle(.secondary)
+            // The count and the target sized from the ring, so both stay inside it on every watch.
+            GeometryReader { g in
+                let side = min(g.size.width, g.size.height)
+                ZStack {
+                    Circle().stroke(Brand.emerald.opacity(0.3), lineWidth: 7)
+                    Circle().trim(from: 0, to: progress)
+                        .stroke(Brand.emeraldBright, style: StrokeStyle(lineWidth: 7, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                        .animation(.snappy, value: progress)
+                    VStack(spacing: 0) {
+                        Text(lang.num(inRound)).font(.system(size: side * 0.36, weight: .bold, design: .rounded).monospacedDigit())
+                            .contentTransition(.numericText())
+                        Text(target > 0 ? "/ \(lang.num(target))" : "∞").font(.system(size: side * 0.14, weight: .medium))
+                            .foregroundStyle(.secondary)
+                    }
+                    .lineLimit(1).minimumScaleFactor(0.5)
+                    .frame(width: side * 0.72, height: side * 0.72)
                 }
+                .frame(width: side, height: side)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .padding(.horizontal, 30)
+            .frame(minHeight: 70)
             Text(target > 0 ? tt.rounds(count / target + 1) : tt.unlimited).font(.caption2).foregroundStyle(Brand.mushafGold)
             Text("\(tt.todayAll): \(lang.num(model.tasbihToday))").font(.system(size: 11)).foregroundStyle(.secondary)
                 .lineLimit(1).minimumScaleFactor(0.6)
