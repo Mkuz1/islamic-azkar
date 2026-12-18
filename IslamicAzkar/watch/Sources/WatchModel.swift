@@ -50,8 +50,10 @@ final class WatchModel {
     var calcMethod: CalcMethod { CalcMethod(rawValue: method) ?? .dubai }
 
     enum Keys {
-        static let morningOn = "watch_morning_on", morningAfter = "watch_morning_after"
-        static let eveningOn = "watch_evening_on", eveningAfter = "watch_evening_after"
+        // "_v2": the watch's own morning and evening reminders now start off, because the iPhone's reminders
+        // (at the times chosen there) already show on the watch; the old defaults sent each one twice.
+        static let morningOn = "watch_morning_on_v2", morningAfter = "watch_morning_after"
+        static let eveningOn = "watch_evening_on_v2", eveningAfter = "watch_evening_after"
         static let sleepOn = "watch_sleep_on", sleepAfter = "watch_sleep_after"
         static let prayerAlerts = "watch_prayer_alerts"
         static let tasbihPhrase = "watch_tasbih_phrase", tasbihTarget = "watch_tasbih_target", tasbihCount = "watch_tasbih_count"
@@ -69,8 +71,8 @@ final class WatchModel {
         place = SharedStore.place
         method = d.object(forKey: SharedStore.Key.method) == nil ? CalcMethod.dubai.rawValue : d.integer(forKey: SharedStore.Key.method)
         hanafi = d.bool(forKey: SharedStore.Key.asrHanafi)
-        morningOn = bool(Keys.morningOn, true); morningAfter = int(Keys.morningAfter, 20)
-        eveningOn = bool(Keys.eveningOn, true); eveningAfter = int(Keys.eveningAfter, 20)
+        morningOn = bool(Keys.morningOn, false); morningAfter = int(Keys.morningAfter, 20)
+        eveningOn = bool(Keys.eveningOn, false); eveningAfter = int(Keys.eveningAfter, 20)
         sleepOn = bool(Keys.sleepOn, false); sleepAfter = int(Keys.sleepAfter, 60)
         prayerAlerts = bool(Keys.prayerAlerts, false)
         tasbihPhrase = min(max(int(Keys.tasbihPhrase, 0), 0), TasbihPhrases.ar.count - 1)

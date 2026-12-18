@@ -205,13 +205,12 @@ final class AzkarData {
         }
     }
 
-    /// Short, self-contained azkar for widgets and reminders.
+    /// The azkar for hourly reminders and widgets: hand-picked remembrance for any time of day, each with a
+    /// promised reward (tasbih, tahmid, tahlil, istighfar, salawat), never one tied to morning or evening.
+    static let anyTimeIds = [91, 96, 98, 124, 219, 248, 250, 254, 256, 257, 259, 260, 261, 265]
+
     lazy var shortAzkar: [Zikr] = {
-        let pool = morning + evening + [129, 130, 25, 34, 85, 107].flatMap { chapterById[$0]?.items ?? [] }
-        var seen = Set<String>()
-        return pool.filter { z in
-            (12...170).contains(z.ar.count) && !z.ar.contains("﴿") && seen.insert(z.ar).inserted
-        }
+        AzkarData.anyTimeIds.compactMap { zikrById[$0] }
     }()
 }
 

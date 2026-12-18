@@ -95,6 +95,9 @@ sealed interface Reading {
 object AzkarRepository {
     @Volatile private var loaded: Data? = null
 
+    /** Any-time rewarded azkar (ids in azkar.json), the same list as on iPhone. */
+    private val ANY_TIME_IDS = listOf(91, 96, 98, 124, 219, 248, 250, 254, 256, 257, 259, 260, 261, 265)
+
     class Data(
         val categories: List<Category>,
         val chapters: List<Chapter>,
@@ -113,11 +116,9 @@ object AzkarRepository {
             evening.forEach { put(it.id, -2) }
         }
 
-        /** Short, self-contained azkar suitable for widgets and reminders. */
-        val shortAzkar: List<Zikr> by lazy {
-            val pool = morning + evening + listOf(129, 130, 25, 34, 85, 107).flatMap { chapterById[it]?.items.orEmpty() }
-            pool.filter { it.ar.length in 12..170 && !it.ar.contains("﴿") }.distinctBy { it.ar }
-        }
+        /** The azkar for hourly reminders and widgets: hand-picked remembrance for any time of day, each with
+         *  a promised reward (tasbih, tahmid, tahlil, istighfar, salawat), never one tied to morning or evening. */
+        val shortAzkar: List<Zikr> by lazy { ANY_TIME_IDS.mapNotNull { zikrById[it] } }
     }
 
     fun get(context: Context): Data {

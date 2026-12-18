@@ -1,7 +1,7 @@
 {
   "name": "islamic-azkar",
   "productName": "Islamic Azkar",
-  "version": "1.0.29",
+  "version": "1.0.31",
   "desktopBuild": 1,
   "description": "Islamic Azkar: Hisn al-Muslim in Arabic, English and French, prayer times, reminders and tasbih",
   "author": "Islamic Azkar",
@@ -57,7 +57,7 @@
       "deleteAppDataOnUninstall": false
     },
     "publish": null,
-    "buildVersion": "1.0.29.1",
+    "buildVersion": "1.0.31.1",
     "appx": {
       "identityName": "MKOUSSA.IslamicAzkar",
       "publisher": "CN=2831AD8F-4C5D-4819-B3C6-C0668A097CEA",

@@ -1,11 +1,8 @@
-- New: listen to the azkar, read aloud in three languages (Arabic, English or French, the app's language), with the Quran verses recited. Tap "Play all" to hear a whole reading such as the morning or evening azkar, or play one dhikr.
-- It keeps playing when you leave the reading or the app, with controls on every page and on the lock screen. Download all the audio in Settings to listen offline.
-- The morning azkar in Arabic are now recited by Sheikh Salah Bukhatir. Corrected recordings now update by themselves.
+- Hourly reminders and widgets now show hand-picked azkar for any time of day, each with a promised reward, instead of morning or evening azkar at the wrong time.
+- Apple Watch: new corner complications that follow the corner they sit in and change colour (the prayer coral in its last 15 minutes, the azkar green once read, the tasbih green from 100). The watch's own morning and evening reminders are off by default, so the iPhone's reminders are no longer doubled.
 
-- جديد: استمع إلى الأذكار مقروءة بثلاث لغات (العربية أو الإنجليزية أو الفرنسية، بلغة التطبيق)، والآيات مرتّلة. اضغط «تشغيل الكل» لتسمع وردًا كاملًا كأذكار الصباح أو المساء، أو شغّل ذكرًا واحدًا.
-- يستمر التشغيل بعد الخروج من الورد أو من التطبيق، مع أزرار التحكم في كل صفحة وعلى شاشة القفل. نزّل الصوت كله من الإعدادات للاستماع دون اتصال.
-- أذكار الصباح بالعربية الآن بصوت الشيخ صلاح بوخاطر. والتسجيلات المصحّحة تتحدّث الآن تلقائيًا.
+- التذكير كل ساعة والودجات تعرض الآن أذكارًا مختارة تصلح لكل وقت، لكلٍّ منها أجر موعود، بدل أذكار الصباح أو المساء في غير وقتها.
+- Apple Watch: إضافات جديدة لزوايا الواجهة تتبع اتجاه الزاوية ويتغيّر لونها (الصلاة بالمرجاني في آخر ١٥ دقيقة، والأذكار بالأخضر بعد قراءتها، والتسبيح بالأخضر من ١٠٠). وتذكيرات الصباح والمساء الخاصة بالساعة مطفأة افتراضيًا حتى لا تتكرر تذكيرات الآيفون.
 
-- Nouveau : écoutez les adhkar, lus en trois langues (arabe, anglais ou français, la langue de l'app), avec les versets du Coran récités. Touchez « Tout lire » pour entendre une lecture entière comme les adhkar du matin ou du soir, ou écoutez un seul dhikr.
-- L'écoute continue quand vous quittez la lecture ou l'app, avec les commandes sur chaque page et sur l'écran verrouillé. Téléchargez tout l'audio dans les Réglages pour écouter hors connexion.
-- Les adhkar du matin en arabe sont désormais récités par Cheikh Salah Bukhatir. Les enregistrements corrigés se mettent maintenant à jour d'eux-mêmes.
+- Les rappels horaires et les widgets montrent désormais des adhkar choisis pour tout moment de la journée, chacun avec une récompense promise, au lieu d'adhkar du matin ou du soir hors de leur moment.
+- Apple Watch : nouvelles complications de coin qui suivent l'orientation du coin et changent de couleur (la prière en corail dans ses 15 dernières minutes, les adhkar en vert une fois lus, le chapelet en vert dès 100). Les rappels du matin et du soir propres à la montre sont désactivés par défaut, pour ne plus doubler ceux de l'iPhone.
