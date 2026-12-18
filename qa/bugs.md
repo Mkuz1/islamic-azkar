@@ -1,7 +1,7 @@
 # Bugs: Islamic Azkar for Mac v1.0.10 (10)
 
 Tested 2026-11-05 on macOS 27.2 (26B123), window 1920×1050, Sharjah.
-Evidence files are in `replica/bugs/evidence/`.
+Evidence files are in `qa/bugs/evidence/`.
 
 | id | sev | title | status |
 | --- | --- | --- | --- |

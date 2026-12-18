@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 #endif
 
-/// The Android app's palette: Apple's label hierarchy tinted with the Mushaf's green and gold,
+/// The Android app's palette: the label hierarchy tinted with the Mushaf's green and gold,
 /// over a soft backdrop that the glass panes refract.
 enum Theme {
     static let accent = dynamic(light: 0x1E6B52, dark: 0x5DC79C)
