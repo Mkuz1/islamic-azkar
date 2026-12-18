@@ -1,0 +1,15 @@
+{
+  "name": "islamic-azkar-webos",
+  "version": "1.0.30",
+  "private": true,
+  "description": "Islamic Azkar for LG TV (webOS)",
+  "scripts": {
+    "build": "node build.js",
+    "package": "node build.js && ares-package dist -o out --no-minify",
+    "shots": "node shots.js"
+  },
+  "devDependencies": {
+    "@webos-tools/cli": "3.2.6",
+    "esbuild": "0.28.2"
+  }
+}

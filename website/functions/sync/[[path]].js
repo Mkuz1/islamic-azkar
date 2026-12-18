@@ -15,7 +15,7 @@ const MAX_BODY = 256 * 1024;     // a full record is well under this
 const MAX_DAYS = 3700;           // about ten years of days kept per code
 const DEVICE_RE = /^[A-Za-z0-9-]{8,40}$/;
 const MAX_DEVICES = 20, MAX_TASBIH_DAYS = 400, MAX_COUNT = 1000000;
-const ORIGINS = /^https:\/\/((www\.)?islamicazkar\.net|([a-z0-9-]+\.)?islamic-azkar\.pages\.dev)$|^http:\/\/localhost(:\d+)?$|^app:\/\/islamic-azkar$/;   // the last: the Windows app
+const ORIGINS = /^https:\/\/((www\.)?islamicazkar\.net|([a-z0-9-]+\.)?islamic-azkar\.pages\.dev)$|^http:\/\/localhost(:\d+)?$|^app:\/\/islamic-azkar$|^null$/;   // app://: the Windows app; null: the LG TV app (served from file://)
 
 function cors(request) {
   const origin = request.headers.get("origin") || "";
