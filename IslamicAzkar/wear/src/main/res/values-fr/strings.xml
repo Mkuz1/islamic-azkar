@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Islamic Azkar</string>
+    <string name="tile_label">Prochaine prière et adhkar</string>
+    <string name="complication_label">Prochaine prière</string>
+</resources>
