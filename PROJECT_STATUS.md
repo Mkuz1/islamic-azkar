@@ -1,6 +1,6 @@
 # Islamic Azkar: project status
 
-_Source of truth for this app's claude.ai chat. As of 2026-12-18._
+_Source of truth for this app's claude.ai chat. As of 2026-12-19._
 
 Hisn al-Muslim in Arabic, English and French, MK Glass design, prayer times and home-screen widgets. صدقة جارية عن محمد الكوسا وديمة غنوم وعائلاتهم.
 
@@ -14,6 +14,7 @@ Hisn al-Muslim in Arabic, English and French, MK Glass design, prayer times and 
 | App Store | **iPhone, iPad, Mac, Apple TV and Apple Vision Pro are live**: id6835170109 (iPhone/iPad since 2026-12-01; visionOS 1.0.29 approved and Ready for Sale 2026-12-16; native Mac app 1.0.25 approved and live on the Mac App Store, verified on the store page 2026-12-11: "View in Mac App Store", Mac screenshots). The Developer ID DMG stays as a direct-download alternative |
 | Google Play | **Live in production since 2026-12-08**: https://play.google.com/store/apps/details?id=com.koussa.islamicazkar (all countries; store page verified 2026-12-08). **1.0.29 (build 29) live since 2026-12-15** (checked in Play Console 2026-12-17). **1.0.31 (build 31) published 2026-12-18** (Play Console: production release completed, last published Dec 18). **Google TV: opted in and sent for Google's TV review 2026-12-18** (same production track and bundle as phones; TV banner + 6 TV screenshots in EN/AR/FR). Until Google approves TV, Google TV users keep the direct APK |
 | Microsoft Store | **Live since 2026-12-16**: https://apps.microsoft.com/detail/9P7TPSXP9PXX (1.0.29 package, publisher MKOUSSA; store page verified 2026-12-16). Updates: `windows-store.yml` on `main-d0fcuk` with "submit" ticked. The direct Windows installer stays on the site for people who don't use the Store |
+| Samsung TV | **Ready, not submitted** (2026-12-19): Tizen web app in `IslamicAzkar/tizen/` on `main-d0fcuk` (the LG app with Samsung remote keys, `node IslamicAzkar/webos/build.js --tizen`), Samsung TVs 2018+ (Tizen 4.0+), one 1920×1080 package. Tizen app ID `IsAzkarMK1.IslamicAzkar`, version 1.0.31, signed .wgt. Seller Office listing EN/AR/FR, icons and 4 screenshots in `store/samsung/` |
 | Downloads | Public repo **Mkuz1/islamic-azkar-releases** (`v1.0.25`, 2026-11-19) |
 | Website | **https://islamicazkar.net** (EN/AR/FR landing + **web reader** at `/app/`), deploys from `main-d0fcuk` via `website.yml` to Pages project `islamic-azkar` |
 
@@ -24,6 +25,7 @@ Hisn al-Muslim in Arabic, English and French, MK Glass design, prayer times and 
 
 ## Recent changes
 
+- 2026-12-19: **Samsung TV (Tizen) version ready** (Mohamad asked for Azkar, Mushaf and MK IPTV on Samsung TVs, nothing submitted without his permission): `IslamicAzkar/tizen/` builds the LG app for Tizen (`tizen.js` registers the media keys and closes the app, `config.xml`); the shared `webos/src/tv.js` also takes Back 10009 and pauses the listening when the app goes to the background (LG too). Built on the LG 1.0.31 branch (PR #36). `tizen/test.js` all pass; CI `tizen.yml`. Signed `IsAzkarMK1.IslamicAzkar_1.0.31.wgt`, listing and images in `store/samsung/` (on `main-d0fcuk`).
 - 2026-12-18: **Store listings refreshed for reach** (Mohamad's ask: all features, catchy, fresh screenshots, better search). Google Play (EN/AR/FR): new short + full descriptions covering audio listening, recording your own voice, Umrah guide, prayer times and widgets, sync and Google TV, plus 8 fresh phone screenshots (home, morning adhkar, listen, prayer times, record, Quran and Sunnah, tasbih, Umrah), drawn by the new `store-graphics.yml` workflow from `StoreGraphicsTest` (Robolectric) and copied to `store/{en,ar,fr}/`. Pushed through the Play API (mk-analyst `listing-push`), now in Google's review. App Store keywords (EN/AR/FR) no longer repeat words of the name and add Umrah, Ramadan, ruqyah, Hijri, widget, audio; they go out with the next App Store version (1.0.31 is in review, so its text is locked). Changes on `main-d0fcuk` (PR).
 - 2026-12-18: **Google TV on Google Play: sent for review.** The Play bundle already has the TV layout (tab bar on top, D-pad focus, `LEANBACK_LAUNCHER`, `tv_banner`, touch not required), so no new build: the Android TV form factor (added earlier, never opted in) now uses the same release track as phones, so TV gets 1.0.31 with all current features. Added the TV banner and 6 TV screenshots for the Arabic and French listings (English had them since 2026-11-17; files in `store/tv/` on `main-d0fcuk`) via a one-off Play API job on mk-analyst, then opted in to Android TV and sent the change for review in Play Console. Google checks it against the Android TV quality guidelines. Once approved: switch the Google TV row on islamicazkar.net and koussa.net from the APK to Google Play.
 - 2026-12-18: **Google Play 1.0.31 (build 31) sent for review**: `IslamicAzkar-play.aab` from the v1.0.31 release, production, 100% rollout, release notes from `store/play/WHATS_NEW.md` (en-US, ar, fr-FR). Same route as 1.0.29: Play API draft with the ushaf-play2 service account, then checked and sent in Play Console (only warning: no native debug symbols). 1.0.29 stays live until Google approves.
@@ -48,6 +50,7 @@ Hisn al-Muslim in Arabic, English and French, MK Glass design, prayer times and 
 
 ## Open items
 
+- Samsung TV: not submitted. Needs Mohamad's go and a Samsung Seller Office account (a Public/individual seller can only publish in the US; worldwide needs Partner status). Signed with a Tizen author certificate ("MK Apps", made 2026-12-19, kept with the signing keys); every update must use the same certificate. Installing a test build on a Samsung TV in Developer Mode needs a Samsung certificate instead (Tizen Studio Certificate Manager, Samsung account sign-in).
 - **Google TV review on Play** (sent 2026-12-18): when Google approves, change the Google TV download rows on islamicazkar.net (`tools/build_landing.py` on `main-d0fcuk`) and koussa.net (`MK-APPS/build.py`) to Google Play. If Google rejects, fix from its TV quality report.
 - **PR #2** (deploy from main) and **PR #5** (main-d0fcuk → main) left open on purpose: #2 would deploy main's old site over the live one; #5 would fire App Store/Mac/TV submissions and a release. Recommended: close both.
 - Merge the Microsoft Store site PRs (islamic-azkar into `main-d0fcuk`, MK-APPS), then check the live sites.
