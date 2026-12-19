@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">أذكار إسلامية</string>
+    <string name="tile_label">الصلاة القادمة والأذكار</string>
+    <string name="complication_label">الصلاة القادمة</string>
+</resources>

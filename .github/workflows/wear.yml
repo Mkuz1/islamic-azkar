@@ -1,0 +1,138 @@
+# Wear OS watch app (IslamicAzkar/wear, its own Gradle build).
+#  - Every push that touches the watch app, or the phone files it shares: debug APK, unit tests and
+#    round-screen screenshots (artifacts, kept 3 days).
+#  - Run by hand with "signed" ticked: a release App Bundle and APK signed with the Play upload key,
+#    attached to a private draft release "wear-v<version>" in this repository. Nothing is sent to Google Play.
+name: Wear OS
+
+on:
+  workflow_dispatch:
+    inputs:
+      signed:
+        description: "Build the signed release bundle for Google Play (no upload to Play)"
+        type: boolean
+        default: false
+  push:
+    branches: [main, "main-*"]
+    paths:
+      - "IslamicAzkar/wear/**"
+      - "IslamicAzkar/app/src/main/assets/azkar.json"
+      - "IslamicAzkar/app/src/main/java/com/koussa/islamicazkar/data/Azkar.kt"
+      - "IslamicAzkar/app/src/main/java/com/koussa/islamicazkar/data/Prayer.kt"
+      - "IslamicAzkar/app/src/main/java/com/koussa/islamicazkar/data/Locator.kt"
+      - "IslamicAzkar/app/src/main/java/com/koussa/islamicazkar/data/Settings.kt"
+      - "IslamicAzkar/app/src/main/java/com/koussa/islamicazkar/i18n/Strings.kt"
+      - "IslamicAzkar/app/src/main/java/com/koussa/islamicazkar/i18n/More.kt"
+      - ".github/workflows/wear.yml"
+  pull_request:
+    paths: ["IslamicAzkar/wear/**", ".github/workflows/wear.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wear-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UPLOAD_CERT_SHA256: 25f7c4e6493965e99e62586e699bff3727da15d431ca7119671b33c90bd24eee
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: IslamicAzkar/wear
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - name: SDK packages
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.1" > /dev/null
+      - name: Build and test
+        run: ./gradlew --no-daemon assembleDebug testDebugUnitTest -Proborazzi.test.record=true
+      - name: Check the watch manifest
+        run: |
+          AAPT2="$ANDROID_HOME/build-tools/35.0.1/aapt2"
+          APK=build/outputs/apk/debug/IslamicAzkarWear-debug.apk
+          "$AAPT2" dump badging "$APK" | head -3
+          "$AAPT2" dump badging "$APK" | grep -q "uses-feature: name='android.hardware.type.watch'" || { echo "::error::missing watch feature"; exit 1; }
+          "$AAPT2" dump xmltree --file AndroidManifest.xml "$APK" | grep -A1 'com.google.android.wearable.standalone' | grep -q 'true' || { echo "::error::not standalone"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        continue-on-error: true
+        with:
+          name: wear-debug
+          retention-days: 3
+          path: |
+            IslamicAzkar/wear/build/outputs/apk/debug/*.apk
+            IslamicAzkar/wear/build/shots/*.png
+            IslamicAzkar/wear/build/reports/tests/
+
+  signed:
+    if: github.event_name == 'workflow_dispatch' && inputs.signed
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: IslamicAzkar/wear
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - name: Upload key
+        env:
+          KS: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
+          ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KS" ] || [ -z "$KS_PASS" ] || [ -z "$ALIAS" ] || [ -z "$KEY_PASS" ]; then
+            echo "::error::Add the UPLOAD_KEYSTORE_BASE64, UPLOAD_KEYSTORE_PASSWORD, UPLOAD_KEY_ALIAS and UPLOAD_KEY_PASSWORD secrets."; exit 1
+          fi
+          # build.gradle.kts reads ../../upload-key/keystore.properties (the repository root's upload-key/).
+          mkdir -p ../../upload-key
+          echo "$KS" | base64 -d > ../../upload-key/upload.jks
+          {
+            echo "storeFile=$(cd ../../upload-key && pwd)/upload.jks"
+            echo "storePassword=$KS_PASS"
+            echo "keyAlias=$ALIAS"
+            echo "keyPassword=$KEY_PASS"
+          } > ../../upload-key/keystore.properties
+      - name: SDK packages
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.1" > /dev/null
+      - name: Build
+        run: ./gradlew --no-daemon bundleRelease assembleRelease
+      - name: Check signature
+        run: |
+          BT="$ANDROID_HOME/build-tools/35.0.1"
+          APK=build/outputs/apk/release/IslamicAzkarWear-release.apk
+          AAB=build/outputs/bundle/release/IslamicAzkarWear-release.aab
+          "$BT/apksigner" verify --print-certs "$APK" | tee certs.txt
+          grep -qi "SHA-256 digest: $UPLOAD_CERT_SHA256" certs.txt || { echo "::error::APK is not signed with the upload key"; exit 1; }
+          keytool -printcert -jarfile "$AAB" | tr -d ':' | grep -qi "$UPLOAD_CERT_SHA256" || { echo "::error::App Bundle is not signed with the upload key"; exit 1; }
+          "$BT/aapt2" dump badging "$APK" | head -1 | tee badging.txt
+          mkdir -p ../../out
+          cp "$APK" ../../out/IslamicAzkar-wear.apk
+          cp "$AAB" ../../out/IslamicAzkar-wear.aab
+      - name: Remove the key
+        if: always()
+        run: rm -rf ../../upload-key
+      - name: Attach to the private draft release
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' IslamicAzkar/wear/build.gradle.kts)
+          T="wear-v$V"
+          gh release view "$T" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1 \
+            || gh release create "$T" -R "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" --title "Wear OS $V" --notes "Islamic Azkar for Wear OS $V. For the Wear OS track in Google Play Console; not uploaded to Play by this workflow."
+          gh release upload "$T" out/IslamicAzkar-wear.aab out/IslamicAzkar-wear.apk -R "$GITHUB_REPOSITORY" --clobber
