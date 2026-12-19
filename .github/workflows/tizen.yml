@@ -1,0 +1,30 @@
+# Samsung TV (Tizen): builds IslamicAzkar/tizen/dist from the LG app's screens and runs its checks in Chromium.
+# Signing (.wgt) needs the MK Apps Samsung TV author certificate, so it is done with tizen/package.sh, not here.
+name: Tizen
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "main-*", "claude/**"]
+    paths: ["IslamicAzkar/webos/**", "IslamicAzkar/tizen/**", "website/data/**", "website/prayer.js", ".github/workflows/tizen.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build and test
+        working-directory: IslamicAzkar/webos
+        run: |
+          npm install --no-audit --no-fund
+          npm install --no-save --no-audit --no-fund playwright@1.65.0
+          npx playwright install --with-deps chromium
+          node build.js --tizen
+          node ../tizen/test.js

@@ -7,7 +7,12 @@ const ROOT = path.join(__dirname, "..", "..");
 // `node build.js --fhd` makes dist-fhd/, the 1280×720 package LG needs for Full HD TVs (same screens, drawn at 1920×1080
 // and scaled to 2/3 by tv.css); without it, dist/ is the 1920×1080 package for 4K TVs.
 const FHD = process.argv.includes("--fhd");
-const WEB = path.join(ROOT, "website"), SRC = path.join(__dirname, "src"), OUT = path.join(__dirname, FHD ? "dist-fhd" : "dist");
+// `node build.js --tizen` makes ../tizen/dist/, the Samsung TV (Tizen) app: the same screens and data, with
+// ../tizen/tizen.js (remote keys, exit) in place of LG's webOSTV.js and a config.xml in place of appinfo.json.
+const TIZEN = process.argv.includes("--tizen");
+const TZ = path.join(__dirname, "..", "tizen");
+const WEB = path.join(ROOT, "website"), SRC = path.join(__dirname, "src");
+const OUT = TIZEN ? path.join(TZ, "dist") : path.join(__dirname, FHD ? "dist-fhd" : "dist");
 const pkg = require("./package.json");
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(path.join(OUT, "fonts"), { recursive: true });
@@ -47,15 +52,23 @@ async function audioIndex() {
   fs.writeFileSync(path.join(OUT, "app.js"), out.code);
 
   const html = fs.readFileSync(path.join(SRC, "index.html"), "utf8");
-  fs.writeFileSync(path.join(OUT, "index.html"), FHD ? html.replace("width=1920, height=1080", "width=1280, height=720") : html);
+  fs.writeFileSync(path.join(OUT, "index.html"), FHD ? html.replace("width=1920, height=1080", "width=1280, height=720")
+    : TIZEN ? html.replace('<script src="webOSTV.js"></script>', '<script src="tizen.js"></script>') : html);
   fs.copyFileSync(path.join(SRC, "tv.css"), path.join(OUT, "tv.css"));
-  fs.copyFileSync(path.join(__dirname, "lib", "webOSTV.js"), path.join(OUT, "webOSTV.js"));   // LG's library (Apache 2.0)
+  if (TIZEN) fs.copyFileSync(path.join(TZ, "tizen.js"), path.join(OUT, "tizen.js"));
+  else fs.copyFileSync(path.join(__dirname, "lib", "webOSTV.js"), path.join(OUT, "webOSTV.js"));   // LG's library (Apache 2.0)
   for (const f of ["amiri_regular.ttf", "amiri_bold.ttf", "ibmplexsansarabic_medium.ttf", "ibmplexsansarabic_semibold.ttf", "inter.ttf"]) {
     fs.copyFileSync(path.join(WEB, "fonts", f), path.join(OUT, "fonts", f));
   }
   for (const f of ["icon.png", "largeIcon.png"]) fs.copyFileSync(path.join(__dirname, "assets", f), path.join(OUT, f));
-  fs.copyFileSync(path.join(__dirname, "assets", FHD ? "splash-1280x720.png" : "splash.png"), path.join(OUT, "splash.png"));
+  if (!TIZEN) fs.copyFileSync(path.join(__dirname, "assets", FHD ? "splash-1280x720.png" : "splash.png"), path.join(OUT, "splash.png"));
 
+  if (TIZEN) {
+    fs.copyFileSync(path.join(TZ, "assets", "icon-512x423.png"), path.join(OUT, "tizen-icon.png"));
+    fs.writeFileSync(path.join(OUT, "config.xml"), fs.readFileSync(path.join(TZ, "config.xml.in"), "utf8").replace("@VERSION@", pkg.version));
+    console.log(`tizen/dist/ ready (1920x1080): ${pkg.version}, ${azkar.chapters.length} chapters, ${Object.keys(audio).length} recordings indexed`);
+    return;
+  }
   const appinfo = {
     id: "com.koussa.islamicazkar",
     version: pkg.version,
