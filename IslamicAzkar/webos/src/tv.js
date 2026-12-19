@@ -193,6 +193,7 @@
     // On the home screen: the TV's own behaviour (webOSTV.js): its exit popup on webOS 6 and later,
     // the Home launcher before. Elsewhere (a browser, for testing) the app's own popup.
     if (window.PalmSystem && window.webOS && webOS.platformBack) { stopListening(); webOS.platformBack(); return; }
+    // Samsung TVs (Tizen) and browsers: the app's own popup; Exit closes the app (tizen.js: TV_EXIT).
     exitAsk = true; render();
   }
   function setTab(next) { remember(); tab = next; render(); }
@@ -441,11 +442,14 @@
     try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
     const m = main();
     if (!m || !m.contains(el)) return;
-    const r = el.getBoundingClientRect(), top = 60, bottom = innerHeight - (document.querySelector(".now-playing") ? 170 : 60);
+    // S: the screen's scale (2/3 in the Full HD package, where tv.css shrinks the 1920×1080 layout); the
+    // rectangles are on screen, scrollTop is in layout pixels.
+    const S = Math.min(1, (window.innerWidth || 1920) / 1920);
+    const r = el.getBoundingClientRect(), top = 60 * S, bottom = innerHeight - (document.querySelector(".now-playing") ? 170 : 60) * S;
     let delta = 0;
     if (el.closest(".tabs")) delta = -m.scrollTop;
-    else if (r.top < top) delta = r.top - top;
-    else if (r.bottom > bottom) delta = Math.min(r.bottom - bottom, r.top - top);
+    else if (r.top < top) delta = (r.top - top) / S;
+    else if (r.bottom > bottom) delta = Math.min(r.bottom - bottom, r.top - top) / S;
     if (delta) { if (instant) m.scrollTop += delta; else m.scrollBy({ top: delta, behavior: "smooth" }); }
   }
   function focusables() {
@@ -462,10 +466,12 @@
       if (el === a) return;
       const r = el.getBoundingClientRect();
       let primary, ortho;
-      if (dir === "down") { primary = r.top - c.bottom; ortho = gap(r.left, r.right, c.left, c.right); if (r.top < c.top + 4) return; }
-      else if (dir === "up") { primary = c.top - r.bottom; ortho = gap(r.left, r.right, c.left, c.right); if (r.bottom > c.bottom - 4) return; }
-      else if (dir === "right") { primary = r.left - c.right; ortho = gap(r.top, r.bottom, c.top, c.bottom); if (r.left < c.left + 4) return; }
-      else { primary = c.left - r.right; ortho = gap(r.top, r.bottom, c.top, c.bottom); if (r.right > c.right - 4) return; }
+      // Centres, not edges: the focused item is scaled up (1.05), so its edges stick out past its row's.
+      const ry = (r.top + r.bottom) / 2, cy = (c.top + c.bottom) / 2, rx = (r.left + r.right) / 2, cx = (c.left + c.right) / 2;
+      if (dir === "down") { primary = r.top - c.bottom; ortho = gap(r.left, r.right, c.left, c.right); if (ry < cy + 4) return; }
+      else if (dir === "up") { primary = c.top - r.bottom; ortho = gap(r.left, r.right, c.left, c.right); if (ry > cy - 4) return; }
+      else if (dir === "right") { primary = r.left - c.right; ortho = gap(r.top, r.bottom, c.top, c.bottom); if (rx < cx + 4) return; }
+      else { primary = c.left - r.right; ortho = gap(r.top, r.bottom, c.top, c.bottom); if (rx > cx - 4) return; }
       const score = Math.max(primary, 0) + ortho * 3;
       if (score < bestScore) { bestScore = score; best = el; }
     });
@@ -473,11 +479,11 @@
   }
   const gap = (a1, a2, b1, b2) => a2 < b1 ? b1 - a2 : b2 < a1 ? a1 - b2 : 0;
 
-  const KEY = { LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40, OK: 13, BACK: 461, ESC: 27, BACKSPACE: 8, PLAY: 415, PAUSE: 19, PLAYPAUSE: 10252, STOP: 413, FF: 417, RW: 412 };
+  const KEY = { LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40, OK: 13, BACK: 461, BACK_TIZEN: 10009, ESC: 27, BACKSPACE: 8, PLAY: 415, PAUSE: 19, PLAYPAUSE: 10252, STOP: 413, FF: 417, RW: 412 };
   document.addEventListener("keydown", e => {
     const a = document.activeElement, r = cur(), k = e.keyCode;
     const typing = a && a.tagName === "INPUT" && !a.readOnly;
-    if (k === KEY.BACK || k === KEY.ESC || (k === KEY.BACKSPACE && !typing)) { e.preventDefault(); back(); return; }
+    if (k === KEY.BACK || k === KEY.BACK_TIZEN || k === KEY.ESC || (k === KEY.BACKSPACE && !typing)) { e.preventDefault(); back(); return; }
     if (typing) {
       if (k === KEY.OK) { e.preventDefault(); a.blur(); if (normCode(a.value).length === 12) act("link"); }
       if (k === KEY.UP || k === KEY.DOWN) { e.preventDefault(); a.blur(); move(k === KEY.UP ? "up" : "down"); }
@@ -519,6 +525,8 @@
       if (!a.disabled && a.dataset.act) act(a.dataset.act);
     }
   });
+  // The app goes to the background (Home, Source, another app): the listening pauses, as on the Apple TV.
+  document.addEventListener("visibilitychange", () => { if (document.hidden && L.active && !L.paused) pauseListening(); });
   // The Magic Remote's pointer: hovering focuses, clicking presses.
   app.addEventListener("mouseover", e => {
     const el = e.target.closest && e.target.closest(".f");
@@ -555,7 +563,7 @@
     const [name, arg] = a.split(":");
     const r = cur();
     switch (name) {
-      case "exit": stopListening(); window.close(); break;
+      case "exit": stopListening(); if (window.TV_EXIT) window.TV_EXIT(); else window.close(); break;
       case "stay": exitAsk = false; render(); break;
       case "tab": stacks[arg] = []; if (arg === tab) render(); else setTab(arg); break;
       case "cat": push({ type: "category", key: arg }); break;
