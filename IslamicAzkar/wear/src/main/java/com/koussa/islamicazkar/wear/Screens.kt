@@ -62,6 +62,11 @@ fun rememberNow() = produceState(System.currentTimeMillis()) {
     while (true) { delay(20_000); value = System.currentTimeMillis() }
 }
 
+/** Keeps list items clear of the round edge and the scroll indicator. */
+fun androidx.compose.foundation.layout.PaddingValues.withSides() = androidx.compose.foundation.layout.PaddingValues(
+    top = calculateTopPadding(), bottom = calculateBottomPadding(), start = 12.dp, end = 12.dp,
+)
+
 @Composable
 private fun Header(text: String) {
     ListHeader { Text(text, textAlign = TextAlign.Center, maxLines = 2) }
@@ -84,7 +89,7 @@ fun HomeScreen(nav: NavHostController) {
     val eveningFirst = due == Reading.Evening
 
     ScreenScaffold(scrollState = state) { padding ->
-        ScalingLazyColumn(state = state, contentPadding = padding, modifier = Modifier.fillMaxWidth()) {
+        ScalingLazyColumn(state = state, contentPadding = padding.withSides(), modifier = Modifier.fillMaxWidth()) {
             item {
                 Text(
                     HijriText.today(ctx, lang, now), style = MaterialTheme.typography.labelSmall,
@@ -183,7 +188,7 @@ fun CategoriesScreen(nav: NavHostController) {
     val data = remember { AzkarRepository.get(ctx) }
     val state = rememberScalingLazyListState()
     ScreenScaffold(scrollState = state) { padding ->
-        ScalingLazyColumn(state = state, contentPadding = padding) {
+        ScalingLazyColumn(state = state, contentPadding = padding.withSides()) {
             item { Header(s.categories) }
             items(data.categories) { c ->
                 FilledTonalButton(
@@ -205,7 +210,7 @@ fun ChaptersScreen(nav: NavHostController, cat: String) {
     val chapters = remember(cat) { data.categories.firstOrNull { it.key == cat }?.chapterIds.orEmpty().mapNotNull { data.chapterById[it] } }
     val state = rememberScalingLazyListState()
     ScreenScaffold(scrollState = state) { padding ->
-        ScalingLazyColumn(state = state, contentPadding = padding) {
+        ScalingLazyColumn(state = state, contentPadding = padding.withSides()) {
             item { Header(s.category(cat)) }
             items(chapters) { c ->
                 FilledTonalButton(
@@ -230,7 +235,7 @@ fun TimesScreen(nav: NavHostController) {
     val place = settings.place
     val state = rememberScalingLazyListState()
     ScreenScaffold(scrollState = state) { padding ->
-        ScalingLazyColumn(state = state, contentPadding = padding) {
+        ScalingLazyColumn(state = state, contentPadding = padding.withSides()) {
             item { Header(m.prayerTimes) }
             if (place == null) {
                 item {
@@ -282,7 +287,7 @@ fun SettingsScreen(nav: NavHostController) {
     val s = strings(lang); val m = more(lang); val w = wear(lang)
     val state = rememberScalingLazyListState()
     ScreenScaffold(scrollState = state) { padding ->
-        ScalingLazyColumn(state = state, contentPadding = padding) {
+        ScalingLazyColumn(state = state, contentPadding = padding.withSides()) {
             item { Header(s.settings) }
             item { Text(s.language, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             items(listOf(Lang.AR to "العربية", Lang.EN to "English", Lang.FR to "Français")) { (l, name) ->
@@ -339,7 +344,7 @@ fun MethodScreen(onDone: () -> Unit) {
     val m = more(settings.lang)
     val state = rememberScalingLazyListState(initialCenterItemIndex = settings.method + 1)
     ScreenScaffold(scrollState = state) { padding ->
-        ScalingLazyColumn(state = state, contentPadding = padding) {
+        ScalingLazyColumn(state = state, contentPadding = padding.withSides()) {
             item { Header(m.method) }
             items(CalcMethod.entries.toList()) { method ->
                 RadioButton(
@@ -374,7 +379,7 @@ fun PlaceScreen(onDone: () -> Unit) {
     }
     val state = rememberScalingLazyListState()
     ScreenScaffold(scrollState = state) { padding ->
-        ScalingLazyColumn(state = state, contentPadding = padding) {
+        ScalingLazyColumn(state = state, contentPadding = padding.withSides()) {
             item { Header(m.location) }
             item {
                 Button(

@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -54,7 +55,7 @@ import com.koussa.islamicazkar.i18n.num
 import com.koussa.islamicazkar.i18n.strings
 import kotlin.math.abs
 
-private val ArabicText = TextStyle(fontFamily = Amiri, fontSize = 18.sp, lineHeight = 30.sp, textDirection = TextDirection.Rtl, textAlign = TextAlign.Center)
+private val ArabicText = TextStyle(fontFamily = Amiri, fontSize = 18.sp, lineHeight = 36.sp, textDirection = TextDirection.Rtl, textAlign = TextAlign.Center)
 
 // MARK: Reader: one dhikr at a time, the edge button counts its repetitions
 
@@ -98,7 +99,7 @@ fun ReaderScreen(key: String, onDone: () -> Unit) {
     PinnedButtonScreen(
         state = state,
         button = {
-            EdgeButton(onClick = count, buttonSize = EdgeButtonSize.Medium) {
+            EdgeButton(onClick = count, buttonSize = EdgeButtonSize.Small) {
                 Text(
                     if (left > 1) lang.num(left) else s.completed,
                     fontSize = if (left > 1) 22.sp else 16.sp, fontWeight = FontWeight.Bold,
@@ -154,8 +155,13 @@ private fun PinnedButtonScreen(
     content: @Composable (androidx.compose.foundation.layout.PaddingValues) -> Unit,
 ) {
     ScreenScaffold(scrollState = state) { padding ->
-        content(androidx.compose.foundation.layout.PaddingValues(top = maxOf(padding.calculateTopPadding(), 30.dp), start = 12.dp, end = 12.dp, bottom = 88.dp))
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) { button() }
+        // The list ends above the button (it never scrolls behind it), so text and button never overlap.
+        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
+                content(androidx.compose.foundation.layout.PaddingValues(top = maxOf(padding.calculateTopPadding(), 30.dp), start = 12.dp, end = 12.dp, bottom = 8.dp))
+            }
+            button()
+        }
     }
 }
 
@@ -167,11 +173,11 @@ private fun DoneView(reading: Reading, streak: Int, onDone: () -> Unit) {
     val state = rememberTransformingLazyColumnState()
     PinnedButtonScreen(
         state = state,
-        button = { EdgeButton(onClick = onDone, buttonSize = EdgeButtonSize.Small) { Text(s.alhamdulillah) } },
+        button = { EdgeButton(onClick = onDone, buttonSize = EdgeButtonSize.Medium) { Text(s.alhamdulillah, maxLines = 2, fontSize = 14.sp, textAlign = TextAlign.Center) } },
     ) { padding ->
         TransformingLazyColumn(state = state, contentPadding = padding) {
             item { Text(s.congratsTitle, color = Brand.gold, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 16.dp)) }
-            item { Text(COMPLETION_PRAYER, style = ArabicText.copy(fontSize = 16.sp, lineHeight = 26.sp), color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(horizontal = 14.dp)) }
+            item { Text(COMPLETION_PRAYER, style = ArabicText.copy(fontSize = 16.sp, lineHeight = 32.sp), color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(horizontal = 14.dp)) }
             if (lang != Lang.AR) item {
                 Text(s.prayerMeaning, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 18.dp))
             }
@@ -225,7 +231,7 @@ fun TasbihScreen() {
         )
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center, modifier = Modifier.padding(22.dp)) {
             Text(
-                TasbihPhrases.ar[phrase], style = ArabicText.copy(fontSize = 19.sp, lineHeight = 28.sp), color = Brand.gold, maxLines = 2,
+                TasbihPhrases.ar[phrase], style = ArabicText.copy(fontSize = 19.sp, lineHeight = 34.sp), color = Brand.gold, maxLines = 2,
                 modifier = Modifier.clip(CircleShape).clickable {
                     settings.setTasbih(count = 0, phrase = (phrase + 1) % TasbihPhrases.ar.size)
                     Haptics.tick(ctx)
