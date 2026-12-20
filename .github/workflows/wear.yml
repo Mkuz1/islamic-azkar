@@ -1,8 +1,9 @@
 # Wear OS watch app (IslamicAzkar/wear, its own Gradle build).
 #  - Every push that touches the watch app, or the phone files it shares: debug APK, unit tests and
 #    round-screen screenshots (artifacts, kept 3 days).
-#  - Run by hand with "signed" ticked: a release App Bundle and APK signed with the Play upload key,
-#    attached to a private draft release "wear-v<version>" in this repository. Nothing is sent to Google Play.
+#  - Run by hand with "signed" ticked, or push a change to store/wear/SIGN: a release App Bundle and APK signed
+#    with the Play upload key, attached to a private draft release "wear-v<version>" in this repository and
+#    pushed to the branch "wear-bundle" (the cloud can't download artifacts). Nothing is sent to Google Play.
 name: Wear OS
 
 on:
@@ -13,8 +14,9 @@ on:
         type: boolean
         default: false
   push:
-    branches: [main, "main-*"]
+    branches: [main, "main-*", "claude/**"]
     paths:
+      - "store/wear/SIGN"
       - "IslamicAzkar/wear/**"
       - "IslamicAzkar/app/src/main/assets/azkar.json"
       - "IslamicAzkar/app/src/main/java/com/koussa/islamicazkar/data/Azkar.kt"
@@ -74,7 +76,7 @@ jobs:
             IslamicAzkar/wear/build/reports/tests/
 
   signed:
-    if: github.event_name == 'workflow_dispatch' && inputs.signed
+    if: (github.event_name == 'workflow_dispatch' && inputs.signed) || (github.event_name == 'push' && contains(toJSON(github.event.commits), 'store/wear/SIGN'))
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -136,3 +138,13 @@ jobs:
           gh release view "$T" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1 \
             || gh release create "$T" -R "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" --title "Wear OS $V" --notes "Islamic Azkar for Wear OS $V. For the Wear OS track in Google Play Console; not uploaded to Play by this workflow."
           gh release upload "$T" out/IslamicAzkar-wear.aab out/IslamicAzkar-wear.apk -R "$GITHUB_REPOSITORY" --clobber
+      - name: Push the files to the wear-bundle branch
+        working-directory: out
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum IslamicAzkar-wear.aab IslamicAzkar-wear.apk > SHA256SUMS
+          cp ../IslamicAzkar/wear/badging.txt . 2>/dev/null || true
+          git init -q && git checkout -q -b wear-bundle && git add -f . \
+            && git -c user.name=ci -c user.email=ci@localhost commit -qm "Signed Wear OS bundle ${GITHUB_SHA::7}" \
+            && git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" wear-bundle
