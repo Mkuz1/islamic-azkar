@@ -1,7 +1,7 @@
 # LG TV (webOS): builds the app from IslamicAzkar/webos (its screens, with the website's latest azkar,
 # prayer times and fonts), packages the .ipk with ares-package and takes its screenshots (1920×1080,
-# ar/en/fr). Outputs the "webos" artifact: the .ipk to install with Developer Mode or submit in the
-# LG Seller Lounge, and the screenshots.
+# ar/en/fr). Outputs the "webos" artifact: the two .ipk files to install with Developer Mode or submit in
+# the LG Seller Lounge (out/ = 1920×1080 for 4K TVs, out-fhd/ = 1280×720 for Full HD TVs), and the screenshots.
 name: webOS
 
 on:
@@ -30,7 +30,9 @@ jobs:
           npm install --no-audit --no-fund
           node build.js
           npx ares-package dist -o out --no-minify
-          ls -l out
+          node build.js --fhd
+          npx ares-package dist-fhd -o out-fhd --no-minify
+          ls -l out out-fhd
       - name: Screenshots
         run: |
           npm install --no-save --no-audit --no-fund playwright@1.65.0
@@ -40,7 +42,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: webos
+          retention-days: 7
           path: |
             IslamicAzkar/webos/out/*.ipk
+            IslamicAzkar/webos/out-fhd/*.ipk
             IslamicAzkar/webos/out/ux_scenario.pdf
             IslamicAzkar/webos/shots/*.png

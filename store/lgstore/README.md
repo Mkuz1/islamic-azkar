@@ -2,9 +2,11 @@
 
 Everything the submission asks for, for app ID `com.koussa.islamicazkar`:
 
-- **Package:** the `.ipk` from the "webOS" GitHub Actions run (artifact "webos"), or
-  `cd IslamicAzkar/webos && npm install && npm run package` (out/).
-- **Title and description** (English, Arabic, French): `listing.json`.
+- **Packages:** two `.ipk` files of the same version from the "webOS" GitHub Actions run (artifact "webos"),
+  or `cd IslamicAzkar/webos && npm install && npm run package && npm run package:fhd`: `out/` is
+  1920×1080 (4K TVs), `out-fhd/` is 1280×720 (Full HD TVs). Upload both in File Upload, one row per resolution.
+- **Title and description** (English, Arabic, French, and Russian for the LG store only: LG asks for it to
+  sell in Russia; the app itself stays ar/en/fr): `listing.json`.
 - **Store icon** 400×400: `icon_400x400.png` (square, opaque, square corners). The package carries
   its own 80×80 and 130×130 icons and the 1920×1080 splash screen.
 - **Screenshots** 1920×1080, eight screens per language: `screenshots/`.

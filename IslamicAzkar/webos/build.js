@@ -4,7 +4,10 @@
 // `npm run package` then makes the .ipk with ares-package (out/).
 const fs = require("fs"), path = require("path");
 const ROOT = path.join(__dirname, "..", "..");
-const WEB = path.join(ROOT, "website"), SRC = path.join(__dirname, "src"), OUT = path.join(__dirname, "dist");
+// `node build.js --fhd` makes dist-fhd/, the 1280×720 package LG needs for Full HD TVs (same screens, drawn at 1920×1080
+// and scaled to 2/3 by tv.css); without it, dist/ is the 1920×1080 package for 4K TVs.
+const FHD = process.argv.includes("--fhd");
+const WEB = path.join(ROOT, "website"), SRC = path.join(__dirname, "src"), OUT = path.join(__dirname, FHD ? "dist-fhd" : "dist");
 const pkg = require("./package.json");
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(path.join(OUT, "fonts"), { recursive: true });
@@ -43,13 +46,15 @@ async function audioIndex() {
   const out = await esbuild.transform(joined, { target: "chrome53", loader: "js", legalComments: "none" });
   fs.writeFileSync(path.join(OUT, "app.js"), out.code);
 
-  fs.copyFileSync(path.join(SRC, "index.html"), path.join(OUT, "index.html"));
+  const html = fs.readFileSync(path.join(SRC, "index.html"), "utf8");
+  fs.writeFileSync(path.join(OUT, "index.html"), FHD ? html.replace("width=1920, height=1080", "width=1280, height=720") : html);
   fs.copyFileSync(path.join(SRC, "tv.css"), path.join(OUT, "tv.css"));
   fs.copyFileSync(path.join(__dirname, "lib", "webOSTV.js"), path.join(OUT, "webOSTV.js"));   // LG's library (Apache 2.0)
   for (const f of ["amiri_regular.ttf", "amiri_bold.ttf", "ibmplexsansarabic_medium.ttf", "ibmplexsansarabic_semibold.ttf", "inter.ttf"]) {
     fs.copyFileSync(path.join(WEB, "fonts", f), path.join(OUT, "fonts", f));
   }
-  for (const f of ["icon.png", "largeIcon.png", "splash.png"]) fs.copyFileSync(path.join(__dirname, "assets", f), path.join(OUT, f));
+  for (const f of ["icon.png", "largeIcon.png"]) fs.copyFileSync(path.join(__dirname, "assets", f), path.join(OUT, f));
+  fs.copyFileSync(path.join(__dirname, "assets", FHD ? "splash-1280x720.png" : "splash.png"), path.join(OUT, "splash.png"));
 
   const appinfo = {
     id: "com.koussa.islamicazkar",
@@ -62,12 +67,12 @@ async function audioIndex() {
     largeIcon: "largeIcon.png",
     splashBackground: "splash.png",
     bgColor: "#0a1c15",
-    resolution: "1920x1080",
+    resolution: FHD ? "1280x720" : "1920x1080",
     disableBackHistoryAPI: true,
     requiredMemory: 120,
     requiredACG: [],   // no Luna (system) APIs: only the web and its own storage
   };
   fs.writeFileSync(path.join(OUT, "appinfo.json"), JSON.stringify(appinfo, null, 2) + "\n");
   const size = fs.readdirSync(OUT).reduce((a, f) => a + (fs.statSync(path.join(OUT, f)).isFile() ? fs.statSync(path.join(OUT, f)).size : 0), 0);
-  console.log(`dist/ ready: ${pkg.version}, ${azkar.chapters.length} chapters, ${Object.keys(audio).length} recordings indexed, ${(size / 1e6).toFixed(1)} MB (fonts apart)`);
+  console.log(`${path.basename(OUT)}/ ready (${appinfo.resolution}): ${pkg.version}, ${azkar.chapters.length} chapters, ${Object.keys(audio).length} recordings indexed, ${(size / 1e6).toFixed(1)} MB (fonts apart)`);
 })().catch(e => { console.error(e); process.exit(1); });
