@@ -144,6 +144,12 @@
   // islamicazkar.net/download/* always redirects to the newest file on GitHub (see _redirects).
   const DL = /(^|\.)islamicazkar\.net$/.test(location.hostname) ? "" : "https://islamicazkar.net";
   const APK_URL = DL + "/download/android";
+  // Esc closes the sheet on top (city picker, settings, share), as a tap outside it does.
+  document.addEventListener("keydown", ev => {
+    if (ev.key !== "Escape") return;
+    const top = [...document.querySelectorAll(".scrim")].pop();
+    if (top) top.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  });
   const DMG_URL = DL + "/download/mac";
   const WIN_URL = DL + "/download/windows";
   const SYNC_URL = /(^|\.)islamicazkar\.net$|\.pages\.dev$/.test(location.hostname) ? "/sync" : "https://islamicazkar.net/sync";
@@ -301,23 +307,15 @@
           <div class="promo glass app-card">
             <div class="app-head"><img src="img/icon.png" alt=""><div><b>Islamic Azkar</b><p>${t.appText}</p></div></div>
             <div class="app-acts">
-              <a class="pill primary press" href="${APK_URL}" rel="noopener">${svg("download")}${t.apk}</a>
-              <button class="pill press" id="join-toggle" aria-expanded="false" aria-controls="join">${svg("mail")}${t.join}</button>
+              <a class="pill primary press" href="https://play.google.com/store/apps/details?id=com.koussa.islamicazkar" rel="noopener">${svg("download")}Google Play</a>
+              <a class="pill primary press" href="https://apps.apple.com/app/id6835170109" rel="noopener">${svg("download")}App Store</a>
             </div>
+            <div class="app-acts" style="margin-top:10px"><a class="pill press" href="${APK_URL}" rel="noopener">${svg("download")}${t.apk}</a></div>
             <small class="apk-note">${t.apkNote}</small>
             <div class="app-acts" style="margin-top:10px"><a class="pill press" href="${DMG_URL}" rel="noopener">${svg("download")}${t.mac}</a></div>
             <small class="apk-note">${t.macNote}</small>
-            <div class="app-acts" style="margin-top:10px"><a class="pill press" href="${WIN_URL}" rel="noopener">${svg("download")}${t.win}</a></div>
+            <div class="app-acts" style="margin-top:10px"><a class="pill press" href="https://apps.microsoft.com/detail/9P7TPSXP9PXX" rel="noopener">${svg("download")}Microsoft Store</a><a class="pill press" href="${WIN_URL}" rel="noopener">${svg("download")}${t.win}</a></div>
             <small class="apk-note">${t.winNote}</small>
-            <form id="join" class="join" hidden novalidate>
-              <p>${t.joinText}</p>
-              <div class="join-row">
-                <input type="email" name="email" required autocomplete="email" inputmode="email" dir="ltr" placeholder="${t.emailPh}" aria-label="Gmail">
-                <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
-                <button class="pill primary press" type="submit">${t.send}</button>
-              </div>
-              <small class="join-msg" role="status"></small>
-            </form>
           </div>
           <a class="promo glass press" href="https://www.mushafapp.com" target="_blank" rel="noopener"><span class="mushaf">مصحف</span><div><b style="color:var(--text)">${t.mushaf}</b><p>${t.mushafText}</p><span style="font-weight:650">${t.mushafCta}</span></div></a>
         </div>
