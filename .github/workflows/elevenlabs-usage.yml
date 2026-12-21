@@ -1,0 +1,29 @@
+# Shows the ElevenLabs plan and how many credits are used and left this month (key in the ELEVENLABS_API_KEY
+# secret). Only account numbers are printed, never the key.
+name: ElevenLabs usage
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main-*"]
+    paths: [".github/workflows/elevenlabs-usage.yml"]
+
+jobs:
+  usage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read the subscription
+        env: { ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}" }
+        run: |
+          curl -sf -H "xi-api-key: $ELEVENLABS_API_KEY" https://api.elevenlabs.io/v1/user/subscription | python3 -c '
+          import json, sys, datetime
+          s = json.load(sys.stdin)
+          keys = ("tier", "status", "billing_period", "character_count", "character_limit",
+                  "next_character_count_reset_unix", "can_extend_character_limit", "allowed_to_extend_character_limit",
+                  "max_character_limit_extension", "voice_slots_used", "voice_limit", "professional_voice_limit",
+                  "currency", "has_open_invoices")
+          for k in keys:
+              v = s.get(k)
+              if k.endswith("_unix") and v: v = datetime.datetime.utcfromtimestamp(v).isoformat() + "Z"
+              print(f"{k}: {v}")
+          print("credits left:", (s.get("character_limit") or 0) - (s.get("character_count") or 0))'
