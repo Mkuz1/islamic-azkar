@@ -1,7 +1,6 @@
 # Islamic Azkar: project status
 
-_Source of truth for this app's claude.ai chat. As of 2026-12-19._
-_Source of truth for this app's claude.ai chat. As of 2026-12-10._
+_Source of truth for this app's claude.ai chat. As of 2026-12-21._
 
 Hisn al-Muslim in Arabic, English and French, MK Glass design, prayer times and home-screen widgets. صدقة جارية عن محمد الكوسا وديمة غنوم وعائلاتهم.
 
@@ -11,8 +10,7 @@ Hisn al-Muslim in Arabic, English and French, MK Glass design, prayer times and 
 |---|---|
 | Version | **1.0.25** |
 | Live branch | **`main-d0fcuk`** is where the current app and website live; `main` is far behind. This status file is kept on `main` (the default branch, which claude.ai reads) |
-| Platforms | **Android (Google Play)**, **iPhone/iPad** (+ widgets), **Mac (Mac App Store)**, **Apple TV**, **Apple Vision Pro**, **Windows (Microsoft Store)**, web reader; **Wear OS watch app on Play internal testing; production saved, waits to be sent for review** (PR #41) |
-| Platforms | **Android (Google Play)**, **iPhone/iPad** (+ widgets), **Mac (Mac App Store)**, **Apple TV**, **Apple Vision Pro**, **Windows (Microsoft Store)**, **LG TV (webOS, in LG review)**, web reader |
+| Platforms | **Android (Google Play)**, **iPhone/iPad** (+ widgets), **Mac (Mac App Store)**, **Apple TV**, **Apple Vision Pro**, **Windows (Microsoft Store)**, **LG TV (webOS, in LG review)**, web reader; **Wear OS watch app on Play internal testing; production saved, waits to be sent for review** (PR #41, merged 2026-12-21) |
 | App Store | **iPhone, iPad, Mac, Apple TV and Apple Vision Pro are live**: id6835170109 (iPhone/iPad since 2026-12-01; visionOS 1.0.29 approved and Ready for Sale 2026-12-16; native Mac app 1.0.25 approved and live on the Mac App Store, verified on the store page 2026-12-11: "View in Mac App Store", Mac screenshots). The Developer ID DMG stays as a direct-download alternative |
 | Google Play | **Live in production since 2026-12-08**: https://play.google.com/store/apps/details?id=com.koussa.islamicazkar (all countries; store page verified 2026-12-08). **1.0.29 (build 29) live since 2026-12-15** (checked in Play Console 2026-12-17). **1.0.31 (build 31) published 2026-12-18** (Play Console: production release completed, last published Dec 18). **Google TV: opted in and sent for Google's TV review 2026-12-18** (same production track and bundle as phones; TV banner + 6 TV screenshots in EN/AR/FR). Until Google approves TV, Google TV users keep the direct APK |
 | Microsoft Store | **Live since 2026-12-16**: https://apps.microsoft.com/detail/9P7TPSXP9PXX (1.0.29 package, publisher MKOUSSA; store page verified 2026-12-16). Updates: `windows-store.yml` on `main-d0fcuk` with "submit" ticked. The direct Windows installer stays on the site for people who don't use the Store |
@@ -28,6 +26,7 @@ Hisn al-Muslim in Arabic, English and French, MK Glass design, prayer times and 
 
 ## Recent changes
 
+- 2026-12-21: Merged the open PRs (Mohamad: merge all pending): #36 (LG 1.0.31 Full HD + Russian listing), #43 (Samsung TV), #41 (Wear OS), #40 (web reader store buttons), #19 (text audit report) into `main-d0fcuk`; #44, #42, #35, #20 (status notes) into `main`. Merging into `main-d0fcuk` deploys the website; nothing was sent to a store.
 - 2026-12-19: **Samsung TV (Tizen) version ready** (Mohamad asked for Azkar, Mushaf and MK IPTV on Samsung TVs, nothing submitted without his permission): `IslamicAzkar/tizen/` builds the LG app for Tizen (`tizen.js` registers the media keys and closes the app, `config.xml`); the shared `webos/src/tv.js` also takes Back 10009 and pauses the listening when the app goes to the background (LG too). Built on the LG 1.0.31 branch (PR #36). `tizen/test.js` all pass; CI `tizen.yml`. Signed `IsAzkarMK1.IslamicAzkar_1.0.31.wgt`, listing and images in `store/samsung/` (on `main-d0fcuk`).
 - 2026-12-19: **Wear OS watch app** (Mohamad's ask), PR #41 into `main-d0fcuk`: standalone app in `IslamicAzkar/wear/` (own Gradle build, shares the phone's azkar, prayer-time, settings and text files). Next prayer with countdown and Hijri date, morning/evening azkar with a counting button, every chapter, tasbih (tap or crown), prayer times, city/location, method; AR/EN/FR. Tile (next prayer + button for the azkar of the moment or tasbih) and watch-face complication (next prayer). Same app id, version code 1,000,031, minSdk 30. Workflow `wear.yml` builds and tests it (22 checks) and, run by hand with "signed", builds the Play bundle into a private draft release; it never uploads to Play. Play screenshots in `store/wear/`. **Not published**: Google Play (Wear OS form factor + Wear OS track) waits for Mohamad's OK.
 - 2026-12-20: **Wear OS on Google Play** (Mohamad: "Publish it"). In Play Console: Wear OS form factor added and opted in, watch screenshots on the EN/AR/FR listings, 1.0.31 (1000031) live on Wear OS internal testing (Mushaf Testers list), Wear OS production full rollout saved. Not sent for review yet: sending would restart the review running since 18 Dec (listing refresh + Google TV), so Mohamad chose to send it once that review ends.
@@ -59,12 +58,10 @@ Hisn al-Muslim in Arabic, English and French, MK Glass design, prayer times and 
 ## Open items
 
 - Samsung TV: not submitted. Needs Mohamad's go and a Samsung Seller Office account (a Public/individual seller can only publish in the US; worldwide needs Partner status). Signed with a Tizen author certificate ("MK Apps", made 2026-12-19, kept with the signing keys); every update must use the same certificate. Installing a test build on a Samsung TV in Developer Mode needs a Samsung certificate instead (Tizen Studio Certificate Manager, Samsung account sign-in).
-- **Wear OS on Google Play**: 6 changes saved in Publishing overview; send for review after the 18 Dec review ends. Merge PR #41. Not yet tried on a real watch.
+- **Wear OS on Google Play**: 6 changes saved in Publishing overview; send for review after the 18 Dec review ends. PR #41 merged 2026-12-21. Not yet tried on a real watch.
 - **Google TV review on Play** (sent 2026-12-18): when Google approves, change the Google TV download rows on islamicazkar.net (`tools/build_landing.py` on `main-d0fcuk`) and koussa.net (`MK-APPS/build.py`) to Google Play. If Google rejects, fix from its TV quality report.
-- LG Content Store: wait for QA result; if rejected, fix what LG's report lists and upload a higher version. Then upload 1.0.31 (both packages, 4K + Full HD), add the Russian Display Info and tick Russia (islamic-azkar#36). The 400x400 store icon has a gradient background, which LG's icon rule discourages; swap for a flat background if the pretest flags it.
-
-- Play 1.0.29 in review (sent 2026-12-15): check the store page shows 1.0.29 once Google approves.
-- Scholar to review the text audit (PR #19, `reports/text-audit/`) before any azkar.json fix. verses.json vs tanzil Uthmani diff still to do (needs tanzil.net allowed for the cloud session, or a run on the Mac).
+- LG Content Store: wait for QA result; if rejected, fix what LG's report lists and upload a higher version. Then upload 1.0.31 (both packages, 4K + Full HD), add the Russian Display Info and tick Russia (islamic-azkar#36, merged 2026-12-21). The 400x400 store icon has a gradient background, which LG's icon rule discourages; swap for a flat background if the pretest flags it.
+- Scholar to review the text audit (PR #19 merged 2026-12-21, `reports/text-audit/` on `main-d0fcuk`) before any azkar.json fix. verses.json vs tanzil Uthmani diff still to do (needs tanzil.net allowed for the cloud session, or a run on the Mac).
 - **PR #2** (deploy from main) and **PR #5** (main-d0fcuk → main) left open on purpose: #2 would deploy main's old site over the live one; #5 would fire App Store/Mac/TV submissions and a release. Recommended: close both.
 - Merge the Microsoft Store site PRs (islamic-azkar into `main-d0fcuk`, MK-APPS), then check the live sites.
 
