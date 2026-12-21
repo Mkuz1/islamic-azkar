@@ -1,0 +1,1 @@
+package: name='com.koussa.islamicazkar' versionCode='1000031' versionName='1.0.31' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
