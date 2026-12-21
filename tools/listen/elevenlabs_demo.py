@@ -75,14 +75,20 @@ def call(path, body=None, raw=False):
         return r.read() if raw else json.load(r)
 
 
-sub = call("/v1/user/subscription")
-print("plan:", sub.get("tier"), "characters:", sub.get("character_count"), "/", sub.get("character_limit"), flush=True)
+try:   # a key limited to speech may not read the account; that is fine
+    sub = call("/v1/user/subscription")
+    print("plan:", sub.get("tier"), "characters:", sub.get("character_count"), "/", sub.get("character_limit"), flush=True)
+except urllib.error.HTTPError as e:
+    print("subscription:", e.code, e.read()[:300], flush=True)
 
 # Voices: calm, mature male Arabic voices from the voice library (Modern Standard Arabic first), added to the
 # account so they can be used.
 voices = []
 for q in ({"language": "ar", "gender": "male", "use_cases": "narrative_story"}, {"language": "ar", "gender": "male"}):
-    lib = call("/v1/shared-voices?" + urllib.parse.urlencode({"page_size": 40, "sort": "usage_character_count_1y", **q}))
+    try:
+        lib = call("/v1/shared-voices?" + urllib.parse.urlencode({"page_size": 40, "sort": "usage_character_count_1y", **q}))
+    except urllib.error.HTTPError as e:
+        print("shared-voices:", e.code, e.read()[:300], flush=True); raise
     for v in lib.get("voices", []):
         desc = f"{v.get('accent')} {v.get('descriptive')} {v.get('age')} {v.get('description', '')[:80]}"
         print("library:", v.get("name"), "|", desc, flush=True)
@@ -169,5 +175,8 @@ for vid, vname in voices:
             report.append(f"{slug} {mname} {zid}: {len(x)/SR:.1f}s, weakest phrase {worst:.2f}")
             print(report[-1], flush=True)
 open(f"{out}/report.txt", "w").write("\n".join(report) + "\n")
-sub = call("/v1/user/subscription")
-print("characters used now:", sub.get("character_count"), "/", sub.get("character_limit"))
+try:
+    sub = call("/v1/user/subscription")
+    print("characters used now:", sub.get("character_count"), "/", sub.get("character_limit"))
+except urllib.error.HTTPError:
+    pass
