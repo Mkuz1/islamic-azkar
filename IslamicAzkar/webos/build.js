@@ -65,7 +65,7 @@ async function audioIndex() {
 
   if (TIZEN) {
     fs.copyFileSync(path.join(TZ, "assets", "icon-512x423.png"), path.join(OUT, "tizen-icon.png"));
-    fs.writeFileSync(path.join(OUT, "config.xml"), fs.readFileSync(path.join(TZ, "config.xml.in"), "utf8").replace("@VERSION@", pkg.version));
+    fs.writeFileSync(path.join(OUT, "config.xml"), fs.readFileSync(path.join(TZ, "config.xml.in"), "utf8").split("@VERSION@").join(pkg.version));
     console.log(`tizen/dist/ ready (1920x1080): ${pkg.version}, ${azkar.chapters.length} chapters, ${Object.keys(audio).length} recordings indexed`);
     return;
   }
