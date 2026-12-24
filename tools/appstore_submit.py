@@ -39,7 +39,7 @@ PRIVACY = "https://islamicazkar.net/privacy/"
 SUPPORT = "https://islamicazkar.net/support/"   # contact and help (App Review guideline 1.5)
 # Not offered in China mainland: apps with book content need a publishing licence there (guideline 2.1).
 EXCLUDED_TERRITORIES = {"CHN"}
-SHOTS = {"Mac": "APP_DESKTOP"} if MAC else {"TV": "APP_APPLE_TV"} if TV else {"Vision": "APP_APPLE_VISION_PRO"} if VISION else {"iPhone-6.9": "APP_IPHONE_67", "iPhone-6.3": "APP_IPHONE_61", "iPad-13": "APP_IPAD_PRO_3GEN_129",
+SHOTS = {"Mac": "APP_DESKTOP"} if MAC else {"TV": "APP_APPLE_TV"} if TV else {"Vision": "APP_APPLE_VISION_PRO"} if VISION else {"iPhone-6.9": "APP_IPHONE_67", "iPhone-6.3": "APP_IPHONE_61", "iPhone-Duo": "APP_IPHONE_DUO", "iPad-13": "APP_IPAD_PRO_3GEN_129",
                                                                               "Watch": "APP_WATCH_ULTRA"}
 LANG = {"en-US": "en", "ar-SA": "ar", "fr-FR": "fr"}
 NOTES = open(os.path.join(STORE, "review-notes.txt"), encoding="utf-8").read().strip()   # answers to App Review

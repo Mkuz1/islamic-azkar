@@ -8,7 +8,7 @@ Everything for the listing is in this folder:
 | `screenshots/iPhone-6.9/<lang>/` | iPhone 6.9" screenshots (1320 × 2868) |
 | `screenshots/iPhone-6.3/<lang>/` | iPhone 6.3" screenshots (1206 × 2622), the size App Store Connect requires |
 | `screenshots/iPad-13/<lang>/` | iPad 13" screenshots (2064 × 2752), required because the app runs on iPad |
-| `screenshots/iPhone-Duo-*/<lang>/` | iPhone Duo (inner 2007 × 2853 unfolded, outer 1398 × 2034 folded), if App Store Connect shows slots for it |
+| `screenshots/iPhone-Duo/<lang>/` | iPhone Duo, one set for both screens: 4 unfolded (2853 × 2007), then 6 folded (1398 × 2034); App Store Connect takes 10 at most |
 | `icon-1024.png` | The App Store icon (also built into the app) |
 
 The app itself is ready for review: no ads, no tracking, a privacy manifest, no GitHub update check
