@@ -18,6 +18,7 @@ struct HomeView: View {
                 if query.trimmingCharacters(in: .whitespaces).isEmpty {
                     UpdateBanner().padding(.horizontal, 16).padding(.top, 16)
                     NextPrayerCard().padding(.horizontal, 16).padding(.top, 16)
+                    RamadanCard()
 
                     SectionLabel(text: s.recommendedNow).padding(.top, 8)
                     let columns = Array(repeating: GridItem(.flexible(), spacing: 14), count: sizeClass == .regular ? 4 : 2)

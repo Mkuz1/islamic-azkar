@@ -48,10 +48,11 @@ enum MacCI {
                     ReminderBanner.show(notification: "azkar.general.540", title: s.notifGeneralTitle,
                                         body: z.meaning(SharedStore.lang).isEmpty ? z.ar : "\(z.ar)\n\(z.meaning(SharedStore.lang))", link: nil)
                 }
-            }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
-                let w = ReminderBanner.window
-                launchTrace("banner on screen: visible=\(w?.isVisible ?? false) occluded=\(!(w?.occlusionState.contains(.visible) ?? false)) alpha=\(w?.alphaValue ?? 0) frame=\(w?.frame.debugDescription ?? "none") screen=\(NSScreen.main?.visibleFrame.debugDescription ?? "?")")
+                // measured from when the card is shown: on a slow launch both timers used to fire together, before the fade
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                    let w = ReminderBanner.window
+                    launchTrace("banner on screen: visible=\(w?.isVisible ?? false) occluded=\(!(w?.occlusionState.contains(.visible) ?? false)) alpha=\(w?.alphaValue ?? 0) frame=\(w?.frame.debugDescription ?? "none") screen=\(NSScreen.main?.visibleFrame.debugDescription ?? "?")")
+                }
             }
         }
         // App Store screenshots: `-ciWindowSize 1440x900` sizes the main window, `-ciShotScale 2`

@@ -15,6 +15,7 @@ struct TasbihView: View {
         // Landscape iPhone: bead beside the controls instead of above them.
         let layout = vSize == .compact ? AnyLayout(HStackLayout(spacing: 28)) : AnyLayout(VStackLayout(spacing: 22))
 
+        FoldSplit {
         ScrollView {
             layout {
                 bead(inRound: inRound, target: target, rounds: rounds)
@@ -26,22 +27,34 @@ struct TasbihView: View {
                     if !meaning.isEmpty { Text(meaning).foregroundStyle(.secondary) }
                     Text(s.tapAnywhere).font(.caption).foregroundStyle(.tertiary)
 
-                    HStack(spacing: 12) {
-                        Picker(s.target, selection: Binding(get: { model.tasbihTarget }, set: { model.tasbihTarget = $0; model.tasbihCount = 0 })) {
-                            ForEach(targets, id: \.self) { t in Text(t == 0 ? "∞" : lang.num(t)).tag(t) }
-                        }
-                        .pickerStyle(.segmented)
-                        Button { model.tasbihCount = 0 } label: {
-                            Image(systemName: "arrow.counterclockwise").font(.headline).frame(width: 30, height: 30)
-                        }
-                        .glassButton()
-                        .accessibilityLabel(s.reset)
-                    }
+                    targetRow
                 }
                 .frame(maxWidth: 520)
             }
             .padding(20)
             .frame(maxWidth: .infinity)
+        }
+        } first: {
+            // Half-folded iPhone Duo: the dhikr stands up on one half…
+            ScrollView {
+                VStack(spacing: 16) {
+                    Text(TasbihPhrases.ar[model.tasbihPhrase]).font(.amiri(44)).multilineTextAlignment(.center)
+                        .minimumScaleFactor(0.6)
+                    let meaning = TasbihPhrases.meaning(model.tasbihPhrase, lang)
+                    if !meaning.isEmpty { Text(meaning).font(.title3).foregroundStyle(.secondary) }
+                    phrases
+                    targetRow.frame(maxWidth: 520)
+                }
+                .padding(20)
+                .frame(maxWidth: .infinity)
+            }
+        } second: {
+            // …and the other half, flat on the table, is one big counter.
+            bead(inRound: inRound, target: target, rounds: rounds, showPhrase: false)
+                .padding(16)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .contentShape(Rectangle())
+                .onTapGesture { count() }
         }
         .background(Backdrop())
         .navigationTitle(s.tasbih)
@@ -52,13 +65,29 @@ struct TasbihView: View {
         }
     }
 
-    private func bead(inRound: Int, target: Int, rounds: Int) -> some View {
+    private func count() {
+        model.tasbihCount += 1
+        model.tasbihTotal += 1
+        TasbihHistory.add()
+    }
+
+    private var targetRow: some View {
+        HStack(spacing: 12) {
+            Picker(model.s.target, selection: Binding(get: { model.tasbihTarget }, set: { model.tasbihTarget = $0; model.tasbihCount = 0 })) {
+                ForEach(targets, id: \.self) { t in Text(t == 0 ? "∞" : model.lang.num(t)).tag(t) }
+            }
+            .pickerStyle(.segmented)
+            Button { model.tasbihCount = 0 } label: {
+                Image(systemName: "arrow.counterclockwise").font(.headline).frame(width: 30, height: 30)
+            }
+            .glassButton()
+            .accessibilityLabel(model.s.reset)
+        }
+    }
+
+    private func bead(inRound: Int, target: Int, rounds: Int, showPhrase: Bool = true) -> some View {
         let lang = model.lang
-        return Button {
-            model.tasbihCount += 1
-            model.tasbihTotal += 1
-            TasbihHistory.add()
-        } label: {
+        return Button { count() } label: {
             ZStack {
                 Circle().fill(.clear).glassCard(cornerRadius: 400)
                 Circle()
@@ -70,9 +99,9 @@ struct TasbihView: View {
                     .rotationEffect(.degrees(-90))
                     .padding(10)
                 VStack(spacing: 4) {
-                    Text(TasbihPhrases.ar[model.tasbihPhrase]).font(.amiri(24))
+                    if showPhrase { Text(TasbihPhrases.ar[model.tasbihPhrase]).font(.amiri(24)) }
                     Text(lang.num(inRound))
-                        .font(.system(size: 72, weight: .semibold, design: .rounded))
+                        .font(.system(size: showPhrase ? 72 : 96, weight: .semibold, design: .rounded))
                         .contentTransition(.numericText())
                     Text(target > 0 ? "/ \(lang.num(target))" + (rounds > 0 ? "  ·  ×\(lang.num(rounds))" : "") : "∞")
                         .font(.subheadline).foregroundStyle(.secondary)
