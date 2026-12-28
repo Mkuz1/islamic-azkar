@@ -1,6 +1,6 @@
 # Islamic Azkar: project status
 
-_Source of truth for this app's claude.ai chat. As of 2026-12-21._
+_Source of truth for this app's claude.ai chat. As of 2026-12-28._
 
 Hisn al-Muslim in Arabic, English and French, MK Glass design, prayer times and home-screen widgets. صدقة جارية عن محمد الكوسا وديمة غنوم وعائلاتهم.
 
@@ -25,6 +25,7 @@ Hisn al-Muslim in Arabic, English and French, MK Glass design, prayer times and 
 - On `main-d0fcuk`, pushes that touch `RELEASE` or `store/*/SUBMIT|UPLOAD|SIGN` fire releases and App Store / Mac / TV submissions. Don't touch those files unless a release is intended.
 
 ## Recent changes
+- 2026-12-28: **Prayer alerts, Ramadan card and half-folded tasbih** (iPhone, iPad; Mohamad chose all the "add now" features), PR #49 merged into `main-d0fcuk`. Settings > Notifications: an alert when each of the five prayers begins (off by default). Home screen: days until Ramadan (expected date, confirmed by the moon sighting), then a countdown to imsak (10 minutes before Fajr) and iftar. iPhone Duo standing half open: the dhikr on the upper half, the counter on the lower. iPhone Duo App Store screenshots (EN, AR, FR) are in `store/appstore/screenshots/iPhone-Duo`. Checked with simulator builds and screenshots; not tried on a real phone. **Not released: waits for Mohamad's yes to the next App Store version** (he chose no TestFlight).
 - 2026-12-23: **Samsung TV: SUBMITTED to Samsung Seller Office** (Mohamad asked to publish; Seller Office app id 3202612053558), US only (Public seller), 46 model groups 2022-2026 TVs incl. licensed (LIC) models, free, optional update, release with minor defects allowed, rollout 100% once Samsung's verification passes. Rating ALL, Lifestyle, no login needed.
 - 2026-12-23: **Samsung TV: fix the package version + Samsung certificate.** Seller Office's pre-test rejected the first upload: `config.xml` still said `version="@VERSION@"` because the build replaced only the first `@VERSION@` (the one in the comment). The build now replaces every one, and `tizen/test.js` checks the version is a number. Mohamad made a Seller Office account (Public seller, US only) and a Samsung author certificate (profile "MKApps", Samsung VD Author CA, valid to 2027-12-23, backed up in ~/keys/samsung-tv-MKApps on his Mac); the Tizen-CA certificate from 12-19 is not used (that CA expires 2027-01-01). Packages are signed on his Mac.
 - 2026-12-19: **Web reader smoke-test fixes** (Mohamad: fix the smoke-test shortcomings), PR #40 into main-d0fcuk, merged 2026-12-21. The "Get the app" card shows Google Play and App Store first, then APK, Mac, Microsoft Store and Windows; the "Join the testers" button is gone (the app is live on Play). Esc closes the city picker and other sheets. Note: the categories are not thin (Quran duas 33, Sunnah 25, Ruqyah 9, Names 100).
