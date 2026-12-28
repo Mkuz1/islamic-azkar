@@ -102,6 +102,15 @@ struct SettingsView: View {
                 #if os(macOS)
                 MacTestReminderRow()
                 #endif
+                #if !os(macOS)
+                let rt = RamadanTexts.of(lang)
+                Toggle(isOn: withPermission($am.prayerAlerts)) {
+                    Label { VStack(alignment: .leading) { Text(rt.alerts); Text(model.place == nil ? rt.alertsNeedPlace : rt.alertsHint).font(.caption).foregroundStyle(.secondary) } }
+                    icon: { Image(systemName: "building.columns.fill") }
+                }
+                .disabled(model.place == nil && !model.prayerAlerts)
+                .id("alerts")
+                #endif
                 Toggle(isOn: withPermission($am.generalOn)) {
                     Label { VStack(alignment: .leading) { Text(s.generalReminders); Text(s.generalRemindersHint).font(.caption).foregroundStyle(.secondary) } }
                     icon: { Image(systemName: "bell.badge.fill") }
@@ -169,8 +178,8 @@ struct SettingsView: View {
         }
         .onAppear {
             // CI screenshots: -ciScroll download
-            if UserDefaults.standard.string(forKey: "ciScroll") == "download" {
-                Task { try? await Task.sleep(for: .milliseconds(600)); proxy.scrollTo("download", anchor: .center) }
+            if let to = UserDefaults.standard.string(forKey: "ciScroll"), ["download", "alerts"].contains(to) {
+                Task { try? await Task.sleep(for: .milliseconds(600)); proxy.scrollTo(to, anchor: .center) }
             }
         }
         }

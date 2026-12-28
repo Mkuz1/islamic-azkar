@@ -61,6 +61,8 @@ final class AppModel {
     var generalEvery: Int { didSet { save("general_every", generalEvery) } }
     var generalFrom: Int { didSet { save("general_from", generalFrom) } }
     var generalTo: Int { didSet { save("general_to", generalTo) } }
+    /// A notification when each prayer begins (iPhone and iPad; needs a place).
+    var prayerAlerts: Bool { didSet { save("prayer_alerts", prayerAlerts) } }
 
     // Tasbih, shared with the interactive widget.
     var tasbihCount: Int { didSet { d.set(tasbihCount, forKey: SharedStore.Key.tasbihCount); reloadTasbihWidget() } }
@@ -71,15 +73,15 @@ final class AppModel {
     // Widgets, calendar and prayer times (read by the widget extension too).
     var palette: Int { didSet { d.set(palette, forKey: SharedStore.Key.palette); WidgetCenter.shared.reloadAllTimelines() } }
     var script: Int { didSet { d.set(script, forKey: SharedStore.Key.script); WidgetCenter.shared.reloadAllTimelines() } }
-    var hijriOffset: Int { didSet { d.set(hijriOffset, forKey: SharedStore.Key.hijriOffset); WidgetCenter.shared.reloadAllTimelines() } }
+    var hijriOffset: Int { didSet { d.set(hijriOffset, forKey: SharedStore.Key.hijriOffset); refreshPrayers() } }
     var place: Place? {
         didSet {
             if let place { place.write(d) } else { Place.clear(d) }
-            WidgetCenter.shared.reloadAllTimelines()
+            refreshPrayers()
         }
     }
-    var method: Int { didSet { d.set(method, forKey: SharedStore.Key.method); WidgetCenter.shared.reloadAllTimelines() } }
-    var asrHanafi: Bool { didSet { d.set(asrHanafi, forKey: SharedStore.Key.asrHanafi); WidgetCenter.shared.reloadAllTimelines() } }
+    var method: Int { didSet { d.set(method, forKey: SharedStore.Key.method); refreshPrayers() } }
+    var asrHanafi: Bool { didSet { d.set(asrHanafi, forKey: SharedStore.Key.asrHanafi); refreshPrayers() } }
 
     // Navigation
     var tab: AppTab = .home
@@ -142,6 +144,7 @@ final class AppModel {
         eveningOn = bool("evening_on", false); eveningAt = int("evening_at", 17 * 60)
         generalOn = bool("general_on", false); generalEvery = int("general_every", 3)
         generalFrom = int("general_from", 9 * 60); generalTo = int("general_to", 21 * 60)
+        prayerAlerts = bool("prayer_alerts", false)
         tasbihCount = int(SharedStore.Key.tasbihCount, 0)
         tasbihTarget = int(SharedStore.Key.tasbihTarget, 33)
         tasbihPhrase = int(SharedStore.Key.tasbihPhrase, 0)
@@ -267,6 +270,12 @@ final class AppModel {
 
     private func reloadTasbihWidget() { WidgetCenter.shared.reloadTimelines(ofKind: "TasbihWidget") }
 
+    /// The place, method or date adjustment changed: widgets and the prayer alerts follow.
+    private func refreshPrayers() {
+        WidgetCenter.shared.reloadAllTimelines()
+        Reminders.reschedule(self)
+    }
+
     private func refreshExtensions() {
         WidgetCenter.shared.reloadAllTimelines()
         Reminders.reschedule(self)
@@ -373,11 +382,28 @@ struct IslamicAzkarApp: App {
                 Task { await AzkarSync.syncNow() }
             }
             .onChange(of: scenePhase) { _, phase in
-                if phase == .active { model.reloadTasbihFromStore(); Task { await AzkarSync.syncNow() } }
+                if phase == .active {
+                    model.reloadTasbihFromStore()
+                    if model.prayerAlerts { Reminders.reschedule(model) }   // the next days' prayer alerts
+                    Task { await AzkarSync.syncNow() }
+                }
+                #if os(iOS)
+                if phase == .background, model.prayerAlerts { Reminders.requestRefresh() }
+                #endif
             }
         }
         #if os(macOS)
         .defaultSize(width: 1100, height: 760)
+        #endif
+        #if os(iOS)
+        // Keeps the prayer alerts coming when the app isn't opened for days.
+        .backgroundTask(.appRefresh(Reminders.refreshID)) { [model] in
+            await MainActor.run {
+                Reminders.reschedule(model)
+                Reminders.requestRefresh()
+            }
+            try? await Task.sleep(for: .seconds(2))   // the notification centre answers asynchronously
+        }
         #endif
 
         #if os(macOS)

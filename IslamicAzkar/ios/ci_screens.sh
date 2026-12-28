@@ -6,7 +6,7 @@ DEVICE="$1"; OUT="$2"; BUNDLE=com.koussa.IslamicAzkar
 
 shot() { # name screen lang dark [scroll]
   xcrun simctl terminate "$DEVICE" "$BUNDLE" >/dev/null 2>&1 || true
-  xcrun simctl launch "$DEVICE" "$BUNDLE" -ciScreen "$2" -ciLang "$3" -ciDark "$4" -ciScroll "${5:-none}" >/dev/null
+  xcrun simctl launch "$DEVICE" "$BUNDLE" -ciScreen "$2" -ciLang "$3" -ciDark "$4" -ciScroll "${5:-none}" ${EXTRA:-} >/dev/null
   sleep "${WAIT:-5}"
   xcrun simctl io "$DEVICE" screenshot "$OUT/$1.png" >/dev/null && echo "saved $1"
 }
@@ -47,6 +47,16 @@ shot 25-quran-en-dark quran en 1
 shot 26-record-en record en 0
 shot 27-record-ar-dark record ar 1
 shot 28-w-lock-en widgets en 1 lock
+shot 30-alerts-en settings en 0 alerts
+shot 30-alerts-ar settings ar 1 alerts
+# Ramadan card: before, fasting (iftar next), after Maghrib (imsak next); the clock is moved with -ciDate.
+EXTRA="-ciDate 2027-01-20T09:00:00Z" shot 31-ramadan-before-en home en 0
+EXTRA="-ciDate 2027-02-15T11:00:00Z" shot 32-ramadan-fast-ar home ar 1
+EXTRA="-ciDate 2027-02-15T11:00:00Z" shot 32-ramadan-fast-fr home fr 0
+EXTRA="-ciDate 2027-02-07T19:00:00Z" shot 33-ramadan-eve-en home en 1
+# Tasbih on a partially folded iPhone Duo (the fold is drawn by -ciFold on this simulator).
+EXTRA="-ciFold laptop" shot 34-tasbih-laptop-ar tasbih ar 0
+EXTRA="-ciFold laptop" shot 34-tasbih-laptop-en tasbih en 1
 # Any crash during the run: what it was and where (the app's own frames).
 for f in $(ls -t ~/Library/Logs/DiagnosticReports/IslamicAzkar*.ips 2>/dev/null | head -3); do
   echo "=== crash report $f"
