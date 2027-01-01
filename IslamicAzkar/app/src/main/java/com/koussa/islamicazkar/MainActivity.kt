@@ -38,6 +38,7 @@ class MainActivity : ComponentActivity() {
     private var openTab by mutableStateOf<Int?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        com.koussa.islamicazkar.ui.glass.WeakTv.init(this)
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         Reminders.reschedule(this)

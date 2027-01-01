@@ -40,6 +40,8 @@ import com.koussa.islamicazkar.ui.glass.Hairline
 import com.koussa.islamicazkar.ui.glass.pane
 import com.koussa.islamicazkar.ui.glass.pressable
 import com.koussa.islamicazkar.ui.glass.dpadLeavesField
+import com.koussa.islamicazkar.ui.glass.rememberTvTyping
+import com.koussa.islamicazkar.ui.glass.typingOutline
 
 /** Corner radius of iOS 26 inset-grouped sections and cards. */
 val GroupShape = RoundedCornerShape(22.dp)
@@ -150,11 +152,13 @@ fun Card(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, padding: 
 @Composable
 fun SearchBar(value: String, hint: String, modifier: Modifier = Modifier, onChange: (String) -> Unit) {
     val g = Glass.colors
+    val typing = rememberTvTyping()
     Row(
         modifier
             .fillMaxWidth()
             .height(44.dp)
             .pane(RoundedCornerShape(50))
+            .typingOutline(typing, RoundedCornerShape(50))
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -163,10 +167,10 @@ fun SearchBar(value: String, hint: String, modifier: Modifier = Modifier, onChan
         Box(Modifier.weight(1f)) {
             if (value.isEmpty()) Text(hint, color = g.text2, fontSize = 17.sp, maxLines = 1)
             BasicTextField(
-                value, onChange, singleLine = true,
+                value, onChange, singleLine = true, readOnly = typing.readOnly,
                 textStyle = LocalTextStyle.current.copy(color = g.text, fontSize = 17.sp),
                 cursorBrush = SolidColor(g.accent),
-                modifier = Modifier.fillMaxWidth().dpadLeavesField(),
+                modifier = Modifier.fillMaxWidth().then(typing.modifier).dpadLeavesField(),
             )
         }
         if (value.isNotEmpty()) {

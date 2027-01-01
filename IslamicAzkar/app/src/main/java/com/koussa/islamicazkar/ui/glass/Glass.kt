@@ -7,6 +7,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -37,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -137,7 +139,8 @@ class Backdrop(val layer: GraphicsLayer) {
 
 val LocalBackdrop = staticCompositionLocalOf<Backdrop?> { null }
 
-val blurSupported: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+/** Real blur needs Android 12, and a TV strong enough to redo it on every remote press ([WeakTv]). */
+val blurSupported: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !WeakTv.active
 
 @Composable
 fun rememberBackdrop(): Backdrop {
@@ -256,6 +259,43 @@ fun Modifier.dpadLeavesField(): Modifier = composed {
             else -> false
         }
     }
+}
+
+/**
+ * On TV a text field the remote only passes over stays closed: OK opens the keyboard, and leaving the
+ * field closes it again. Elsewhere [readOnly] is always false and the field behaves as usual.
+ */
+@Stable
+class TvTyping(private val tv: Boolean) {
+    private var typing by mutableStateOf(false)
+    var focused by mutableStateOf(false)
+        private set
+    val readOnly: Boolean get() = tv && !typing
+    /** A closed field has no cursor, so it needs the focus outline. */
+    val outlined: Boolean get() = tv && focused
+
+    val modifier: Modifier = if (!tv) Modifier else Modifier
+        .onFocusChanged { focused = it.isFocused; if (!it.isFocused) typing = false }
+        .onPreviewKeyEvent { e ->
+            val ok = e.key == androidx.compose.ui.input.key.Key.DirectionCenter || e.key == androidx.compose.ui.input.key.Key.Enter ||
+                e.key == androidx.compose.ui.input.key.Key.NumPadEnter
+            if (!ok || typing) return@onPreviewKeyEvent false
+            if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyUp) typing = true
+            true
+        }
+}
+
+@Composable
+fun rememberTvTyping(): TvTyping {
+    val tv = com.koussa.islamicazkar.ui.isTv()
+    return remember(tv) { TvTyping(tv) }
+}
+
+/** The outline a closed text field shows while the remote is on it. */
+@Composable
+fun Modifier.typingOutline(t: TvTyping, shape: Shape): Modifier {
+    val g = Glass.colors
+    return if (t.outlined) border(3.dp, if (g.dark) Color.White else g.accent, shape) else this
 }
 
 /** A clickable with no touch ripple but with the focus highlight for remotes and keyboards. */

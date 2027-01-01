@@ -52,6 +52,8 @@ import com.koussa.islamicazkar.data.Lang
 import com.koussa.islamicazkar.ui.glass.Glass
 import com.koussa.islamicazkar.ui.glass.pressable
 import com.koussa.islamicazkar.ui.glass.dpadLeavesField
+import com.koussa.islamicazkar.ui.glass.rememberTvTyping
+import com.koussa.islamicazkar.ui.glass.typingOutline
 import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.util.Date
@@ -176,9 +178,10 @@ fun SyncSection() {
                 ListRow(t.haveCode, icon = Icons.Rounded.Link, iconColor = Color(0xFF007AFF), onClick = { typing = true })
             } else {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    val tvTyping = rememberTvTyping()
                     BasicTextField(
                         typed, { typed = it.take(16) },
-                        singleLine = true,
+                        singleLine = true, readOnly = tvTyping.readOnly,
                         textStyle = TextStyle(color = g.text, fontSize = 18.sp, fontFamily = FontFamily.Monospace),
                         cursorBrush = SolidColor(g.accent),
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrect = false, imeAction = ImeAction.Done),
@@ -187,7 +190,7 @@ fun SyncSection() {
                             if (typed.isEmpty()) Text(t.enterCode, color = g.text3, fontSize = 16.sp)
                             inner()
                         },
-                        modifier = Modifier.weight(1f).dpadLeavesField().clip(RoundedCornerShape(10.dp)).background(g.fillGray).padding(horizontal = 12.dp, vertical = 10.dp),
+                        modifier = Modifier.weight(1f).then(tvTyping.modifier).dpadLeavesField().typingOutline(tvTyping, RoundedCornerShape(10.dp)).clip(RoundedCornerShape(10.dp)).background(g.fillGray).padding(horizontal = 12.dp, vertical = 10.dp),
                     )
                     Spacer(Modifier.width(10.dp))
                     val ready = !busy && AzkarSync.normalize(typed).length == 12
