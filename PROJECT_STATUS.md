@@ -1,6 +1,6 @@
 # Islamic Azkar: project status
 
-_Source of truth for this app's claude.ai chat. As of 2026-12-28._
+_Source of truth for this app's claude.ai chat. As of 2027-01-01._
 
 Hisn al-Muslim in Arabic, English and French, MK Glass design, prayer times and home-screen widgets. صدقة جارية عن محمد الكوسا وديمة غنوم وعائلاتهم.
 
@@ -8,7 +8,7 @@ Hisn al-Muslim in Arabic, English and French, MK Glass design, prayer times and 
 
 | | |
 |---|---|
-| Version | **1.0.25** |
+| Version | **1.0.31** (build 31). **Live**: iPhone/iPad and Google Play (App Store lookup and Play page checked 2027-01-01), Apple TV (App Store Connect report of 2026-12-19), direct downloads. **Mac: 1.0.25 live, 1.0.31 in review. Vision Pro: 1.0.29 live, 1.0.31 in review** (both as of the 2026-12-19 report, not rechecked since) |
 | Live branch | **`main-d0fcuk`** is where the current app and website live; `main` is far behind. This status file is kept on `main` (the default branch, which claude.ai reads) |
 | Platforms | **Android (Google Play)**, **iPhone/iPad** (+ widgets), **Mac (Mac App Store)**, **Apple TV**, **Apple Vision Pro**, **Windows (Microsoft Store)**, **LG TV (webOS 1.0.31 resubmitted 2026-12-30, in LG QA)**, web reader; **Wear OS watch app: Play rejected the listing 2026-12-31, fix ready** (PR #41 merged 2026-12-21) |
 | App Store | **iPhone, iPad, Mac, Apple TV and Apple Vision Pro are live**: id6835170109 (iPhone/iPad since 2026-12-01; visionOS 1.0.29 approved and Ready for Sale 2026-12-16; native Mac app 1.0.25 approved and live on the Mac App Store, verified on the store page 2026-12-11: "View in Mac App Store", Mac screenshots). The Developer ID DMG stays as a direct-download alternative |
@@ -16,7 +16,7 @@ Hisn al-Muslim in Arabic, English and French, MK Glass design, prayer times and 
 | Microsoft Store | **Live since 2026-12-16**: https://apps.microsoft.com/detail/9P7TPSXP9PXX (1.0.29 package, publisher MKOUSSA; store page verified 2026-12-16). Updates: `windows-store.yml` on `main-d0fcuk` with "submit" ticked. The direct Windows installer stays on the site for people who don't use the Store |
 | Samsung TV | **In Samsung review** (submitted 2026-12-23, US): Tizen web app in `IslamicAzkar/tizen/` on `main-d0fcuk` (the LG app with Samsung remote keys, `node IslamicAzkar/webos/build.js --tizen`), Samsung TVs 2018+ (Tizen 4.0+), one 1920×1080 package. Tizen app ID `IsAzkarMK1.IslamicAzkar`, version 1.0.31, signed .wgt. Seller Office listing EN/AR/FR, icons and 4 screenshots in `store/samsung/` |
 | LG Content Store | **1.0.31 resubmitted 2026-12-30** (status "QA Processing"): 4K + Full HD packages, new solid #0c2f27 icon, Russian listing and Russia added, both pretest defects marked resolved. Earlier: rejected at pretest 2026-12-30 (1.0.30): icon background not one solid colour and not the tile colour, fixed in islamic-azkar#52. **Submitted for QA 2026-12-18** in LG Seller Lounge (seller Mkoussa): app ID `com.koussa.islamicazkar`, webOS package 1.0.30 (1920x1080 only, so 4K/UHD TVs; Full HD TVs need a 1280x720 package in a later version), webOS 4 (2018) and later, Life › Religion, free, all countries except mainland China and Russia (Russia needs a Russian title/description), EN/AR/FR listing, 6 screenshots, UX scenario + self-checklist attached. Status after submit: "App Packaging Request". Next upload needs a higher version (LG refuses the same version twice). **1.0.31 ready** (islamic-azkar#36): adds the 1280x720 Full HD package and a Russian LG listing; uploaded once LG lets the app be edited (no edits while in packaging/QA) |
-| Downloads | Public repo **Mkuz1/islamic-azkar-releases** (`v1.0.25`, 2026-11-19) |
+| Downloads | Public repo **Mkuz1/islamic-azkar-releases** (`v1.0.31`, 2026-12-18) |
 | Website | **https://islamicazkar.net** (EN/AR/FR landing + **web reader** at `/app/`), deploys from `main-d0fcuk` via `website.yml` to Pages project `islamic-azkar` |
 
 ## Rules specific to this app
@@ -25,6 +25,7 @@ Hisn al-Muslim in Arabic, English and French, MK Glass design, prayer times and 
 - On `main-d0fcuk`, pushes that touch `RELEASE` or `store/*/SUBMIT|UPLOAD|SIGN` fire releases and App Store / Mac / TV submissions. Don't touch those files unless a release is intended.
 
 ## Recent changes
+- 2027-01-01: Status file brought up to date: version 1.0.25 to 1.0.31 (live on iPhone/iPad, Apple TV and Google Play), Mac and visionOS 1.0.31 in review as of the 2026-12-19 App Store Connect report, downloads at v1.0.31. Checked against `tools/build_landing.py` on `main-d0fcuk`: the iPhone/iPad, Mac, Apple TV and Vision Pro store links there match this file. Docs only.
 - 2026-12-28: **Prayer alerts, Ramadan card and half-folded tasbih** (iPhone, iPad; Mohamad chose all the "add now" features), PR #49 merged into `main-d0fcuk`. Settings > Notifications: an alert when each of the five prayers begins (off by default). Home screen: days until Ramadan (expected date, confirmed by the moon sighting), then a countdown to imsak (10 minutes before Fajr) and iftar. iPhone Duo standing half open: the dhikr on the upper half, the counter on the lower. iPhone Duo App Store screenshots (EN, AR, FR) are in `store/appstore/screenshots/iPhone-Duo`. Checked with simulator builds and screenshots; not tried on a real phone. **Not released: waits for Mohamad's yes to the next App Store version** (he chose no TestFlight).
 - 2026-12-23: **Samsung TV: SUBMITTED to Samsung Seller Office** (Mohamad asked to publish; Seller Office app id 3202612053558), US only (Public seller), 46 model groups 2022-2026 TVs incl. licensed (LIC) models, free, optional update, release with minor defects allowed, rollout 100% once Samsung's verification passes. Rating ALL, Lifestyle, no login needed.
 - 2026-12-23: **Samsung TV: fix the package version + Samsung certificate.** Seller Office's pre-test rejected the first upload: `config.xml` still said `version="@VERSION@"` because the build replaced only the first `@VERSION@` (the one in the comment). The build now replaces every one, and `tizen/test.js` checks the version is a number. Mohamad made a Seller Office account (Public seller, US only) and a Samsung author certificate (profile "MKApps", Samsung VD Author CA, valid to 2027-12-23, backed up in ~/keys/samsung-tv-MKApps on his Mac); the Tizen-CA certificate from 12-19 is not used (that CA expires 2027-01-01). Packages are signed on his Mac.
@@ -65,6 +66,7 @@ Hisn al-Muslim in Arabic, English and French, MK Glass design, prayer times and 
 
 ## Open items
 
+- Mac and visionOS 1.0.31: in review as of 2026-12-19; recheck when the daily store report runs again.
 - Samsung TV: being submitted from Seller Office (2026-12-23, Mohamad asked), US only as a Public seller. Signed with Mohamad's Samsung author certificate (profile "MKApps"); every update must use it. The distributor signature is Tizen's standard one (no Samsung TV DUID yet); if Samsung refuses it, a Samsung distributor certificate needs a TV DUID (e.g. Samsung Remote Test Lab).
 - **Wear OS on Google Play**: rejected 2026-12-31 because the description did not mention the tile or complication. Wear OS section added to the EN/AR/FR descriptions (saved in Play Console, listing.json PR). Resend the 9 changes for review with Mohamad's OK. When live: add Wear OS rows to islamicazkar.net and koussa.net. Not yet tried on a real watch.
 - **Google TV review on Play** (sent 2026-12-18): when Google approves, change the Google TV download rows on islamicazkar.net (`tools/build_landing.py` on `main-d0fcuk`) and koussa.net (`MK-APPS/build.py`) to Google Play. If Google rejects, fix from its TV quality report.
@@ -84,4 +86,4 @@ Hisn al-Muslim in Arabic, English and French, MK Glass design, prayer times and 
 - **Mohamad merges pull requests himself** (Claude Code's auto mode on the Mac blocks `gh pr merge`).
 
 ---
-_Last updated 2026-12-11. Update this file with every change to the app._
+_Last updated 2027-01-01. Update this file with every change to the app._
