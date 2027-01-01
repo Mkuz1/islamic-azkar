@@ -1,9 +1,12 @@
 <en-US>
-- Hourly reminders and widgets now show hand-picked azkar for any time of day, each with a promised reward, instead of morning or evening azkar at the wrong time.
+- Lighter on TVs with little memory: a simpler look without the live glass blur, so less work for the TV.
+- On every TV, the keyboard now opens only when you press OK on the search box.
 </en-US>
 <ar>
-- التذكير كل ساعة والودجات تعرض الآن أذكارًا مختارة تصلح لكل وقت، لكلٍّ منها أجر موعود، بدل أذكار الصباح أو المساء في غير وقتها.
+- أخفّ على أجهزة التلفاز ذات الذاكرة المحدودة: مظهر أبسط بلا تمويه زجاجي حيّ، فيقلّ العبء على الجهاز.
+- على كل أجهزة التلفاز، لا تظهر لوحة المفاتيح الآن إلا عند الضغط على OK في خانة البحث.
 </ar>
 <fr-FR>
-- Les rappels horaires et les widgets montrent désormais des adhkar choisis pour tout moment de la journée, chacun avec une récompense promise, au lieu d'adhkar du matin ou du soir hors de leur moment.
+- Plus légère sur les téléviseurs avec peu de mémoire : un affichage plus simple, sans flou de verre en direct, qui sollicite moins l'appareil.
+- Sur tous les téléviseurs, le clavier ne s'ouvre plus que lorsque vous appuyez sur OK dans la recherche.
 </fr-FR>
