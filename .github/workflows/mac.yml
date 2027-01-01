@@ -3,11 +3,10 @@
 # (GitHub's Mac runners give apps no usable window session, so there are no screenshots.)
 name: Mac
 
+# Started by hand only (Mohamad, 2027-01-01: finish the iPhone app first, then build the Mac
+# version once when needed). It used to run on every push that touched the iPhone or Mac code.
 on:
   workflow_dispatch:
-  push:
-    branches: [main, "main-*"]
-    paths: ["IslamicAzkar/ios/App/**", "IslamicAzkar/ios/Shared/**", "IslamicAzkar/mac/**", ".github/workflows/mac.yml"]
 
 permissions:
   contents: write
