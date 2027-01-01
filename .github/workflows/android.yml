@@ -1,7 +1,12 @@
 # Builds both Android flavors on GitHub (no Android SDK is needed locally to check a change):
 #  - play:   the Google Play build (no self-update code, no REQUEST_INSTALL_PACKAGES)
 #  - github: the APK for GitHub releases, which can update itself
-# These are debug-signed; release APKs/bundles are signed on the Mac with the upload key.
+# These are debug-signed.
+#
+# When a push to a main branch raises versionCode without changing RELEASE, it also builds the Play bundle
+# signed with the upload key and attaches it to a draft release "play-v<version>" in this repository
+# (drafts are visible only to people who can write here). Nothing is published and nothing is sent to
+# Google Play. A full release (RELEASE changed) gets its bundle from release.yml instead.
 name: Android
 
 on:
@@ -17,6 +22,10 @@ concurrency:
   group: android-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # SHA-256 of the upload certificate, as in release.yml.
+  UPLOAD_CERT_SHA256: 25f7c4e6493965e99e62586e699bff3727da15d431ca7119671b33c90bd24eee
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,6 +35,8 @@ jobs:
         working-directory: IslamicAzkar
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -60,3 +71,59 @@ jobs:
           name: android-debug-apks
           retention-days: 3
           path: IslamicAzkar/app/build/outputs/apk/*/debug/*.apk
+
+      # ---- Signed Play bundle, only when the version went up (see the top of this file) ----
+      - name: Did the Android version go up on its own?
+        id: ver
+        if: github.event_name == 'push'
+        working-directory: .
+        run: |
+          code() { sed -n 's/^ *versionCode = \([0-9]*\).*/\1/p'; }
+          OLD=$(git show HEAD^:IslamicAzkar/app/build.gradle.kts | code); NEW=$(code < IslamicAzkar/app/build.gradle.kts)
+          V=$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' IslamicAzkar/app/build.gradle.kts)
+          echo "versionCode $OLD -> $NEW ($V)"
+          if [ "$NEW" -gt "$OLD" ] && git diff --quiet HEAD^ HEAD -- RELEASE; then
+            echo "sign=yes" >> "$GITHUB_OUTPUT"; echo "version=$V" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Upload key
+        if: steps.ver.outputs.sign == 'yes'
+        env:
+          KS: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
+          ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KS" ] || [ -z "$KS_PASS" ] || [ -z "$ALIAS" ] || [ -z "$KEY_PASS" ]; then
+            echo "::error::Add the UPLOAD_KEYSTORE_BASE64, UPLOAD_KEYSTORE_PASSWORD, UPLOAD_KEY_ALIAS and UPLOAD_KEY_PASSWORD secrets."; exit 1
+          fi
+          mkdir -p ../upload-key
+          echo "$KS" | base64 -d > ../upload-key/upload.jks
+          {
+            echo "storeFile=$(cd ../upload-key && pwd)/upload.jks"
+            echo "storePassword=$KS_PASS"
+            echo "keyAlias=$ALIAS"
+            echo "keyPassword=$KEY_PASS"
+          } > ../upload-key/keystore.properties
+      - name: Signed Play bundle
+        if: steps.ver.outputs.sign == 'yes'
+        run: |
+          ./gradlew --no-daemon bundlePlayRelease
+          AAB=app/build/outputs/bundle/playRelease/app-play-release.aab
+          keytool -printcert -jarfile "$AAB" | tr -d ':' | grep -qi "$UPLOAD_CERT_SHA256" \
+            || { echo "::error::App Bundle is not signed with the upload key"; exit 1; }
+          mkdir -p ../out && cp "$AAB" ../out/IslamicAzkar-play.aab && sha256sum ../out/IslamicAzkar-play.aab
+      - name: Remove the key
+        if: always()
+        run: rm -rf ../upload-key
+      - name: Attach the bundle to a draft release
+        if: steps.ver.outputs.sign == 'yes'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.ver.outputs.version }}
+        run: |
+          T="play-v$V"
+          gh release view "$T" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1 \
+            || gh release create "$T" -R "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" --title "Google Play $V" \
+                 --notes "Play bundle of Islamic Azkar $V. Not uploaded to Google Play by this workflow."
+          gh release upload "$T" out/IslamicAzkar-play.aab -R "$GITHUB_REPOSITORY" --clobber
